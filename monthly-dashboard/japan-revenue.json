@@ -1,15 +1,15 @@
 {
   "start": "2026-06-01",
   "through": "2026-12-07",
-  "cpxThrough": "2026-11-17",
+  "cpxThrough": "2026-12-07",
   "totals": {
     "admob": 343785,
     "max": 28319,
     "adjoe": 127494,
-    "cpx": 8401,
-    "revenue": 507999,
+    "cpx": 9097,
+    "revenue": 508695,
     "points": 206508,
-    "difference": 301491
+    "difference": 302187
   },
   "days": [
     {
@@ -17,7 +17,7 @@
       "admob": 783,
       "max": null,
       "adjoe": 0,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 783,
       "points": 1311
     },
@@ -26,7 +26,7 @@
       "admob": 537,
       "max": null,
       "adjoe": 0,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 537,
       "points": -445
     },
@@ -35,7 +35,7 @@
       "admob": 841,
       "max": null,
       "adjoe": 0,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 841,
       "points": 1491
     },
@@ -44,7 +44,7 @@
       "admob": 595,
       "max": null,
       "adjoe": 0,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 595,
       "points": 730
     },
@@ -53,7 +53,7 @@
       "admob": 812,
       "max": null,
       "adjoe": 0,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 812,
       "points": 876
     },
@@ -62,7 +62,7 @@
       "admob": 827,
       "max": null,
       "adjoe": 0,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 827,
       "points": 954
     },
@@ -71,7 +71,7 @@
       "admob": 537,
       "max": null,
       "adjoe": 0,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 537,
       "points": -742
     },
@@ -80,7 +80,7 @@
       "admob": 609,
       "max": null,
       "adjoe": 0,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 609,
       "points": 691
     },
@@ -89,7 +89,7 @@
       "admob": 754,
       "max": null,
       "adjoe": 0,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 754,
       "points": 827
     },
@@ -98,7 +98,7 @@
       "admob": 9367,
       "max": null,
       "adjoe": 2364,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 11731,
       "points": 3217
     },
@@ -107,8 +107,8 @@
       "admob": 47169,
       "max": null,
       "adjoe": 11745,
-      "cpx": null,
-      "revenue": 58914,
+      "cpx": 44,
+      "revenue": 58958,
       "points": 13064
     },
     {
@@ -116,8 +116,8 @@
       "admob": 97687,
       "max": null,
       "adjoe": 15559,
-      "cpx": null,
-      "revenue": 113246,
+      "cpx": 566,
+      "revenue": 113812,
       "points": 21187
     },
     {
@@ -125,7 +125,7 @@
       "admob": 59044,
       "max": null,
       "adjoe": 9092,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 68136,
       "points": 20510
     },
@@ -134,8 +134,8 @@
       "admob": 20112,
       "max": null,
       "adjoe": 15501,
-      "cpx": null,
-      "revenue": 35613,
+      "cpx": 29,
+      "revenue": 35642,
       "points": 12674
     },
     {
@@ -143,7 +143,7 @@
       "admob": 11615,
       "max": null,
       "adjoe": 0,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 11615,
       "points": 13197
     },
@@ -152,7 +152,7 @@
       "admob": 9309,
       "max": null,
       "adjoe": 1885,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 11194,
       "points": 6383
     },
@@ -161,8 +161,8 @@
       "admob": 10658,
       "max": 5757,
       "adjoe": 2364,
-      "cpx": null,
-      "revenue": 18779,
+      "cpx": 29,
+      "revenue": 18808,
       "points": 7448
     },
     {
@@ -170,7 +170,7 @@
       "admob": 2219,
       "max": 4510,
       "adjoe": 1421,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 8150,
       "points": 5722
     },
@@ -179,7 +179,7 @@
       "admob": 1088,
       "max": 12717,
       "adjoe": 2828,
-      "cpx": null,
+      "cpx": 0,
       "revenue": 16633,
       "points": 6050
     },
@@ -188,8 +188,8 @@
       "admob": 450,
       "max": 5322,
       "adjoe": 0,
-      "cpx": null,
-      "revenue": 5772,
+      "cpx": 29,
+      "revenue": 5801,
       "points": 3576
     }
   ]

@@ -22,7 +22,7 @@ function createDailyRow(day) {
   heading.scope = "row";
   heading.textContent = formatDate(day.date);
   row.append(heading);
-  for (const key of ["admob", "max", "adjoe", "revenue", "points"]) {
+  for (const key of ["admob", "max", "adjoe", "cpx", "revenue", "points"]) {
     row.insertCell().textContent = formatKrw(day[key]);
   }
   return row;
@@ -40,7 +40,7 @@ function renderReport(section, report) {
   if (!days.length) return;
   section.querySelector("#japan-trend").hidden = false;
   section.querySelector("#japan-trend-period").textContent =
-    `${formatDate(days[0].date)}~${formatDate(days.at(-1).date)} · CPX 미집계 · 포인트 비용은 소멸 차감 후`;
+    `${formatDate(days[0].date)}~${formatDate(days.at(-1).date)} · 포인트 비용은 소멸 차감 후`;
   section.querySelector("#japan-daily-rows").replaceChildren(...days.map(createDailyRow));
   renderBarChart(section.querySelector("#japan-chart"), {
     rows: days,

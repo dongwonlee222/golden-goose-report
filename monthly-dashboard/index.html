@@ -54,7 +54,7 @@
         </tbody>
         <tfoot><tr><th scope="row">포인트 비용 차감 후</th><td data-japan-total="difference">—</td></tr></tfoot>
       </table>
-      <p class="japan-note">수익은 원화 환산 추정치입니다. CPX 미집계분과 기타 운영비는 합계에 포함되지 않습니다.</p>
+      <p class="japan-note">수익은 원화 환산 추정치입니다. 포인트 비용 외 기타 운영비는 차감 전입니다.</p>
       <section class="japan-trend" id="japan-trend" aria-labelledby="japan-trend-title" hidden>
         <h2 id="japan-trend-title">일별 수익과 포인트 비용</h2>
         <p class="japan-period" id="japan-trend-period"></p>
@@ -67,7 +67,7 @@
           <summary>날짜별 금액</summary>
           <div class="finance-schedule-scroll">
             <table class="daily-table" aria-label="일본 일별 수익과 포인트 비용">
-              <thead><tr><th scope="col">일자</th><th scope="col">AdMob</th><th scope="col">MAX</th><th scope="col">애드조</th><th scope="col">확인 수익</th><th scope="col">포인트 비용</th></tr></thead>
+              <thead><tr><th scope="col">일자</th><th scope="col">AdMob</th><th scope="col">MAX</th><th scope="col">애드조</th><th scope="col">CPX</th><th scope="col">확인 수익</th><th scope="col">포인트 비용</th></tr></thead>
               <tbody id="japan-daily-rows"></tbody>
             </table>
           </div>
@@ -97,6 +97,6 @@
     <section id="daily-ledger" class="dashboard-section" aria-labelledby="ledger-title"><div class="section-heading"><p>10</p><h2 id="ledger-title">일별 전체 원장</h2></div><div data-section-body></div></section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script type="module" src="./js/app.js?v=20261208-japan-trend"></script>
+  <script type="module" src="./js/app.js?v=20261208-japan-cpx"></script>
 </body>
 </html>
