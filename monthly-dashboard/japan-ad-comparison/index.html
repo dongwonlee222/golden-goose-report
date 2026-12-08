@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>일본 전면 광고 AdMob·MAX 비교 | 황금거위</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./comparison.css?v=max-decision">
+  <script defer src="../../chart.umd.js"></script>
+  <script defer src="./data.js?v=interstitial-comparison"></script>
+  <script defer src="./comparison.js?v=interstitial-comparison"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">GG</span>
+      <div><strong>황금거위</strong><span>일본 운영</span></div>
+    </div>
+    <a class="return-link" href="../?country=JP">← 일본 월간 운영</a>
+  </header>
+  <main class="workspace comparison">
+    <section class="comparison-heading" aria-labelledby="title">
+      <p class="coverage">일본 · Android 및 iOS · 2026.11.01–12.07</p>
+      <h1 id="title">일본 전면 광고 일별 비교</h1>
+      <p>직접 AdMob과 MAX를 비교합니다. 12월 4일 전환일에 두 플랫폼 모두 수익이 발생했습니다.</p>
+    </section>
+
+    <section class="comparison-insight" aria-labelledby="insight-title">
+      <h2 id="insight-title">결론 · 일본 전면 광고는 MAX 유지</h2>
+      <p>전환 후 비교 데이터는 3일치입니다. 구글 광고 급감은 전환 전에 시작됐고, 현재 MAX는 다른 매체로 전면 노출의 대부분을 채우고 있습니다.</p>
+      <h3>유지 이유</h3>
+      <ul>
+        <li><strong>구글 광고 급감은 12/4 MAX 전환 전에 시작됐습니다.</strong> 일본 Android 직접 AdMob의 광고 일치율은 11/29 64.83% → 11/30 31.32% → 12/1 0.68%로 하락했습니다. 11/17은 정책 문제 신고일, 11/25는 Android 2.10.3 재검토 거부일입니다. 11/26 신규 차단 기록은 미확인입니다. 제한 중인 11/28–30에도 AdMob Network 광고는 11,223회 노출됐습니다.</li>
+        <li><strong>다른 매체가 MAX 전면 노출의 95.4%를 채웠습니다.</strong> 12/5–7 전면 요청 2,700건 중 실제 노출은 1,731회(64.1%)였고, Google Bidding은 79회였습니다. 같은 요청에서 다른 매체의 관측 노출만 계산하면 요청 대비 61.2%입니다. Google을 끈 경우의 영향은 별도 실험에서 확인할 수 있습니다.</li>
+        <li><strong>AdMob 복귀 시 수익 회복 여부는 미확인입니다.</strong> MAX 전면 eCPM은 전환 직전보다 26% 낮았고, 같은 기간 유입도 줄었습니다. 전환 후 12/4–7 MAX의 배너·전면·보상형 합산 구글 입찰 응답률은 일본 Android 0.085%, 한국 Android 0.036%, 일본 iOS 28.99%였습니다. Android 게재 제한이 유력하지만 12/1 급락의 정확한 원인은 확인되지 않았습니다.</li>
+      </ul>
+      <h3>재평가 기준</h3>
+      <p>12/5–11의 7일치가 집계되면 Android와 iOS별 전면 eCPM, 요청 대비 실제 노출률, 요청 1,000건당 추정 수익을 비교합니다. 비슷한 유입에서도 단가와 요청당 수익이 낮으면 일본 Android 전면 일부 트래픽에서 AdMob과 동시 비교할 수 있습니다.</p>
+    </section>
+
+    <section class="comparison-summary" aria-labelledby="summary-title">
+      <div>
+        <h2 id="summary-title">전환 전후 전면 eCPM</h2>
+        <p>노출 수로 가중한 3일 평균</p>
+      </div>
+      <dl>
+        <div><dt>직접 AdMob · 12/01–03</dt><dd id="admob-ecpm">—</dd></div>
+        <div><dt>MAX · 12/05–07</dt><dd id="max-ecpm">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="comparison-summary" aria-labelledby="revenue-title">
+      <div>
+        <h2 id="revenue-title">전환 이후 3일</h2>
+        <p>12월 5–7일 · 전면 광고 추정 수익</p>
+      </div>
+      <dl>
+        <div><dt>직접 AdMob</dt><dd id="admob-revenue">—</dd></div>
+        <div><dt>MAX</dt><dd id="max-revenue">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="comparison-section" aria-labelledby="trend-title">
+      <div class="comparison-toolbar">
+        <h2 id="trend-title">일별 추이</h2>
+        <div class="comparison-controls" role="group" aria-label="조회 기간">
+          <button type="button" data-period="all" aria-pressed="true">전체 37일</button>
+          <button type="button" data-period="transition" aria-pressed="false">전환일 포함 4일</button>
+          <button type="button" data-period="after" aria-pressed="false">전환 이후 3일</button>
+        </div>
+      </div>
+      <div class="comparison-controls metric-controls" role="group" aria-label="추이 지표">
+        <button type="button" data-metric="revenue" aria-pressed="false">수익</button>
+        <button type="button" data-metric="ecpm" aria-pressed="true">eCPM</button>
+        <button type="button" data-metric="participants" aria-pressed="false">참여자</button>
+        <button type="button" data-metric="share" aria-pressed="false">매체 비율</button>
+      </div>
+      <p class="chart-note"><span id="chart-note"></span><span id="transition-note"> · 점선 12/04 MAX 전환일</span></p>
+      <p id="chart-unavailable" class="chart-note" hidden>차트를 불러올 수 없습니다. 아래 표에서 일별 수치를 확인하세요.</p>
+      <div class="comparison-chart"><canvas id="daily-chart" role="img" aria-describedby="chart-note transition-note"></canvas></div>
+      <p class="chart-note" id="ecpm-outlier">12/07 직접 AdMob의 US$75.15는 전면 광고 4회 노출에서 나온 값입니다.</p>
+    </section>
+
+    <section class="comparison-section" aria-labelledby="daily-title">
+      <div class="comparison-toolbar">
+        <h2 id="daily-title">일별 수치</h2>
+        <p id="visible-dates" class="chart-note" aria-live="polite"></p>
+      </div>
+      <p class="chart-note scroll-hint">표를 좌우로 움직이면 모든 지표를 볼 수 있습니다.</p>
+      <div class="comparison-scroll" role="region" aria-label="일별 전면 광고 실적과 참여자 표" tabindex="0">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">날짜</th><th scope="colgroup" colspan="2">보상 광고 참여 (JST)</th>
+              <th scope="colgroup" colspan="5">직접 AdMob · 전면</th><th scope="colgroup" colspan="5">MAX · 전면</th>
+            </tr>
+            <tr>
+              <th scope="col">전체 참여자</th><th scope="col">첫 참여자</th>
+              <th scope="col">추정 수익</th><th scope="col">eCPM</th><th scope="col">전체 노출</th><th scope="col">AdMob Network</th><th scope="col">기타 매체</th>
+              <th scope="col">추정 수익</th><th scope="col">eCPM</th><th scope="col">전체 노출</th><th scope="col">Google Bidding</th><th scope="col">기타 매체</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="comparison-basis" aria-labelledby="basis-title">
+      <h2 id="basis-title">집계 기준</h2>
+      <ul>
+        <li>일본 전면 광고 노출만 집계했습니다. 직접 AdMob은 일반 광고 단위, MAX는 전체 네트워크 기준입니다.</li>
+        <li>AdMob 콘솔 일자와 MAX UTC 일자를 나란히 표시했습니다. 표의 —는 해당 기간 집계가 없음을 뜻합니다.</li>
+        <li>참여자는 두 플랫폼에 공통으로 표시한 일본 보상 광고 참여 지표입니다. 전체 참여자에 첫 참여자가 포함됩니다.</li>
+        <li>매체 비율의 분모는 각 플랫폼의 전면 전체 노출입니다. AdMob Network는 AdMob 보고서의 분류로 Google 외 수요도 포함될 수 있습니다.</li>
+        <li>수익은 일별 원화 환산 추정치입니다. 전환 전후에는 노출 규모와 구성이 달라질 수 있습니다.</li>
+      </ul>
+    </aside>
+  </main>
+</body>
+</html>

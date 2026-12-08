@@ -1,0 +1,56 @@
+.comparison {
+  --admob: #a65218;
+  --max: #175b78;
+  width: min(1240px, calc(100% - 48px));
+}
+.return-link { color: var(--muted); font-size: 13px; text-underline-offset: 4px; }
+.comparison-heading { padding-bottom: 24px; }
+.comparison-heading .coverage { color: #87490d; font-size: 13px; font-weight: 700; }
+.comparison-heading h1 { margin: 8px 0 12px; font-size: clamp(28px, 4vw, 47px); letter-spacing: -.05em; }
+.comparison-heading p, .comparison-summary p { margin: 0; color: var(--muted); line-height: 1.55; }
+.comparison-summary { display: flex; justify-content: space-between; align-items: center; gap: 14px 40px; flex-wrap: wrap; padding: 18px 22px; background: #f8f4ee; border-top: 2px solid var(--line); }
+.comparison-summary + .comparison-summary { border-top-width: 1px; }
+.comparison h2 { margin: 0; font-size: 19px; letter-spacing: -.03em; }
+.comparison-insight { margin-bottom: 22px; padding: 16px 20px; border: 1px solid var(--line); border-left: 3px solid var(--accent); }
+.comparison-insight h3 { margin: 12px 0 0; font-size: 14px; }
+.comparison-insight p, .comparison-insight ul { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.comparison-insight ul { padding-left: 18px; }
+.comparison-insight li + li { margin-top: 4px; }
+.comparison-insight strong { color: var(--ink); }
+.comparison-summary p { margin-top: 4px; font-size: 13px; }
+.comparison-summary dl { display: flex; gap: 16px clamp(20px, 5vw, 64px); margin: 0; }
+.comparison-summary dt { color: var(--muted); font-size: 13px; font-weight: 700; }
+.comparison-summary dd { margin: 3px 0 0; font-size: clamp(21px, 3vw, 31px); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.comparison-summary dl div:first-child dd { color: var(--admob); }
+.comparison-summary dl div:last-child dd { color: var(--max); }
+.comparison-section { margin-top: 34px; }
+.comparison-toolbar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px 18px; flex-wrap: wrap; margin-bottom: 12px; }
+.comparison-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.comparison-controls button { padding: 7px 10px; min-height: 36px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); font-size: 13px; cursor: pointer; }
+.comparison-controls button[aria-pressed="true"] { background: #fff3e4; color: #783b08; border-color: #a9692e; font-weight: 700; }
+.metric-controls { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.chart-note { margin: 10px 0; font-size: 13px; color: var(--muted); }
+.comparison-toolbar .chart-note { margin: 0; }
+.comparison-chart { position: relative; height: 322px; min-width: 0; overflow: hidden; }
+.comparison-scroll { overflow-x: auto; border: 1px solid var(--line); }
+.comparison-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.comparison-table { width: 100%; min-width: 1080px; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.comparison-table th, .comparison-table td { padding: 9px 8px; border-bottom: 1px solid var(--line-soft); text-align: right; white-space: nowrap; }
+.comparison-table thead th { background: #f8f4ee; color: var(--muted); font-size: 12px; }
+.comparison-table th[scope="colgroup"] { text-align: center; border-left: 1px solid var(--line); }
+.comparison-table thead tr:nth-child(2) th:is(:nth-child(3), :nth-child(8)), .comparison-table tbody td:is(:nth-child(4), :nth-child(9)) { border-left: 1px solid var(--line); }
+.comparison-table tbody tr:hover > * { background: #fbf8f3; }
+.comparison-table thead th[rowspan], .comparison-table tbody th { position: sticky; left: 0; z-index: 1; text-align: left; background: #fff; }
+.comparison-table thead th[rowspan] { background: #f8f4ee; }
+.comparison-table tr.transition > * { border-block: 1px solid #b98755; background: #fff4e5; }
+.day-label { display: block; margin-top: 2px; color: #87490d; font-size: 11px; }
+.network-count { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+.comparison-basis { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+.comparison-basis ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.comparison-basis li + li { margin-top: 4px; }
+.scroll-hint { display: none; }
+@media (max-width: 1128px) { .scroll-hint { display: block; } }
+@media (max-width: 600px) {
+  .comparison { width: calc(100% - 32px); }
+  .comparison-chart { height: 278px; }
+}
