@@ -4,6 +4,9 @@ import { createSelectionState } from "./state.js?v=20260907-3";
 import { renderDashboard } from "./sections.js?v=20261119-japan-profit";
 
 const status = document.querySelector("#page-status");
+const workspace = document.querySelector(".workspace");
+const japanRevenue = document.querySelector("#jp-reconciled");
+const freshness = document.querySelector("#freshness");
 const monthSelect = document.querySelector("#month-select");
 const countryTabs = [...document.querySelectorAll("[data-country]")];
 
@@ -16,18 +19,38 @@ function monthLabel(value) {
 function syncSelectionUrl(selection) {
   const url = new URL(window.location.href);
   url.searchParams.set("country", selection.country);
-  if (selection.month) url.searchParams.set("month", selection.month);
-  else url.searchParams.delete("month");
-  url.searchParams.set("partnerView", selection.partnerView);
+  if (selection.country === "JP") {
+    url.searchParams.delete("month");
+    url.searchParams.delete("partnerView");
+    if (url.hash && url.hash !== "#jp-reconciled") url.hash = "";
+  } else {
+    if (selection.month) url.searchParams.set("month", selection.month);
+    else url.searchParams.delete("month");
+    url.searchParams.set("partnerView", selection.partnerView);
+    if (url.hash === "#jp-reconciled") url.hash = "";
+  }
   window.history.replaceState(null, "", url.toString());
 }
+
+function showCountry(country) {
+  const isJapan = country === "JP";
+  workspace.dataset.view = country;
+  japanRevenue.hidden = !isJapan;
+  document.querySelector("#page-title").textContent = isJapan ? "일본 누적 수익" : "월 손익과 운영 흐름";
+  document.querySelector("#view-label").textContent = isJapan ? "누적 수익" : "월간 운영";
+  countryTabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.country === country)));
+  if (isJapan) freshness.textContent = `수익 집계 ${document.querySelector("#japan-through").dateTime}까지`;
+}
+
+if (new URLSearchParams(window.location.search).get("country") === "JP") showCountry("JP");
 
 function bind(payload) {
   const selectionState = createSelectionState(payload, window.localStorage, window.location.search);
   const refresh = () => {
     const selection = selectionState.value;
     syncSelectionUrl(selection);
-    countryTabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.country === selection.country)));
+    showCountry(selection.country);
+    if (selection.country === "JP") return;
     monthSelect.replaceChildren(...selection.months.map((month) => new Option(monthLabel(month), month, false, month === selection.month)));
     document.querySelector("#previous-month").disabled = selection.months.indexOf(selection.month) <= 0;
     document.querySelector("#next-month").disabled = selection.months.indexOf(selection.month) >= selection.months.length - 1;
@@ -36,10 +59,10 @@ function bind(payload) {
     renderFinanceOverview(payload, selection);
     const databaseThrough = country?.latestCompleteDate;
     const sourceThrough = country?.forecastMeta?.completeSourceThrough || country?.forecastMeta?.sourceThrough;
-    document.querySelector("#freshness").textContent = databaseThrough
+    freshness.textContent = databaseThrough
       ? `갱신 ${payload.asOfDate} · 운영 DB ${databaseThrough}${sourceThrough && sourceThrough < databaseThrough ? ` · 일부 수익원 ${sourceThrough}` : ""}`
       : "연결 대기";
-    status.textContent = `${selection.country === "KR" ? "한국" : "일본"} · ${monthLabel(selection.month)}`;
+    status.textContent = `한국 · ${monthLabel(selection.month)}`;
     renderDashboard({
       payload,
       selection,
@@ -66,5 +89,5 @@ fetch("./data.json", { cache: "no-store" })
   .then(bind)
   .catch((error) => {
     status.textContent = `데이터를 불러오지 못했습니다: ${error.message}`;
-    document.querySelector("#freshness").textContent = "갱신 확인 필요";
+    if (workspace.dataset.view !== "JP") freshness.textContent = "갱신 확인 필요";
   });
