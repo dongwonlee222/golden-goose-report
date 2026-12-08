@@ -291,3 +291,10 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 .japan-daily summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 .japan-daily table { min-width: 530px; margin-bottom: 0; }
 .japan-daily th, .japan-daily td { font-size: 13px; }
+
+#japan-monthly thead th:not(:first-child) { text-align: right; }
+#japan-monthly tbody td:nth-child(2) { font-weight: 700; }
+#japan-monthly tbody th small { display: block; margin-top: 3px; color: var(--muted); }
+@media (max-width: 440px) {
+  #japan-monthly tbody th, #japan-monthly td { font-size: 12px; }
+}

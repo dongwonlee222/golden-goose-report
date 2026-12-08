@@ -1,5 +1,5 @@
 import { renderBarChart } from "./chart.js?v=20261208-japan-trend";
-import { formatDate, formatKrw } from "./format.js?v=20260907-2";
+import { formatDate, formatKrw, formatMonth } from "./format.js?v=20260907-2";
 
 const series = [
   { key: "revenue", label: "확인된 수익", color: "#315e4c" },
@@ -28,14 +28,35 @@ function createDailyRow(day) {
   return row;
 }
 
+function createMonthlyRow(month, through) {
+  const row = document.createElement("tr");
+  const heading = document.createElement("th");
+  heading.scope = "row";
+  heading.textContent = formatMonth(month.month);
+  if (through.startsWith(month.month)) {
+    const date = document.createElement("small");
+    date.textContent = `${formatDate(through)}까지`;
+    heading.append(date);
+  }
+  row.append(heading);
+  for (const key of ["revenue", "points", "difference"]) {
+    row.insertCell().textContent = formatKrw(month[key]);
+  }
+  return row;
+}
+
 function renderReport(section, report) {
-  const { start, through, cpxThrough, totals, days } = report;
+  const { start, through, cpxThrough, totals, months, days } = report;
   section.querySelector("#japan-period").textContent = `${start} ~ ${through} 집계`;
   section.querySelector("#japan-cpx-through").textContent = `(${formatDate(cpxThrough)}까지)`;
   for (const cell of section.querySelectorAll("[data-japan-total]")) {
     const key = cell.dataset.japanTotal;
     const value = totals[key];
     cell.textContent = `${key === "difference" && value > 0 ? "+" : ""}${formatKrw(value)}`;
+  }
+  if (months?.length) {
+    section.querySelector("#japan-monthly").hidden = false;
+    section.querySelector("#japan-monthly-rows").replaceChildren(...months.map((month) => createMonthlyRow(month, through)));
   }
   if (!days.length) return;
   section.querySelector("#japan-trend").hidden = false;
