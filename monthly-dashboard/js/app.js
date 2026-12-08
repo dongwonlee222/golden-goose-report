@@ -1,6 +1,7 @@
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261118";
 import { createSelectionState } from "./state.js?v=20260907-3";
+import { showJapanRevenue } from "./japan-revenue.js?v=20261208";
 import { renderDashboard } from "./sections.js?v=20261119-japan-profit";
 
 const status = document.querySelector("#page-status");
@@ -39,7 +40,7 @@ function showCountry(country) {
   document.querySelector("#page-title").textContent = isJapan ? "일본 누적 수익" : "월 손익과 운영 흐름";
   document.querySelector("#view-label").textContent = isJapan ? "누적 수익" : "월간 운영";
   countryTabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.country === country)));
-  if (isJapan) freshness.textContent = `수익 집계 ${document.querySelector("#japan-through").dateTime}까지`;
+  if (isJapan) void showJapanRevenue(japanRevenue, freshness);
 }
 
 if (new URLSearchParams(window.location.search).get("country") === "JP") showCountry("JP");

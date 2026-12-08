@@ -1,0 +1,196 @@
+{
+  "start": "2026-06-01",
+  "through": "2026-12-07",
+  "cpxThrough": "2026-11-17",
+  "totals": {
+    "admob": 343785,
+    "max": 28319,
+    "adjoe": 127494,
+    "cpx": 8401,
+    "revenue": 507999,
+    "points": 206508,
+    "difference": 301491
+  },
+  "days": [
+    {
+      "date": "2026-11-18",
+      "admob": 783,
+      "max": null,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 783,
+      "points": 1311
+    },
+    {
+      "date": "2026-11-19",
+      "admob": 537,
+      "max": null,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 537,
+      "points": -445
+    },
+    {
+      "date": "2026-11-20",
+      "admob": 841,
+      "max": null,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 841,
+      "points": 1491
+    },
+    {
+      "date": "2026-11-21",
+      "admob": 595,
+      "max": null,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 595,
+      "points": 730
+    },
+    {
+      "date": "2026-11-22",
+      "admob": 812,
+      "max": null,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 812,
+      "points": 876
+    },
+    {
+      "date": "2026-11-23",
+      "admob": 827,
+      "max": null,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 827,
+      "points": 954
+    },
+    {
+      "date": "2026-11-24",
+      "admob": 537,
+      "max": null,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 537,
+      "points": -742
+    },
+    {
+      "date": "2026-11-25",
+      "admob": 609,
+      "max": null,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 609,
+      "points": 691
+    },
+    {
+      "date": "2026-11-26",
+      "admob": 754,
+      "max": null,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 754,
+      "points": 827
+    },
+    {
+      "date": "2026-11-27",
+      "admob": 9367,
+      "max": null,
+      "adjoe": 2364,
+      "cpx": null,
+      "revenue": 11731,
+      "points": 3217
+    },
+    {
+      "date": "2026-11-28",
+      "admob": 47169,
+      "max": null,
+      "adjoe": 11745,
+      "cpx": null,
+      "revenue": 58914,
+      "points": 13064
+    },
+    {
+      "date": "2026-11-29",
+      "admob": 97687,
+      "max": null,
+      "adjoe": 15559,
+      "cpx": null,
+      "revenue": 113246,
+      "points": 21187
+    },
+    {
+      "date": "2026-11-30",
+      "admob": 59044,
+      "max": null,
+      "adjoe": 9092,
+      "cpx": null,
+      "revenue": 68136,
+      "points": 20510
+    },
+    {
+      "date": "2026-12-01",
+      "admob": 20112,
+      "max": null,
+      "adjoe": 15501,
+      "cpx": null,
+      "revenue": 35613,
+      "points": 12674
+    },
+    {
+      "date": "2026-12-02",
+      "admob": 11615,
+      "max": null,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 11615,
+      "points": 13197
+    },
+    {
+      "date": "2026-12-03",
+      "admob": 9309,
+      "max": null,
+      "adjoe": 1885,
+      "cpx": null,
+      "revenue": 11194,
+      "points": 6383
+    },
+    {
+      "date": "2026-12-04",
+      "admob": 10658,
+      "max": 5757,
+      "adjoe": 2364,
+      "cpx": null,
+      "revenue": 18779,
+      "points": 7448
+    },
+    {
+      "date": "2026-12-05",
+      "admob": 2219,
+      "max": 4510,
+      "adjoe": 1421,
+      "cpx": null,
+      "revenue": 8150,
+      "points": 5722
+    },
+    {
+      "date": "2026-12-06",
+      "admob": 1088,
+      "max": 12717,
+      "adjoe": 2828,
+      "cpx": null,
+      "revenue": 16633,
+      "points": 6050
+    },
+    {
+      "date": "2026-12-07",
+      "admob": 450,
+      "max": 5322,
+      "adjoe": 0,
+      "cpx": null,
+      "revenue": 5772,
+      "points": 3576
+    }
+  ]
+}

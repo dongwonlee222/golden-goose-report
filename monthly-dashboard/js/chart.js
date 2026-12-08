@@ -7,7 +7,7 @@ function finite(value) {
 }
 
 function focusLedgerRow(date) {
-  const row = document.querySelector(`[data-date="${date}"]`);
+  const row = document.querySelector(`tr[data-date="${date}"]`);
   const details = row?.closest("details");
   if (details) details.open = true;
   row?.focus({ preventScroll: true });
