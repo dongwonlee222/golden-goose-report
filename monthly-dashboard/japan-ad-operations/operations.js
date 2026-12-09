@@ -217,7 +217,7 @@ function renderOverview(rows) {
     const totals = combine(observed.map((row) => row[key]));
     const coverage = observed.length ? `실제 집계 ${dateRange(observed)} · ${observed.length}일` : "이 기간의 집계 없음";
     const split = networkShares(totals).map((item) => item.percent).join(" / ") || "—";
-    const latest = rows.find((row) => row.partialInterstitial);
+    const latest = [...rows].reverse().find((row) => row.partialInterstitial && row[key]);
     const daily = latest
       ? `<p class="operation-days">${dayLabel(latest.date)} 부분 갱신: ${describeDailyPerformance(latest[key], primaryNetwork)}</p>`
       : "";
