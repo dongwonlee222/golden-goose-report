@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>광고 운영 대시보드 | 황금거위</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../japan-ad-comparison/comparison.css?v=max-decision">
+  <link rel="stylesheet" href="./operations.css?v=network-summary">
+  <script defer src="../../chart.umd.js"></script>
+  <script type="module" src="./operations.js?v=20261208-network-summary"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">GG</span>
+      <div><strong>황금거위</strong><span>광고 운영</span></div>
+    </div>
+    <nav class="operation-links" aria-label="관련 화면">
+      <a class="return-link" id="monthly-link" href="../?country=JP">일본 월간 운영</a>
+      <a class="return-link" href="../japan-ad-comparison/">일본 전면 전환 보고서</a>
+    </nav>
+  </header>
+  <main class="workspace comparison operations">
+    <section class="comparison-heading" aria-labelledby="title">
+      <p class="coverage" id="freshness">한국·일본 · Android 및 iOS</p>
+      <h1 id="title">광고 운영 대시보드</h1>
+      <p>직접 AdMob과 MAX의 전면·보상형 실적을 날짜별로 비교합니다.</p>
+    </section>
+
+    <p class="chart-note" id="status" role="status">일별 실적을 불러오는 중입니다.</p>
+    <div id="dashboard" hidden>
+      <div class="operation-filters">
+        <div class="comparison-controls country-controls" role="group" aria-label="조회 국가">
+          <button type="button" data-operation-country="KR" aria-pressed="false">한국</button>
+          <button type="button" data-operation-country="JP" aria-pressed="true">일본</button>
+        </div>
+        <div class="comparison-controls" role="group" aria-label="광고 형식">
+          <button type="button" data-format="all" aria-pressed="true">전체 (전면+RV)</button>
+          <button type="button" data-format="iv" aria-pressed="false">전면</button>
+          <button type="button" data-format="rv" aria-pressed="false">보상형 (RV)</button>
+        </div>
+        <label class="operation-period" for="range">기간
+          <select id="range">
+            <option value="7" selected>최근 7일</option><option value="14">최근 14일</option>
+            <option value="max">MAX 시작일부터</option><option value="all">전체 기간</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="operation-tabs" role="tablist" aria-label="운영 대시보드 보기">
+        <button type="button" role="tab" id="performance-tab" aria-controls="performance-panel" aria-selected="true" data-view="performance">운영 실적</button>
+        <button type="button" role="tab" id="daily-networks-tab" aria-controls="daily-networks-panel" aria-selected="false" tabindex="-1" data-view="networks">일별 매체 비율</button>
+      </div>
+
+      <div id="performance-panel" role="tabpanel" aria-labelledby="performance-tab" tabindex="0">
+      <section class="comparison-section operation-overview" aria-labelledby="overview-title">
+        <div class="comparison-toolbar">
+          <h2 id="overview-title">기간 요약</h2>
+          <p id="dates" class="chart-note" aria-live="polite"></p>
+        </div>
+        <div class="operation-platforms" id="platforms"></div>
+        <p class="chart-note">각 플랫폼은 표시된 실제 집계 날짜만 합산합니다. eCPM은 노출 수, 노출률은 요청 수를 기준으로 계산합니다.</p>
+      </section>
+
+      <section class="comparison-section" aria-labelledby="trend-title">
+        <h2 id="trend-title">일별 추이</h2>
+        <div class="comparison-controls metric-controls" role="group" aria-label="추이 지표" id="metric-controls"></div>
+        <p class="chart-note" id="chart-note"></p>
+        <div class="comparison-chart" id="chart-wrap"><canvas id="daily-chart" role="img" aria-describedby="chart-note"></canvas></div>
+      </section>
+
+      <section class="comparison-section" aria-labelledby="daily-title">
+        <h2 id="daily-title">일별 운영 실적</h2>
+        <p class="chart-note scroll-hint">표를 좌우로 움직이면 모든 지표를 볼 수 있습니다.</p>
+        <div class="comparison-scroll" role="region" aria-label="일별 광고 실적과 보상 광고 참여자" tabindex="0">
+          <table class="comparison-table" id="performance-table">
+            <thead>
+              <tr>
+                <th rowspan="2" scope="col">날짜</th><th colspan="2" scope="colgroup" id="participation-heading">보상 광고 참여</th>
+                <th colspan="7" scope="colgroup">직접 AdMob</th><th colspan="8" scope="colgroup">MAX</th>
+              </tr>
+              <tr id="table-head"></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      </div>
+
+      <section id="daily-networks-panel" class="comparison-section daily-networks-panel" role="tabpanel" aria-labelledby="daily-networks-tab" tabindex="0" hidden>
+        <div class="comparison-toolbar">
+          <h2>일별 매체 비율</h2>
+          <p id="daily-network-dates" class="chart-note" aria-live="polite"></p>
+        </div>
+        <section class="operation-network-summary" aria-labelledby="networks-title">
+          <div class="comparison-toolbar">
+            <h3 id="networks-title">MAX에서 실제 노출된 매체</h3>
+            <p class="chart-note" id="network-coverage"></p>
+          </div>
+          <p class="chart-note">선택한 기간·형식에서 실제 노출이 많은 순서입니다.</p>
+          <div id="network-list"></div>
+        </section>
+        <h3>날짜별 실제 노출 매체</h3>
+        <p class="chart-note">각 날짜와 플랫폼의 실제 노출을 100%로 계산합니다. —는 비율을 계산할 수 없는 날짜입니다.</p>
+        <div class="comparison-scroll" role="region" aria-label="날짜별 실제 노출 매체 비율 표" tabindex="0">
+          <table class="daily-network-table">
+            <thead><tr><th scope="col">날짜</th><th scope="col">직접 AdMob</th><th scope="col">MAX 매체별 비율</th></tr></thead>
+            <tbody id="daily-network-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="comparison-basis" aria-labelledby="basis-title">
+        <h2 id="basis-title">집계 기준</h2>
+        <ul>
+          <li>전체는 전면과 보상형을 합산합니다. 배너는 집계 범위 밖입니다.</li>
+          <li>직접 AdMob은 일반 광고 단위 기준이고, MAX는 전체 네트워크 기준입니다. 날짜는 각각 AdMob 콘솔과 MAX UTC를 따릅니다.</li>
+          <li>요청 대비 노출률은 실제 노출 ÷ 앱 광고 요청입니다. MAX의 네트워크 Fill Rate는 유효 입찰 응답 ÷ 해당 네트워크 호출 시도입니다.</li>
+          <li>eCPM은 실제 노출 1,000회당 달러 수익입니다. 추정 수익 합계는 원화로 표시합니다.</li>
+          <li>매체 순위는 실제 노출 기준입니다. 매체 집계가 빠진 날짜는 집계 일수와 함께 표시합니다.</li>
+          <li>두 매체 비율의 분모는 각 플랫폼의 전체 실제 노출입니다. AdMob Network는 Google 외 수요도 포함할 수 있고, MAX에서는 Google Bidding을 따로 집계합니다.</li>
+          <li>참여자는 선택한 국가의 보상 광고 이용 지표로, 모든 형식에서 같은 값을 표시합니다. —는 미집계 또는 계산 가능한 분모가 없는 경우입니다.</li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
