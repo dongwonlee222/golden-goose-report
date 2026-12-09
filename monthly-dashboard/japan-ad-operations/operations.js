@@ -331,7 +331,7 @@ function renderChart(rows) {
 }
 
 const latestLabels = {
-  max: "MAX (UTC · 전면·보상형)",
+  max: "MAX (UTC · 전면·보상형·배너)",
   adjoe: "애드조 (Playtime · 원천 날짜)",
   cpx: "CPX (CET · 운영 앱 기준)",
   admobNetwork: "AdMob Network (콘솔 계정 시간 · 별도 확인값)",
@@ -397,7 +397,7 @@ function renderLatestSources() {
   if (days) {
     interstitial.replaceChildren(...Object.entries(days).sort(([a], [b]) => b.localeCompare(a)).map(([date, day]) => {
       const item = document.createElement("li");
-      item.textContent = `${fullDate(date)} · eCPM ${usd(Number(day.ecpmUsd))} · 추정 수익 ${usd(Number(day.revenueUsd))} · 노출 ${integer.format(day.impressions)}회`;
+      item.textContent = `${fullDate(date)} · eCPM ${day.ecpmUsd == null ? "—" : usd(Number(day.ecpmUsd))} · 추정 수익 ${usd(Number(day.revenueUsd))} · 노출 ${integer.format(day.impressions)}회`;
       return item;
     }));
   }
