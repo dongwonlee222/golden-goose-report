@@ -29,7 +29,7 @@ const metricControls = document.querySelector("#metric-controls");
 const status = document.querySelector("#status");
 const viewTabs = [...document.querySelectorAll("[data-view]")];
 const query = new URLSearchParams(window.location.search);
-let format = "all";
+let format = "iv";
 let country = query.get("country") === "KR" ? "KR" : "JP";
 let view = query.get("view") === "networks" ? "networks" : "performance";
 let metric = metrics.find((item) => item.key === "ecpm");
@@ -146,6 +146,17 @@ function appendDailyMix(cell, ranks, impressions) {
   cell.append(total, bar, list);
 }
 
+function describeDailyPerformance(totals, primaryLabel) {
+  if (!totals) return "미집계";
+  if (totals.impressions === 0) return "노출 0회 · eCPM 산출 불가";
+  const ecpm = totals.ecpm == null ? "eCPM 미집계" : `eCPM ${usd(totals.ecpm)}`;
+  const mix = networkShares(totals);
+  const api = totals.apiRequests ? ` · MAX API 요청 대비 ${fixed.format(totals.impressions / totals.apiRequests * 100)}%` : "";
+  return mix.length
+    ? `${ecpm}${api} · ${primaryLabel} ${mix[0].percent} (${integer.format(mix[0].count)}회) · 기타 매체 ${mix[1].percent} (${integer.format(mix[1].count)}회)`
+    : `${ecpm} · 매체 비율 미집계`;
+}
+
 function renderDailyNetworks(rows) {
   document.querySelector("#daily-network-dates").textContent =
     `선택 기간 ${dateRange(rows)} · ${rows.length}일`;
@@ -161,6 +172,13 @@ function renderDailyNetworks(rows) {
       [index === 0 ? "AdMob Network" : "기타 매체", count]);
     appendDailyMix(admob, admobRanks, row.admob?.impressions);
     appendDailyMix(max, rankedNetworks(row.networkDetails ?? []), row.max?.impressions);
+    for (const [cell, totals, label] of [[admob, row.admob, "AdMob Network"], [max, row.max, "Google Bidding"]]) {
+      if (!totals || totals.impressions === 0) cell.replaceChildren();
+      const summary = document.createElement("p");
+      summary.className = "daily-mix-total";
+      summary.textContent = describeDailyPerformance(totals, label);
+      cell.prepend(summary);
+    }
     tr.append(day, admob, max);
     return tr;
   }));
@@ -195,12 +213,16 @@ function renderNetworks(rows) {
 function renderOverview(rows) {
   document.querySelector("#dates").textContent = `선택 기간 ${dateRange(rows)} · ${rows.length}일`;
   document.querySelector("#platforms").innerHTML = platforms.map(({ key, label, primaryNetwork }) => {
-    const observed = rows.filter((row) => row[key]);
+    const observed = rows.filter((row) => row[key] && !row.partialInterstitial);
     const totals = combine(observed.map((row) => row[key]));
     const coverage = observed.length ? `실제 집계 ${dateRange(observed)} · ${observed.length}일` : "이 기간의 집계 없음";
     const split = networkShares(totals).map((item) => item.percent).join(" / ") || "—";
+    const latest = rows.find((row) => row.partialInterstitial);
+    const daily = latest
+      ? `<p class="operation-days">${dayLabel(latest.date)} 부분 갱신: ${describeDailyPerformance(latest[key], primaryNetwork)}</p>`
+      : "";
     return `<div class="operation-platform">
-      <h3>${label}</h3><span class="operation-days">${coverage}</span>
+      <h3>${label}</h3><span class="operation-days">${coverage}</span>${daily}
       <dl>${metrics.map((item) => `
         <div><dt>${item.label}</dt><dd>${formatValue(totals?.[item.key], item.format)}</dd></div>
       `).join("")}<div class="operation-share"><dt>${primaryNetwork} / 기타 매체</dt><dd>${split}</dd></div></dl>
@@ -213,14 +235,23 @@ function renderTable(rows) {
     const values = platforms.map(({ key }) => {
       const totals = row[key];
       const shares = networkShares(totals);
-      const metricCells = metrics.map((item) => `<td>${formatValue(totals?.[item.key], item.format)}</td>`).join("");
+      const metricCells = metrics.map((item) => {
+        if (totals?.apiRequests && ["requests", "delivery"].includes(item.key)) {
+          const value = item.key === "requests" ? totals.apiRequests : totals.impressions / totals.apiRequests * 100;
+          return `<td>${formatValue(value, item.format)}<span class="network-count">MAX API 기준</span></td>`;
+        }
+        const amount = item.key === "revenueKrw" && totals?.revenueUsd != null
+          ? `${usd(totals.revenueUsd)}<span class="network-count">원화 환산 미확인</span>`
+          : formatValue(totals?.[item.key], item.format);
+        return `<td>${amount}</td>`;
+      }).join("");
       const shareCells = shares.length
         ? shares.map(({ count, percent }) => `<td>${percent}<span class="network-count">${integer.format(count)}회</span></td>`).join("")
         : "<td>—</td><td>—</td>";
       return metricCells + shareCells;
     }).join("");
     return `<tr>
-      <th scope="row"><time datetime="${row.date}">${dayLabel(row.date)}</time></th>
+      <th scope="row"><time datetime="${row.date}">${dayLabel(row.date)}</time>${row.partialInterstitial ? '<span class="network-count">부분 갱신</span>' : ""}</th>
       <td>${formatValue(row.participation.participants, integer.format)}</td>
       <td>${formatValue(row.participation.first, integer.format)}</td>
       ${values}
@@ -239,11 +270,14 @@ function renderChart(rows) {
   const label = showParticipants ? "일별 보상 광고 전체 참여자와 첫 참여자" : `일별 ${metric.label}`;
   const notes = {
     ecpm: "US$ / 실제 노출 1,000회",
-    delivery: "실제 노출 ÷ 앱 광고 요청",
+    delivery: "실제 노출 ÷ 앱 광고 요청. 최신 MAX API 기준 노출률은 분모가 달라 아래 표에만 표시합니다.",
     participation: `보상 광고 전체 참여자와 첫 참여자 · ${countryLabels[country].name} 운영 DB, ${countryLabels[country].timezone}`,
   };
   const chartNote = document.querySelector("#chart-note");
-  chartNote.textContent = notes[metric.key] ?? label;
+  const hasUsdRevenue = metric.key === "revenueKrw" && rows.some((row) => row.max?.revenueUsd != null || row.admob?.revenueUsd != null);
+  chartNote.textContent = hasUsdRevenue
+    ? "기존 수익은 원화(왼쪽 축), 부분 갱신된 수익은 US$(오른쪽 축)로 표시합니다. 합산하지 않습니다."
+    : notes[metric.key] ?? label;
   canvas.setAttribute("aria-label", label);
   if (!window.Chart) {
     chartNote.textContent = "차트를 불러올 수 없습니다. 일별 운영 실적 표에서 값을 확인하세요.";
@@ -259,12 +293,19 @@ function renderChart(rows) {
     : platforms.map(({ key, label: name, color }) => ({
       label: name, color, read: (row) => row[key]?.[metric.key],
     }));
+  if (hasUsdRevenue) series.push({
+    label: "MAX 추정 수익 (US$)", color: "#59804c", read: (row) => row.max?.revenueUsd, scale: "yUsd",
+  });
+  if (hasUsdRevenue) series.push({
+    label: "직접 AdMob 추정 수익 (US$)", color: "#23738d", read: (row) => row.admob?.revenueUsd, scale: "yUsd",
+  });
   chart?.destroy();
   chart = new Chart(canvas, {
     type: "line",
     data: {
       labels: rows.map((row) => dayLabel(row.date)),
-      datasets: series.map(({ label: name, color, read }) => ({
+      datasets: series.map(({ label: name, color, read, scale }) => ({
+        yAxisID: scale ?? "y",
         label: name,
         borderColor: color,
         backgroundColor: color,
@@ -278,15 +319,103 @@ function renderChart(rows) {
       interaction: { mode: "index", intersect: false },
       plugins: {
         legend: { position: "top", align: "start" },
-        tooltip: { callbacks: { label: (item) => `${item.dataset.label}  ${metric.format(item.parsed.y)}` } },
+        tooltip: { callbacks: { label: (item) => `${item.dataset.label}  ${item.dataset.yAxisID === "yUsd" ? usd(item.parsed.y) : metric.format(item.parsed.y)}` } },
       },
       scales: {
         x: { ticks: { maxRotation: 0, maxTicksLimit: 10 }, grid: { display: false } },
         y: { beginAtZero: true, ticks: { maxTicksLimit: 6 }, grid: { color: "#eee7dc" } },
+        ...(hasUsdRevenue ? { yUsd: { position: "right", beginAtZero: true, title: { display: true, text: "US$" }, grid: { drawOnChartArea: false } } } : {}),
       },
     },
   });
 }
+
+const latestLabels = {
+  max: "MAX (UTC · 전면·보상형)",
+  adjoe: "애드조 (Playtime · 원천 날짜)",
+  cpx: "CPX (CET · 운영 앱 기준)",
+  admobNetwork: "AdMob Network (콘솔 계정 시간 · 별도 확인값)",
+};
+let latestSources;
+
+function renderLatestSources() {
+  const block = document.querySelector("#latest-sources");
+  const message = document.querySelector("#latest-sources-status");
+  const amounts = document.querySelector("#latest-sources-values");
+  const interstitial = document.querySelector("#latest-interstitial-values");
+  interstitial.replaceChildren();
+  const rawRows = document.querySelector("#latest-sources-detail");
+  const unsplit = document.querySelector("#latest-unsplit");
+  rawRows.replaceChildren();
+  unsplit.textContent = "";
+  block.hidden = false;
+  if (!latestSources?.countries?.[country]) {
+    message.textContent = "최신 원천 확인분을 불러오지 못했습니다. 아래 운영 실적은 기존 집계 기준으로 표시합니다.";
+    amounts.replaceChildren();
+    return;
+  }
+  message.textContent = `${countryLabels[country].name} · ${fullDate(latestSources.date)} 원천별 확인분 · ${latestSources.run_id} (광고 형식·기간 필터 미적용) · 직접 AdMob과 MAX는 합산하지 않음`;
+  const names = { INTER: "전면", REWARD: "보상형", BANNER: "배너", ALL: "운영 앱", android: "Android", ios: "iOS" };
+  const zone = { UTC: "UTC", CET: "CET", "API timezone not independently verified": "API 시간대 미확인", "Console timezone unverified": "콘솔 시간대 미확인", "AdMob account timezone unverified": "계정 시간대 미확인" };
+  const entries = latestSources.rows.filter((row) => row.region === country);
+  rawRows.replaceChildren(...entries.map((row) => {
+    const tr = document.createElement("tr");
+    const cells = [
+      row.source,
+      `${names[row.placement] ?? row.placement}${row.source === "CPX" ? " · 운영 앱 지역" : row.source === "AdMob" ? " · 콘솔 국가 합계, 직접 전용 미확인" : ""}`,
+      zone[row.timezone] ?? row.timezone,
+      row.quantity == null ? "미확인" : `${integer.format(row.quantity)} ${row.quantity_type === "FirstImpression" ? "첫 노출" : "회"}`,
+      row.revenue_usd == null ? "미확인" : usd(Number(row.revenue_usd)),
+      row.ecpm_usd == null ? "미확인" : usd(Number(row.ecpm_usd)),
+    ];
+    for (const value of cells) {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.append(td);
+    }
+    return tr;
+  }));
+  const tnk = latestSources.rows.filter((row) => row.source === "TNK" && row.region == null);
+  unsplit.textContent = tnk.length ? `TNK (국가 미분리 · 콘솔 시간대 미확인): ${tnk.map((row) => `${names[row.placement] ?? row.placement} ${won(row.revenue_krw)}`).join(" · ")} · 합계 ${won(tnk.reduce((sum, row) => sum + row.revenue_krw, 0))}. 한국·일본 어디에도 배분하지 않았습니다.` : "";
+  const directRows = latestSources.directAdmobDaily?.[country];
+  if (directRows) {
+    for (const format of ["iv", "rv"]) {
+      const r = directRows[format];
+      const tr = document.createElement("tr");
+      const cells = ["직접 AdMob (CSV)", format === "iv" ? "전면" : "보상형", "콘솔 시간대 미확인",
+        r ? `${integer.format(r.impressions)}회 · 요청 ${integer.format(r.requests)}건` : "확인된 보고서 행 없음",
+        r ? usd(r.revenueUsd) : "미집계", r?.ecpm == null ? "—" : usd(r.ecpm)];
+      for (const value of cells) {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.append(td);
+      }
+      rawRows.append(tr);
+    }
+  }
+  const days = latestSources.maxInterstitial?.[country];
+  if (days) {
+    interstitial.replaceChildren(...Object.entries(days).sort(([a], [b]) => b.localeCompare(a)).map(([date, day]) => {
+      const item = document.createElement("li");
+      item.textContent = `${fullDate(date)} · eCPM ${usd(Number(day.ecpmUsd))} · 추정 수익 ${usd(Number(day.revenueUsd))} · 노출 ${integer.format(day.impressions)}회`;
+      return item;
+    }));
+  }
+  amounts.replaceChildren(...Object.entries(latestLabels).map(([key, label]) => {
+    const item = document.createElement("li");
+    const rawValue = latestSources.countries[country][key];
+    item.textContent = `${label}: ${typeof rawValue === "string" && /^[0-9]+\.[0-9]{2}$/.test(rawValue) ? usd(Number(rawValue)) : "미확인"}`;
+    return item;
+  }));
+}
+
+const latestSourcesReady = fetch("./latest-sources.json", { cache: "no-cache" })
+  .then((response) => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  })
+  .then((data) => { latestSources = data; })
+  .catch(() => {});
 
 function wireDashboard({ countries }) {
   document.querySelector("#table-head").innerHTML = ["전체 참여자", "첫 참여자",
@@ -309,12 +438,27 @@ function wireDashboard({ countries }) {
   metricControls.replaceChildren(...metricButtons);
 
   function render() {
-    const { days, completeThrough } = countries[country];
+    const { days: completeDays, completeThrough } = countries[country];
+    const latestDate = latestSources?.date;
+    const supplement = Object.entries(latestSources?.history ?? {})
+      .filter(([day, snapshot]) => /^\d{4}-\d{2}-\d{2}$/.test(day)
+        && day > completeThrough && !completeDays.some((row) => row.date === day)
+        && snapshot.maxDaily?.[country]?.[format])
+      .map(([day, snapshot]) => ({
+        date: day, partialInterstitial: true,
+        participation: snapshot.participationDaily?.[country] ?? { participants: null, first: null },
+        reported: snapshot.maxDaily[country][format],
+        direct: snapshot.directAdmobDaily?.[country]?.[format] ?? null,
+      }));
+    const days = [...completeDays, ...supplement].sort((a, b) => a.date.localeCompare(b.date));
     const { name, timezone } = countryLabels[country];
+    renderLatestSources();
     const maxStart = days.find((row) => row.max)?.date;
     range.querySelector('option[value="max"]').disabled = !maxStart;
     if (range.value === "max" && !maxStart) range.value = "7";
-    document.querySelector("#freshness").textContent = `${name} · Android 및 iOS · ${completeThrough}까지`;
+    const expected = new Date(Date.now() + 9 * 3600000 - 86400000).toISOString().slice(0, 10);
+    const latest = supplement.at(-1);
+    document.querySelector("#freshness").textContent = `${name} · 전체 집계 ${completeThrough}까지${latest ? ` · ${latest.date} 부분 갱신 (MAX·참여자, 직접 AdMob 별도)` : ""}${(latest?.date ?? completeThrough) < expected ? ` · ${expected} 미갱신` : ""}`;
     const monthlyLink = document.querySelector("#monthly-link");
     monthlyLink.href = `../?country=${country}`;
     monthlyLink.textContent = `${name} 월간 운영`;
@@ -326,12 +470,19 @@ function wireDashboard({ countries }) {
     const filtered = selected === "all" ? days
       : selected === "max" ? days.filter((row) => row.date >= maxStart)
         : days.slice(-Number(selected));
-    visible = filtered.map((day) => ({
+    visible = filtered.map((day) => {
+      const { direct, reported } = day;
+      return ({
       ...day,
-      admob: selectFormat(day, "admob"),
-      max: selectFormat(day, "max"),
-      networkDetails: dailyNetworkDetails(day),
-    }));
+      admob: day.partialInterstitial ? (direct ? {...direct, delivery: direct.requests ? direct.impressions / direct.requests * 100 : null} : null) : selectFormat(day, "admob"),
+      max: day.partialInterstitial ? {
+        impressions: reported.impressions, revenueUsd: Number(reported.revenueUsd), ecpm: reported.ecpmUsd == null ? null : Number(reported.ecpmUsd),
+        apiRequests: Number.isSafeInteger(reported.apiRequests) && reported.apiRequests >= reported.impressions ? reported.apiRequests : null,
+        primaryNetworkImpressions: reported.networks ? (reported.networks["Google Bidding"] ?? 0) : null,
+      } : selectFormat(day, "max"),
+      networkDetails: day.partialInterstitial ? (reported.networks ? [reported.networks] : null) : dailyNetworkDetails(day),
+      });
+    });
     if (view === "networks") {
       renderNetworks(visible);
       renderDailyNetworks(visible);
@@ -398,7 +549,7 @@ fetch("./data.json", { cache: "no-cache" })
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   })
-  .then(wireDashboard)
+  .then(async (data) => { await latestSourcesReady; wireDashboard(data); })
   .catch((error) => {
     document.querySelector("#dashboard").hidden = true;
     status.hidden = false;
