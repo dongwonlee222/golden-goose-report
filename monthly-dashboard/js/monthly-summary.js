@@ -135,6 +135,9 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
     sourceUsd(provisional?.revenue ?? (historicalRevenue == null ? coverage.totalRevenue : null)));
   metric(headline, "확인 지출", money(leadSpend), basis);
   container.append(title, headline);
+  if (!provisional && coverage.adsRange && historicalBasis) {
+    container.append(element("p","상단 손익은 기존 월 원장 기준입니다. 확인한 황금거위 캠페인 광고비는 아래 지출 구성과 일별 원장에 표시합니다.", "summary-note"));
+  }
   if (provisional?.missingCosts.length) {
     container.append(element("p", "미집계 또는 부분 집계 지출 · " + provisional.missingCosts.join(", "), "summary-note"));
   }

@@ -37,8 +37,9 @@ function revenueTotal(items) {
 function revenueText(revenue) {
   return revenue ? formatRevenueWithUsd(revenue.krw, revenue.usd, revenue.hasWonSource) : "미집계";
 }
-function provisionalProfit(rows) {
-  const dbRows = rows.filter(row => valid(row.db?.netRewardPointsKrw));
+function provisionalProfit(rows, adsRescope = false) {
+  const dbRows = rows.filter(row => valid(row.db?.netRewardPointsKrw) ||
+    (adsRescope && row.costs.some(([label]) => label === "포인트 순비용")));
   const revenueRows = rows.filter(row => row.totalRevenue);
   if (!dbRows.length || !revenueRows.length) return null;
   const from = [dbRows[0].d, revenueRows[0].d].sort().at(-1);
@@ -51,18 +52,27 @@ function provisionalProfit(rows) {
     .map(([,label]) => label);
   return {from,through,revenue,spend,profit:revenue.krw-spend,missingCosts};
 }
-export function buildFinanceCoverage(operations,supplement,ledger,selection,dbActuals) {
+export function buildFinanceCoverage(operations,supplement,ledger,selection,dbActuals,adsActuals,registeredActuals) {
   const prefix=selection.month+"-"; const c=selection.country;
   const ops=Object.fromEntries(operations.filter(r=>r.date.startsWith(prefix)).map(r=>[r.date,r]));
   const partners=Object.fromEntries(Object.entries(supplement?.history??{}).filter(([d])=>d.startsWith(prefix)));
   const books=Object.fromEntries((ledger?.days??[]).filter(r=>r.date.startsWith(prefix)).map(r=>[r.date,r]));
   const dbDays = dbActuals?.version === 1 ? dbActuals.countries?.[c] ?? {} : {};
   const selectedDbDates = Object.keys(dbDays).filter(d => d.startsWith(prefix));
-  const days=[...new Set([...Object.keys(ops),...Object.keys(partners),...Object.keys(books),...selectedDbDates])].sort();
+  const adsDays = adsActuals?.version === 1 ? adsActuals.countries?.[c] ?? {} : {};
+  const registered = registeredActuals?.version === 1 ? registeredActuals.countries?.[c] ?? {} : {};
+  const selectedAdsDates = Object.keys(adsDays).filter(d => d.startsWith(prefix));
+  const adsRescope = selectedAdsDates.some((d) => adsDays[d].costKrw > 0);
+  const days=[...new Set([...Object.keys(ops),...Object.keys(partners),...Object.keys(books),...selectedDbDates,...selectedAdsDates])].sort();
   const rows=days.map(d=>{
     const [row,p,book]=[ops[d],partners[d],books[d]];
     const db = dbDays[d];
     const metrics = {...book?.metrics};
+    const ads = adsDays[d];
+    if (valid(ads?.costKrw)) metrics.google_ads_cost_krw = ads.costKrw;
+    if (adsRescope && !valid(metrics.net_reward_points_krw) && valid(registered[d]?.net_reward_points_krw)) {
+      metrics.net_reward_points_krw = registered[d].net_reward_points_krw;
+    }
     if (valid(db?.netRewardPointsKrw)) metrics.net_reward_points_krw = db.netRewardPointsKrw;
     const costs=spendList.flatMap(([key,title])=>valid(metrics[key])?[[title,metrics[key]]]:[]);
     const revenues = {
@@ -70,7 +80,7 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection,dbAc
       adjoe:sourceRevenue(partner(p?.adjoe?.[c])), cpx:sourceRevenue(partner(p?.cpx?.[c])),
     };
     return {d,revenues,totalRevenue:revenueTotal(Object.values(revenues).filter(Boolean)),
-      maxFormats:take(row,"max").length,participation:row?.participation,costs,db};
+      maxFormats:take(row,"max").length,participation:row?.participation,costs,db,ads};
   });
   const observed=rows.filter(r=>r.totalRevenue);
   const totalRevenue=revenueTotal(observed.map(row => row.totalRevenue));
@@ -80,7 +90,7 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection,dbAc
   });
   const actualSpend=ledger?.summary?.operatingSpendKrw ?? ledger?.summary?.knownOperatingSpendKrw;
   const finalProfit=ledger?.sourceStates?.finance_close?.status==="latest" && valid(ledger?.summary?.operatingProfitKrw) ? ledger.summary.operatingProfitKrw:null;
-  return {rows,observed,totalRevenue,sourceTotals,provisional:finalProfit===null?provisionalProfit(rows):null,lastRevenue:observed.at(-1)?.d,lastLedger:Object.keys(books).sort().at(-1),actualSpend:valid(actualSpend)?actualSpend:null,finalProfit,lastDbDate:selectedDbDates.sort().at(-1)};
+  return {rows,observed,totalRevenue,sourceTotals,provisional:finalProfit===null?provisionalProfit(rows, adsRescope):null,lastRevenue:observed.at(-1)?.d,lastLedger:Object.keys(books).sort().at(-1),actualSpend:valid(actualSpend)?actualSpend:null,finalProfit,adsRange:selectedAdsDates.length,lastDbDate:selectedDbDates.sort().at(-1)};
 }
 const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
 const p=txt=>{const e=el("p",txt);e.className="monthly-status";return e;};
@@ -161,6 +171,7 @@ export function showFinanceCoverage(data, month, trafficReference = []) {
     bins.spend.append(costTotal, p(`${short(costRows[0].d)}~${short(costRows.at(-1).d)} · 확인된 항목 합계`));
     const missing = spendList.filter(([,title]) => costRows.some((row) => !row.costs.some(([key]) => key === title)));
     if (missing.length) bins.spend.append(p("미집계 또는 부분 집계 · " + missing.map(([,title]) => title).join(", ")));
+    if (data.adsRange) bins.spend.append(p("Google Ads 비용은 대상 국가를 확인한 황금거위 캠페인만 포함합니다. 기존 월 원장에 표시된 과거 비용은 집계 범위가 다를 수 있습니다."));
     if (totals.has("포인트 순비용")) bins.spend.append(p("포인트 순비용은 포인트 원장 기준이며 실제 현금 지출과 다를 수 있습니다."));
     bins.spend.append(buildTable(["지출 항목","확인된 누계"],spendList.map(([,title])=>[title,totals.has(title)?formatKrw(totals.get(title)):"미집계"]), "compact-finance-table"));
     if (data.lastDbDate) {
@@ -207,6 +218,20 @@ export function showFinanceCoverage(data, month, trafficReference = []) {
     bins.ledger.append(breakdown);
   } else {
     bins.ledger.append(p("선택한 월에 확인된 일별 원장이 없습니다."));
+  }
+  const adDays = rows.filter((row) => valid(row.ads?.costKrw));
+  if (adDays.length) {
+    const campaign = el("section");
+    campaign.className = "ledger-details";
+    campaign.id = "ledger-google-ads";
+    campaign.append(el("h3","Google Ads · 캠페인 일별 지출"));
+    campaign.append(p("대상 국가를 확인한 황금거위 캠페인 비용입니다. 0원은 해당 캠페인의 집행 비용이 없었음을 확인한 값입니다."));
+    const count = (value) => valid(value) ? value.toLocaleString("ko-KR") : "미집계";
+    campaign.append(buildTable(["날짜","광고비","설치","노출","비용/설치"],adDays.map(({d,ads})=>[
+      short(d),formatKrw(ads.costKrw),count(ads.installs),count(ads.impressions),
+      valid(ads.costPerInstallKrw) ? formatKrw(ads.costPerInstallKrw) : "—",
+    ]),"readable-ledger"));
+    bins.ledger.append(campaign);
   }
   if (trafficReference.length) {
     const reference = el("section");

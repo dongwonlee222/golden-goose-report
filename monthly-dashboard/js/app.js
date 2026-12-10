@@ -1,5 +1,5 @@
 import { renderSourceCharts } from "./source-charts.js?v=20261211-operations-areas-v2";
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-late-ledger";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-google-ads-ledger";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
@@ -8,7 +8,7 @@ import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
 import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-late-ledger";
 import { renderDashboard } from "./sections.js?v=20261211-late-ledger";
 import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-summary-report";
-import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-late-ledger";
+import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-google-ads-ledger";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -82,7 +82,7 @@ function showCountry(country) {
 
 if (initial.get("country") === "JP") showCountry("JP");
 
-function bind(payload, operations, supplemental, dbActuals, registrations, latest) {
+function bind(payload, operations, supplemental, dbActuals, registrations, latest, googleAds) {
   for (const country of ["KR","JP"]) {
     const entry = payload.countries?.[country];
     if (entry) entry.availableMonths = [...new Set([...entry.availableMonths, ...operations[country].map(row=>row.date.slice(0,7))])].sort();
@@ -99,7 +99,7 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
     const country = payload.countries?.[selection.country];
     const selectedLedger = country?.months?.[selection.month];
     const selectedRows = operations[selection.country];
-    const coverage = buildFinanceCoverage(selectedRows, supplemental, selectedLedger, selection, dbActuals);
+    const coverage = buildFinanceCoverage(selectedRows, supplemental, selectedLedger, selection, dbActuals, googleAds, registrations);
     const operationalMonthRows = selectedRows.filter((row) => row.date.startsWith(selection.month + "-"));
     const registeredRows = registeredLedgerRows(selectedLedger, registrations, selection);
     renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage, registeredRows);
@@ -158,14 +158,15 @@ fetch("./data.json", { cache: "no-store" })
   })
   .then(async payload => {
     const get = async file => { try { const r = await fetch(file, {cache:"no-store"}); return r.ok ? await r.json() : null; } catch { return null; } };
-    const [base, latest, supplemental, dbActuals, registrations] = await Promise.all([
+    const [base, latest, supplemental, dbActuals, registrations, googleAds] = await Promise.all([
       get("./japan-ad-operations/data.json"),
       get("./japan-ad-operations/latest-sources.json"),
       get("./japan-ad-operations/monthly-sources.json"),
       get("./db-actuals.json"),
       get("./registered-operations.json"),
+      get("./google-ads-actuals.json"),
     ]);
-    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest);
+    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest, googleAds);
   })
   .catch((error) => {
     status.textContent = `데이터를 불러오지 못했습니다: ${error.message}`;
