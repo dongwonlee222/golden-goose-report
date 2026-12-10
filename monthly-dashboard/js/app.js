@@ -6,7 +6,8 @@ import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
 import { renderDashboard } from "./sections.js?v=20261211-operations-areas-v2";
-import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-operations-areas-v2";
+import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-summary-report";
+import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-summary-report";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -98,19 +99,21 @@ function bind(payload, operations, supplemental, dbActuals) {
     const selectedLedger = country?.months?.[selection.month];
     const selectedRows = operations[selection.country];
     const coverage = buildFinanceCoverage(selectedRows, supplemental, selectedLedger, selection, dbActuals);
-    renderMonthlyOperations(operationsBlock, selectedRows, selection, selectedLedger, coverage);
+    const operationalMonthRows = selectedRows.filter((row) => row.date.startsWith(selection.month + "-"));
+    renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage);
+    renderMonthlyOperations(operationalMonthRows, selection);
     showFinanceCoverage(coverage);
     renderSupplementalMetrics(supplemental, selection, selectedLedger?.days?.at(-1)?.date);
     renderWeeklyEcpm(payload, selection.country);
     renderFinanceOverview(payload, selection);
-    const operationalThrough = selectedRows.filter(row=>row.date.startsWith(selection.month+"-")).at(-1)?.date;
+    const operationalThrough = operationalMonthRows.at(-1)?.date;
     const financeThrough = selectedLedger?.days?.at(-1)?.date;
     freshness.textContent = operationalThrough || financeThrough ? `최근 자료 ${[operationalThrough,financeThrough].filter(Boolean).sort().at(-1).slice(5).replace("-","/")}` : "기준일 미확인";
     status.hidden = true;
     renderDashboard({
       payload,
       selection,
-      operationalMonth: selectedRows.some(row=>row.date.startsWith(selection.month+"-")),
+      operationalMonth: operationalMonthRows.length > 0,
       verifiedRevenue: coverage.observed.length > 0,
       provisionalProfit: Boolean(coverage.provisional),
       verifiedSpend: coverage.rows.some((row) => row.costs.length),

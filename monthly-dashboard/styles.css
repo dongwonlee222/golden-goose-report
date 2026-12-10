@@ -420,3 +420,30 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
   [data-monthly-panel] .dashboard-section { scroll-margin-top: 155px; }
   .cohort-table th, .cohort-table td { padding-inline: 7px; }
 }
+
+.summary-headline { margin-bottom: 10px; }
+.summary-headline > div:first-child { background: #f4ece0; border-radius: 11px 0 0 11px; }
+.summary-headline > div > strong { font-size: clamp(18px, 3vw, 32px); }
+.summary-note { margin: 5px 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.summary-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin-top: 20px; }
+.summary-section { min-width: 0; border-top: 1px solid var(--line); padding-top: 12px; }
+.summary-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.summary-section-heading > h3 { margin: 0; }
+.summary-section-heading > a { margin-block: 3px; }
+.summary-rows { margin: 8px 0 0; }
+.summary-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+.summary-rows dt, .summary-rows dd { font-size: 14px; }
+.summary-rows dt small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.summary-rows dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.summary-media { grid-column: 1 / -1; }
+.summary-networks { display: grid; gap: 9px; max-width: 920px; margin: 14px 0; padding: 0; list-style: none; }
+.summary-networks li { display: grid; grid-template-columns: minmax(120px, 170px) minmax(72px, 1fr) max-content; gap: 10px; align-items: center; font-size: 13px; }
+.summary-network-value { min-width: 108px; text-align: right; font-variant-numeric: tabular-nums; }
+.network-track { height: 8px; border-radius: 4px; background: #f2ece2; overflow: hidden; }
+.network-track > span { display: block; height: 100%; border-radius: inherit; background: #a46929; }
+@media (max-width: 640px) {
+  .summary-sections { grid-template-columns: 1fr; gap: 17px; }
+  .summary-networks li { grid-template-columns: minmax(99px, 140px) minmax(24px, 1fr) max-content; gap: 7px; font-size: 12px; }
+  .summary-network-value { min-width: 0; }
+  .summary-rows dt, .summary-rows dd { font-size: 13px; }
+}

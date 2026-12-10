@@ -13,7 +13,7 @@ function series(input, currency, supplemented) {
   const impressions=finite(input.impressions), amount=finite(currency==="KRW"?input.revenueKrw:input.revenueUsd);
   const ecpm=finite(supplemented && currency==="USD" ? (input.ecpmUsd ?? input.ecpm) : input.ecpm);
   if (impressions === null) return null;
-  return { impressions, amount, currency, ecpm, requests:finite(input.apiRequests ?? input.requests) };
+  return { impressions, amount, currency, ecpm, requests:finite(input.apiRequests ?? input.requests), networks:input.networks };
 }
 
 export function mergePublicOperations(base, latest, country) {
@@ -89,46 +89,14 @@ function addTable(container, title, table) {
   container.append(el("h3", title), table);
 }
 
-export function renderMonthlyOperations(container, rows, selection, historicalMonth, coverage) {
+export function renderMonthlyOperations(monthRows, selection) {
   const members=document.querySelector("#monthly-participation");
   const ads=document.querySelector("#monthly-ads");
-  container.replaceChildren();members.replaceChildren();ads.replaceChildren();
-  const monthRows=rows.filter(r=>r.date.startsWith(selection.month+"-"));
-  const ledgerEnd=historicalMonth?.days?.at(-1)?.date;
-  const month=Number(selection.month?.split("-")[1]);
-  container.append(el("h2",(month ? month+"월 " : "")+"손익"));
+  members.replaceChildren();ads.replaceChildren();
   const participation=monthRows.filter(r=>valid(r.participation?.participants)&&valid(r.participation?.first));
   const lastPart=participation.at(-1);
   const max=adAggregate(monthRows,"max","iv"), direct=adAggregate(monthRows,"admob","iv");
   const source=max.days?"MAX":"직접 AdMob", headline=max.days?max:direct;
-  const grid = el("div");
-  grid.className = "monthly-key";
-  const revenue = coverage?.totalRevenue;
-  card(grid, "확인 매출", revenue ? formatKrw(revenue.krw) : "미집계",
-    revenue ? short(coverage.lastRevenue) + "까지 · 광고·제휴" : "매출 원천 확인 필요",
-    originalUsd(revenue?.usd, revenue?.hasWonSource));
-  const spend = coverage?.provisional?.spend ?? coverage?.actualSpend;
-  const spendThrough = coverage?.provisional?.through ?? coverage?.lastLedger;
-  card(grid, "확인 지출", Number.isFinite(spend) ? formatKrw(spend) : "미집계",
-    spendThrough ? short(spendThrough) + "까지 · 확인된 항목" : "지출 원천 확인 필요");
-  const fullProfit=historicalMonth?.summary?.operatingProfitKrw;
-  const partialProfit=historicalMonth?.summary?.knownOperatingProfitKrw;
-  const hasFinal=Number.isFinite(fullProfit) && fullProfit!==null;
-  const hasPartial=Number.isFinite(partialProfit) && partialProfit!==null && Boolean(historicalMonth?.summary?.knownRevenueKrw);
-  const provisional = coverage?.provisional;
-  if (provisional) {
-    card(grid,"잠정 손익",formatKrw(provisional.profit),short(provisional.through)+"까지 · 확인 매출과 지출 기준");
-  } else {
-    card(grid,"손익",hasFinal?formatKrw(fullProfit):hasPartial?formatKrw(partialProfit):ledgerEnd?"미확정":"미집계",
-      ledgerEnd?short(ledgerEnd)+"까지 · "+(hasFinal?"원장 기준":hasPartial?"확인된 항목만":"일부 원장만 확인"):"손익 원장 미연결");
-  }
-  container.append(grid);
-  const latestOps=monthRows.at(-1)?.date;
-  if(!provisional && latestOps && (!ledgerEnd||latestOps>ledgerEnd)) {
-    const status=el("p","광고·참여 "+short(latestOps)+"까지 · 손익 "+(ledgerEnd?short(ledgerEnd)+"까지 (부분)":"미집계"));
-    status.className="monthly-status";container.append(status);
-  }
-
   if(lastPart) {
     const participationSummary = el("div");
     participationSummary.className = "monthly-key";
