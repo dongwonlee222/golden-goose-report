@@ -1,3 +1,4 @@
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261118";
@@ -73,6 +74,7 @@ function bind(payload, operations, supplemental) {
     const selectedLedger = country?.months?.[selection.month];
     const selectedRows = operations[selection.country];
     renderMonthlyOperations(operationsBlock, selectedRows, selection, selectedLedger);
+    showFinanceCoverage(buildFinanceCoverage(selectedRows, supplemental, selectedLedger, selection));
     renderSupplementalMetrics(supplemental, selection, selectedLedger?.days?.at(-1)?.date);
     renderWeeklyEcpm(payload, selection.country);
     renderFinanceOverview(payload, selection);
