@@ -228,7 +228,10 @@ function summarizeSupplement(rows, key) {
     revenue += Number(v.revenueUsd ?? NaN);
   }
   if (!Number.isFinite(revenue)) return null;
-  return { observed, impressions, requests, revenue, ecpm: impressions ? 1000 * revenue / impressions : null };
+  const directWeighted = observed.reduce((sum, row) => sum + (Number.isFinite(row[key].ecpm) ? row[key].ecpm * row[key].impressions : 0), 0);
+  const directHasRate = observed.every((row) => !row[key].impressions || Number.isFinite(row[key].ecpm));
+  const ecpm = !impressions ? null : key === "admob" ? (directHasRate ? directWeighted / impressions : null) : 1000 * revenue / impressions;
+  return { observed, impressions, requests, revenue, ecpm };
 }
 
 function renderOverview(rows) {
