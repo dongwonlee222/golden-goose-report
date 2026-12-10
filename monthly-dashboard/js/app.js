@@ -5,10 +5,10 @@ import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estim
 import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
-import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-registered-ledger";
-import { renderDashboard } from "./sections.js?v=20261211-registered-ledger";
+import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-registered-ledger-v2";
+import { renderDashboard } from "./sections.js?v=20261211-registered-ledger-v2";
 import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-summary-report";
-import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-registered-ledger";
+import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-registered-ledger-v2";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");

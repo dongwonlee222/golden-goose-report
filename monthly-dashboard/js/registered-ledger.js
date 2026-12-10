@@ -1,6 +1,6 @@
 const registeredFields = [
   "actual_new_member_count", "active_users", "new_participants_first_ad",
-  "withdrawal_count_total", "giftcard_order_count_total", "giftcard_purchase_krw",
+  "withdrawal_count_total", "giftcard_order_count_total", "giftcard_purchase_krw", "net_reward_points_krw",
 ];
 
 export function registeredLedgerRows(historical, dataset, { country, month }) {
@@ -12,7 +12,7 @@ export function registeredLedgerRows(historical, dataset, { country, month }) {
     const current = rows.get(date);
     const metrics = { ...current?.metrics };
     const add = registeredFields.filter((field) => !Number.isFinite(metrics[field])
-      && Number.isFinite(fields[field]) && fields[field] >= 0);
+      && Number.isFinite(fields[field]) && (fields[field] >= 0 || field === "net_reward_points_krw"));
     if (!add.length) continue;
     for (const field of add) metrics[field] = fields[field];
     rows.set(date, { ...current, date, metrics, registered:true });
