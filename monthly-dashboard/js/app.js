@@ -1,4 +1,4 @@
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210-verified-ledger";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261118";

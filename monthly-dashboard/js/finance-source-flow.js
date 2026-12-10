@@ -28,7 +28,7 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection) {
   const rows=days.map(d=>{
     const [row,p,book]=[ops[d],partners[d],books[d]];
     const costs=spendList.flatMap(([key,title])=>valid(book?.metrics?.[key])?[[title,book.metrics[key]]]:[]);
-    return {d,max:take(row,"max"),admob:take(row,"admob"),adjoe:partner(p?.adjoe?.[c]),cpx:partner(p?.cpx?.[c]),costs};
+    return {d,max:take(row,"max"),admob:take(row,"admob"),adjoe:partner(p?.adjoe?.[c]),cpx:partner(p?.cpx?.[c]),participation:row?.participation,costs};
   });
   const observed=rows.filter(r=>["max","admob","adjoe","cpx"].some(k=>r[k].length));
   const actualSpend=ledger?.summary?.operatingSpendKrw ?? ledger?.summary?.knownOperatingSpendKrw;
@@ -53,7 +53,7 @@ function sourceLine(r,k) {
 }
 export function showFinanceCoverage(data) {
   const bins={};for(const k of ["profit","forecast","revenue","spend","ledger"]){bins[k]=document.querySelector("#source-"+k);bins[k].replaceChildren();}
-  if(!data.lastLedger&&!data.lastRevenue)return;
+  if(!data.rows.length)return;
   const spendNote=data.actualSpend===null?"지출 원장 미연결":`확인 지출 ${fmt(data.actualSpend,"KRW")} · ${short(data.lastLedger)}까지`;
   const revNote=data.lastRevenue?`광고·제휴 수익 ${short(data.lastRevenue)}까지 확인`:"광고·제휴 수익 미집계";
   bins.profit.append(p(revNote+" · "+spendNote+(data.finalProfit===null?" · 전체 손익 미확정":"")));
@@ -70,9 +70,11 @@ export function showFinanceCoverage(data) {
     bins.spend.append(buildTable(["지출 항목","확인된 누계"],spendList.map(([,title])=>[title,totals.has(title)?fmt(totals.get(title),"KRW"):"미집계"])));
   } else bins.spend.append(p("선택 월의 Google Ads·포인트·기타 지출이 원장에 반영되지 않았습니다."));
   if(data.rows.length) {
-    const details=el("details");details.className="monthly-reference";
-    details.append(el("summary","날짜별 매출·비용 반영 여부"));
-    details.append(buildTable(["날짜","MAX 수익","지출 원장"],[...data.rows].reverse().map(r=>[short(r.d),sourceLine(r,"max"),r.costs.length?"확인된 "+r.costs.length+"개 항목":"미집계"])));
-    bins.ledger.append(details);
+    bins.ledger.append(el("h3","일별 확인 실적"));
+    const people=n=>valid(n)?n.toLocaleString("ko-KR")+"명":"미집계";
+    bins.ledger.append(buildTable(["날짜","참여","첫 참여","MAX","애드조","CPX","확인 지출"],[...data.rows].reverse().map(r=>[
+      short(r.d),people(r.participation?.participants),people(r.participation?.first),sourceLine(r,"max"),
+      sourceLine(r,"adjoe"),sourceLine(r,"cpx"),r.costs.length?fmt(r.costs.reduce((sum,[,v])=>sum+v,0),"KRW")+" · 확인분":"미집계"
+    ])));
   }
 }
