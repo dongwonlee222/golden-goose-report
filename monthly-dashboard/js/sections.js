@@ -247,6 +247,7 @@ function renderProfit(container, { month, rows, country }) {
   };
   const displayed = totals(summary);
   const label = (actual, partial) => closed ? actual : partial;
+  if (rows.length) container.append(element("p","monthly-status",`원장 기준: ${formatDate(rows[0].date)}~${formatDate(rows.at(-1).date)}${closed ? "" : " · 확인된 항목만"}`));
   renderFacts(container, [
     { label: label("월 매출","확인 매출"), value: displayed.revenueKrw, format: formatKrw },
     { label: label("월 지출","확인 지출"), value: displayed.operatingSpendKrw, format: formatKrw },
@@ -270,7 +271,7 @@ function renderProfit(container, { month, rows, country }) {
   renderSourceStates(internal, { sourceStates: month.sourceStates || country?.sourceStates });container.append(source);
 }
 
-function renderForecast(container, { country }) {
+function renderForecast(container, { country, selection }) {
   const forecastRows = country?.forecastRows || [];
   const forecastMeta = country?.forecastMeta || {};
   if (!forecastRows.length) {
@@ -284,6 +285,14 @@ function renderForecast(container, { country }) {
   let view = "cumulative";
   const paint = () => {
     container.replaceChildren();
+    const basis=forecastMeta.sourceThrough || forecastMeta.completeSourceThrough;
+    const forecastMonth=forecastMeta.currentMonthProjection?.month;
+    const differing=forecastMonth && selection?.month && forecastMonth!==selection.month;
+    container.append(element("p","monthly-status",[
+      basis ? `기존 예측의 실적 기준일: ${basis}` : "기존 예측 기준일 미표시",
+      forecastMonth ? `월말 전망 기준: ${formatMonth(forecastMonth)}` : "",
+      differing ? "선택한 월 실적이 아닙니다." : "실제 손익과 별도입니다."
+    ].filter(Boolean).join(" · ")));
     renderForecastControls(container, {
       scenario,
       view,
@@ -305,11 +314,11 @@ function renderForecast(container, { country }) {
       { label: "누적 흑자 전환 예상 월", value: breakEvenLabel, format: (value) => value },
       { label: "12개월 흑자 목표 월 손익", value: breakEven.target12Krw, format: formatKrw },
       { label: "24개월 흑자 목표 월 손익", value: breakEven.target24Krw, format: formatKrw },
-      { label: "이번 달 예상 매출", value: projected.revenueKrw, format: formatKrw },
-      { label: "이번 달 예상 지출", value: projected.operatingSpendKrw, format: formatKrw },
-      { label: "이번 달 예상 손익", value: projected.operatingProfitKrw, format: formatKrw },
+      { label: "기준월 예상 매출", value: forecastMeta.dataStatus === "conditional" && projected.revenueKrw === 0 ? null : projected.revenueKrw, format: formatKrw },
+      { label: "기준월 예상 지출", value: projected.operatingSpendKrw, format: formatKrw },
+      { label: "기준월 예상 손익", value: projected.operatingProfitKrw, format: formatKrw },
       { label: "예상 영업이익률", value: projected.operatingMarginPct, format: formatPercent },
-      { label: "이번 달 말 누적 손익", value: projected.cumulativeProfitKrw, format: formatKrw },
+      { label: "기준월 말 누적 손익", value: projected.cumulativeProfitKrw, format: formatKrw },
     ]);
     if (country?.openingBalanceKrw !== null && country?.openingBalanceKrw !== undefined) {
       container.append(element("p", "forecast-note", `${formatMonth(Object.keys(country.months || {}).sort()[0])}부터 누적 · ${formatDate(country.openingBalanceDate)} 이월 ${formatKrw(country.openingBalanceKrw)} 포함`));
@@ -376,6 +385,15 @@ function renderRevenue(container, { rows, month, selection }) {
 }
 
 function renderSpend(container, { rows, month }) {
+  if (rows.length) {
+    const states=[["net_reward_points_krw","포인트 순비용"],["google_ads_cost_krw","Google Ads"],["paid_offerwall_cost_krw","TNK 유입비"],["other_ad_cost_krw","기타 광고비"],["infra_cost_krw","서버비"],["gold_prize_cost_krw","경품비"]];
+    const missing=states.filter(([k])=>!rows.some(r=>r[k]!=null)).map(([,label])=>label);
+    const upto=formatDate(rows.at(-1).date);
+    const known=month.summary?.operatingSpendKrw ?? month.summary?.knownOperatingSpendKrw;
+    const headline=Number.isFinite(known) && (known!==0 || !missing.length) ? `확인 지출 ${formatKrw(known)} · ${upto}까지` : `지출 원장 ${upto}까지`;
+    container.append(element("p","monthly-status",headline));
+    if (missing.length) container.append(element("p","monthly-missing",`미집계: ${missing.join(" · ")}`));
+  }
   if (rows.some(row => row.metrics?.point_ledger_earned != null)) {
     const note = document.createElement("p");
     note.className = "muted";
@@ -602,18 +620,30 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
   const month = country?.months?.[selection.month];
   document.querySelectorAll("[data-section-body]").forEach((node) => node.replaceChildren());
   if (!month) {
+    const previous = Object.keys(country?.months ?? {}).filter(m=>m<selection.month).sort().at(-1);
+    const previousLedger = country?.months?.[previous];
+    const previousRows = previousLedger ? flatRows(previousLedger) : [];
     const missing = {
-      profit:"손익 원장 미연결", revenue:"월 매출 원장 미연결", spend:"월 비용 원장 미연결",
-      members:operationalMonth?"가입·활성 회원 원장 미연결":"회원·참여 데이터 미집계",
-      "ad-efficiency":operationalMonth?null:"광고 집계 미확인",
-      partners:"제휴 월 집계 미연결", referral:"친구초대 원장 미연결",
-      giftcards:"기프티콘·환불 원장 미연결", "daily-ledger":"일별 손익 원장 미연결",
+      profit:"선택 월 손익 미집계", revenue:"선택 월 전체 매출 미집계", spend:"선택 월 전체 지출 미집계",
+      members:operationalMonth?"선택 월 가입·활성 회원 원장 미연결":"선택 월 회원·참여 미집계",
+      "ad-efficiency":operationalMonth?null:"선택 월 광고 집계 미확인",
+      partners:"선택 월 전체 제휴 원장 미집계", referral:"선택 월 친구초대 미집계",
+      giftcards:"선택 월 기프티콘·환불 원장 미집계", "daily-ledger":"선택 월 일별 손익 원장 미집계",
     };
-    for (const [id,label] of Object.entries(missing)) {
-      if (label) document.querySelector(`#${id} [data-section-body]`)?.append(element("p","monthly-missing",label));
+    for (const [id,renderer] of Object.entries(SECTION_RENDERERS)) {
+      const target=document.querySelector(`#${id} [data-section-body]`);
+      if (!target) continue;
+      if (id==="forecast") { renderer(target,{country,selection}); continue; }
+      if(missing[id]) target.append(element("p","monthly-missing",missing[id]));
+      if (!previousLedger) continue;
+      const details=element("details","monthly-reference");
+      const content=element("div");
+      const end=previousRows.at(-1)?.date;
+      details.append(element("summary",null,`이전 실적 참고 · ${formatMonth(previous)}${end ? " · "+formatDate(end)+"까지" : ""}`),content);
+      details.append(element("p","monthly-missing","선택한 월의 실적이 아닙니다."));
+      renderer(content,{payload,selection:{...selection,month:previous},country,month:previousLedger,rows:previousRows,onPartnerViewChange});
+      target.append(details);
     }
-    const forecast = document.querySelector("#forecast [data-section-body]");
-    if (forecast) forecast.append(element("p","monthly-missing","이 달 손익 원장이 없어 최신 예측은 표시하지 않습니다."));
     return;
   }
   const rows = flatRows(month);
