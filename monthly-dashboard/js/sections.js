@@ -617,7 +617,7 @@ export const SECTION_RENDERERS = {
   "daily-ledger": renderLedger,
 };
 
-export function renderDashboard({ payload, selection, onPartnerViewChange, operationalMonth, verifiedRevenue }) {
+export function renderDashboard({ payload, selection, onPartnerViewChange, operationalMonth, verifiedRevenue, provisionalProfit }) {
   const country = payload.countries?.[selection.country];
   const month = country?.months?.[selection.month];
   document.querySelectorAll("[data-section-body]").forEach((node) => node.replaceChildren());
@@ -633,7 +633,7 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
       const target=document.querySelector(`#${id} [data-section-body]`);
       if (!target) continue;
       if (id==="forecast") { renderer(target,{country,selection}); continue; }
-      if (id === "revenue" && verifiedRevenue) continue;
+      if ((id === "revenue" && verifiedRevenue) || (id === "profit" && provisionalProfit)) continue;
       if(missing[id]) target.append(element("p","monthly-missing",missing[id]));
     }
     return;
@@ -643,7 +643,7 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
   Object.entries(SECTION_RENDERERS).forEach(([sectionId, renderer]) => {
     const container = document.querySelector(`#${sectionId} [data-section-body]`);
     if (!container) return;
-    if ((operationalMonth && ["ad-efficiency","members"].includes(sectionId)) || (verifiedRevenue && sectionId === "revenue")) {
+    if ((operationalMonth && ["ad-efficiency","members"].includes(sectionId)) || (verifiedRevenue && sectionId === "revenue") || (provisionalProfit && sectionId === "profit")) {
       const reference=element("details","monthly-reference");
       const content=element("div");
       reference.append(element("summary",null,`기존 원장 상세 · ${rows.at(-1)?.date.slice(5).replace("-","/") ?? "미집계"}까지`),content);

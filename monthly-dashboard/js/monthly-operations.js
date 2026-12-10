@@ -105,11 +105,16 @@ export function renderMonthlyOperations(container, rows, selection, historicalMo
   const partialProfit=historicalMonth?.summary?.knownOperatingProfitKrw;
   const hasFinal=Number.isFinite(fullProfit) && fullProfit!==null;
   const hasPartial=Number.isFinite(partialProfit) && partialProfit!==null && Boolean(historicalMonth?.summary?.knownRevenueKrw);
-  card(grid,"손익",hasFinal?formatKrw(fullProfit):hasPartial?formatKrw(partialProfit):ledgerEnd?"미확정":"미집계",
-    ledgerEnd?short(ledgerEnd)+"까지 · "+(hasFinal?"원장 기준":hasPartial?"확인된 항목만":"일부 원장만 확인"):"손익 원장 미연결");
+  const provisional = coverage?.provisional;
+  if (provisional) {
+    card(grid,"잠정 손익",formatKrw(provisional.profit),short(provisional.through)+"까지 · 확인 매출과 지출 기준");
+  } else {
+    card(grid,"손익",hasFinal?formatKrw(fullProfit):hasPartial?formatKrw(partialProfit):ledgerEnd?"미확정":"미집계",
+      ledgerEnd?short(ledgerEnd)+"까지 · "+(hasFinal?"원장 기준":hasPartial?"확인된 항목만":"일부 원장만 확인"):"손익 원장 미연결");
+  }
   container.append(grid);
   const latestOps=monthRows.at(-1)?.date;
-  if(latestOps && (!ledgerEnd||latestOps>ledgerEnd)) {
+  if(!provisional && latestOps && (!ledgerEnd||latestOps>ledgerEnd)) {
     const status=el("p","광고·참여 "+short(latestOps)+"까지 · 손익 "+(ledgerEnd?short(ledgerEnd)+"까지 (부분)":"미집계"));
     status.className="monthly-status";container.append(status);
   }

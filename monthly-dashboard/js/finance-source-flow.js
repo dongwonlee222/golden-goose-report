@@ -37,6 +37,20 @@ function revenueTotal(items) {
 function revenueText(revenue) {
   return revenue ? formatRevenueWithUsd(revenue.krw, revenue.usd, revenue.hasWonSource) : "미집계";
 }
+function provisionalProfit(rows) {
+  const dbRows = rows.filter(row => valid(row.db?.netRewardPointsKrw));
+  const revenueRows = rows.filter(row => row.totalRevenue);
+  if (!dbRows.length || !revenueRows.length) return null;
+  const from = [dbRows[0].d, revenueRows[0].d].sort().at(-1);
+  const through = [dbRows.at(-1).d, revenueRows.at(-1).d].sort()[0];
+  const period = rows.filter(row => from <= row.d && row.d <= through);
+  if (!period.some(row => row.totalRevenue) || !period.some(row => row.costs.length)) return null;
+  const revenue = revenueTotal(period.map(row => row.totalRevenue).filter(Boolean));
+  const spend = period.reduce((sum,row) => sum + row.costs.reduce((subtotal,[,value]) => subtotal + value,0),0);
+  const missingCosts = spendList.filter(([,label]) => period.some(row => !row.costs.some(([key]) => key === label)))
+    .map(([,label]) => label);
+  return {from,through,revenue,spend,profit:revenue.krw-spend,missingCosts};
+}
 export function buildFinanceCoverage(operations,supplement,ledger,selection,dbActuals) {
   const prefix=selection.month+"-"; const c=selection.country;
   const ops=Object.fromEntries(operations.filter(r=>r.date.startsWith(prefix)).map(r=>[r.date,r]));
@@ -66,7 +80,7 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection,dbAc
   });
   const actualSpend=ledger?.summary?.operatingSpendKrw ?? ledger?.summary?.knownOperatingSpendKrw;
   const finalProfit=ledger?.sourceStates?.finance_close?.status==="latest" && valid(ledger?.summary?.operatingProfitKrw) ? ledger.summary.operatingProfitKrw:null;
-  return {rows,observed,totalRevenue,sourceTotals,lastRevenue:observed.at(-1)?.d,lastLedger:Object.keys(books).sort().at(-1),actualSpend:valid(actualSpend)?actualSpend:null,finalProfit,lastDbDate:selectedDbDates.sort().at(-1)};
+  return {rows,observed,totalRevenue,sourceTotals,provisional:finalProfit===null?provisionalProfit(rows):null,lastRevenue:observed.at(-1)?.d,lastLedger:Object.keys(books).sort().at(-1),actualSpend:valid(actualSpend)?actualSpend:null,finalProfit,lastDbDate:selectedDbDates.sort().at(-1)};
 }
 const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
 const p=txt=>{const e=el("p",txt);e.className="monthly-status";return e;};
@@ -89,7 +103,14 @@ export function showFinanceCoverage(data) {
   if(!data.rows.length)return;
   const spendNote=data.actualSpend===null?(data.lastDbDate?`포인트·기프티콘 ${short(data.lastDbDate)}까지 확인`:"지출 원장 미연결"):`확인 지출 ${formatKrw(data.actualSpend)} · ${short(data.lastLedger)}까지`;
   const revNote=data.lastRevenue?`확인된 광고·제휴 매출 ${revenueText(data.totalRevenue)} · ${short(data.lastRevenue)}까지`:"광고·제휴 수익 미집계";
-  bins.profit.append(p(revNote+" · "+spendNote+(data.finalProfit===null?" · 전체 손익 미확정":"")));
+  if (data.provisional) {
+    const {from,through,revenue,spend,profit,missingCosts} = data.provisional;
+    bins.profit.append(el("h3", "잠정 손익 " + formatKrw(profit)));
+    bins.profit.append(p(`${short(from)}~${short(through)} · 확인 매출 ${revenueText(revenue)} − 확인 지출 ${formatKrw(spend)}`));
+    if (missingCosts.length) bins.profit.append(p(`미집계·부분 집계 지출 · ${missingCosts.join(", ")}`));
+  } else {
+    bins.profit.append(p(revNote+" · "+spendNote+(data.finalProfit===null?" · 전체 손익 미확정":"")));
+  }
   if(data.lastRevenue) bins.forecast.append(p(revNote+" · 아직 전체 매출과 비용이 대사되지 않아 아래 기존 예측에 더하지 않았습니다."));
   if(data.observed.length) {
     bins.revenue.append(el("h3", "확인된 광고·제휴 매출 합계 " + revenueText(data.totalRevenue)));
