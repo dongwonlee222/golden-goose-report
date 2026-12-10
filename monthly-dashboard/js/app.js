@@ -1,14 +1,14 @@
 import { renderSourceCharts } from "./source-charts.js?v=20261211-operations-areas-v2";
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-google-ads-ledger";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-monthly-cost";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
-import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
+import { renderFinanceOverview } from "./finance-overview.js?v=20261211-monthly-cost";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
 import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-late-ledger";
 import { renderDashboard } from "./sections.js?v=20261211-late-ledger";
 import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-summary-report";
-import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-google-ads-ledger";
+import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-monthly-cost";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");

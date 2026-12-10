@@ -119,8 +119,11 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
   const provisional = coverage.provisional;
   const history = historical?.summary;
   const historicalRevenue = history?.revenueKrw ?? history?.knownRevenueKrw;
-  const historicalSpend = history?.operatingSpendKrw ?? history?.knownOperatingSpendKrw;
-  const historicalProfit = coverage.finalProfit ?? (historicalRevenue ? history?.knownOperatingProfitKrw : null);
+  const historicalSpend = coverage.actualSpend ?? history?.operatingSpendKrw ?? history?.knownOperatingSpendKrw;
+  const monthlyCostTotal = (coverage.monthlyCosts ?? []).reduce((total, [, amount]) => total + amount, 0);
+  const originalProfit = history?.knownOperatingProfitKrw;
+  const historicalProfit = coverage.finalProfit ??
+    (historicalRevenue && isAmount(originalProfit) ? originalProfit - monthlyCostTotal : null);
   const historicalBasis = historical?.days?.at(-1)?.date;
   const from = shortDate(provisional?.from ?? historical?.days?.[0]?.date);
   const through = shortDate(provisional?.through ?? historicalBasis);

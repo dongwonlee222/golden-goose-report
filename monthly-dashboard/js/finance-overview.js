@@ -1,4 +1,5 @@
 import { formatKrw } from './format.js?v=20260929-2';
+import { unallocatedMonthlyCosts } from './finance-source-flow.js?v=20261211-monthly-cost';
 
 const REVENUE = [['app_ad_revenue_krw','앱 광고'],['tnk_revenue_krw','TNK 매출'],['cpx_revenue_krw','CPX'],['adjoe_revenue_krw','애드조'],['giftcard_margin_krw','기프티콘 차액']];
 const COSTS = [['net_reward_points_krw','포인트 순비용'],['google_ads_cost_krw','회원 유입 광고비'],['paid_offerwall_cost_krw','TNK 광고비'],['other_ad_cost_krw','기타 광고비'],['infra_cost_krw','서버·호스팅비'],['gold_prize_cost_krw','실제 금 경품비']];
@@ -8,12 +9,16 @@ export function buildProfitExplanation(month) {
   if (!month?.days?.length) return null;
   const days=month.days;
   const totals = Object.fromEntries([...REVENUE,...COSTS].map(([key])=>[key,days.reduce((sum,row)=>sum+(present(row.metrics?.[key])?Number(row.metrics[key]):0),0)]));
+  const monthlyCosts = unallocatedMonthlyCosts(month);
+  for (const [key, amount] of monthlyCosts) totals[key] += amount;
+  const monthlyCostTotal = monthlyCosts.reduce((total, [, amount]) => total + amount, 0);
+  const monthlyFields = new Set(monthlyCosts.map(([key]) => key));
   const revenue=REVENUE.reduce((sum,[key])=>sum+totals[key],0);
   const cost=COSTS.reduce((sum,[key])=>sum+totals[key],0);
   const profit=revenue-cost;
-  const unknown=[...REVENUE,...COSTS].filter(([key])=>days.some(row=>!present(row.metrics?.[key]))).map(([,label])=>label);
+  const unknown=[...REVENUE,...COSTS].filter(([key])=>!monthlyFields.has(key) && days.some(row=>!present(row.metrics?.[key]))).map(([,label])=>label);
   return { revenue,cost,profit,totals,unknown,beforeAcquisition:revenue-totals.net_reward_points_krw,afterAcquisition:revenue-totals.net_reward_points_krw-totals.google_ads_cost_krw,
-    reconciled:Math.abs(profit-Number(month.summary?.knownOperatingProfitKrw))<1,
+    reconciled:Math.abs(profit-(Number(month.summary?.knownOperatingProfitKrw)-monthlyCostTotal))<1,
     start:days[0].date,end:days.at(-1).date };
 }
 

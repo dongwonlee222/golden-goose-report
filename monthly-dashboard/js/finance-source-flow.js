@@ -8,6 +8,14 @@ const spendList=[
  ["infra_cost_krw","서버비"],["gold_prize_cost_krw","경품비"],
 ];
 const valid=x=>typeof x==="number"&&Number.isFinite(x);
+export function unallocatedMonthlyCosts(ledger) {
+  if (ledger?.sourceStates?.finance_close?.status === "latest") return [];
+  return spendList.flatMap(([key]) => {
+    const amount = ledger?.monthlyCosts?.[key];
+    const hasDailyValue = ledger?.days?.some(row => valid(row.metrics?.[key]));
+    return valid(amount) && !hasDailyValue ? [[key, amount]] : [];
+  });
+}
 const short=d=>d.slice(5).replace("-","/");
 function take(row,source) {
   return types.flatMap(t=>{const e=row?.[source]?.[t];return e&&valid(e.amount)&&["USD","KRW"].includes(e.currency)?[[e.currency,e.amount]]:[]});
@@ -88,9 +96,13 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection,dbAc
     const dates=observed.filter(row=>row.revenues[key]);
     return { label, dates, total:revenueTotal(dates.map(row => row.revenues[key])) };
   });
-  const actualSpend=ledger?.summary?.operatingSpendKrw ?? ledger?.summary?.knownOperatingSpendKrw;
+  const monthlyCosts = unallocatedMonthlyCosts(ledger).map(([key, amount]) =>
+    [spendList.find(([field]) => field === key)[1], amount]);
+  const monthCostTotal = monthlyCosts.reduce((total, [, amount]) => total + amount, 0);
+  const recordedSpend = ledger?.summary?.operatingSpendKrw ?? ledger?.summary?.knownOperatingSpendKrw;
+  const actualSpend = (valid(recordedSpend) || monthlyCosts.length) ? (recordedSpend ?? 0) + monthCostTotal : null;
   const finalProfit=ledger?.sourceStates?.finance_close?.status==="latest" && valid(ledger?.summary?.operatingProfitKrw) ? ledger.summary.operatingProfitKrw:null;
-  return {rows,observed,totalRevenue,sourceTotals,provisional:finalProfit===null?provisionalProfit(rows, adsRescope):null,lastRevenue:observed.at(-1)?.d,lastLedger:Object.keys(books).sort().at(-1),actualSpend:valid(actualSpend)?actualSpend:null,finalProfit,adsRange:selectedAdsDates.length,lastDbDate:selectedDbDates.sort().at(-1)};
+  return {rows,observed,totalRevenue,sourceTotals,provisional:finalProfit===null?provisionalProfit(rows, adsRescope):null,lastRevenue:observed.at(-1)?.d,lastLedger:Object.keys(books).sort().at(-1),monthlyCosts,actualSpend:valid(actualSpend)?actualSpend:null,finalProfit,adsRange:selectedAdsDates.length,lastDbDate:selectedDbDates.sort().at(-1)};
 }
 const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
 const p=txt=>{const e=el("p",txt);e.className="monthly-status";return e;};
@@ -136,7 +148,7 @@ export function calendarLedgerRows(records, month, today) {
 export function showFinanceCoverage(data, month, trafficReference = []) {
   const bins={};for(const k of ["profit","forecast","revenue","spend","ledger"]){bins[k]=document.querySelector("#source-"+k);bins[k].replaceChildren();}
 
-  const spendNote=data.actualSpend===null?(data.lastDbDate?`포인트·기프티콘 ${short(data.lastDbDate)}까지 확인`:"지출 원장 미연결"):`확인 지출 ${formatKrw(data.actualSpend)} · ${short(data.lastLedger)}까지`;
+  const spendNote=data.actualSpend===null?(data.lastDbDate?`포인트·기프티콘 ${short(data.lastDbDate)}까지 확인`:"지출 원장 미연결"):`확인 지출 ${formatKrw(data.actualSpend)}`+(data.lastLedger?` · ${short(data.lastLedger)}까지`:"");
   const revNote=data.lastRevenue?`확인된 광고·제휴 매출 ${revenueText(data.totalRevenue)} · ${short(data.lastRevenue)}까지`:"광고·제휴 수익 미집계";
   if (data.provisional) {
     const {from,through,revenue,spend,missingCosts} = data.provisional;
@@ -161,15 +173,22 @@ export function showFinanceCoverage(data, month, trafficReference = []) {
     ledgerLink.className = "monthly-inline-link";
     bins.revenue.append(ledgerLink);
   }
-  if(data.rows.some((row) => row.costs.length)) {
-    const totals=new Map();
+  if(data.rows.some(row => row.costs.length) || data.monthlyCosts.length) {
+    const totals=new Map(data.monthlyCosts);
     for(const row of data.rows)for(const [key,v] of row.costs)totals.set(key,(totals.get(key)??0)+v);
     const costTotal = el("p", "확인 지출");
     costTotal.className = "area-total";
     costTotal.append(el("span", formatKrw([...totals.values()].reduce((sum, value) => sum + value, 0))));
     const costRows = data.rows.filter((row) => row.costs.length);
-    bins.spend.append(costTotal, p(`${short(costRows[0].d)}~${short(costRows.at(-1).d)} · 확인된 항목 합계`));
-    const missing = spendList.filter(([,title]) => costRows.some((row) => !row.costs.some(([key]) => key === title)));
+    bins.spend.append(costTotal);
+    if (costRows.length) bins.spend.append(p(`${short(costRows[0].d)}~${short(costRows.at(-1).d)} · 확인된 항목 합계`));
+    if (data.monthlyCosts.length) {
+      bins.spend.append(p(data.monthlyCosts.map(([label, amount]) =>
+        `${label} ${formatKrw(amount)}은 월 청구액이며 일별 표에서는 제외됩니다.`).join(" ")));
+    }
+    const monthlyLabels = new Set(data.monthlyCosts.map(([label]) => label));
+    const missing = spendList.filter(([, title]) =>
+      !monthlyLabels.has(title) && (!costRows.length || costRows.some(row => !row.costs.some(([key]) => key === title))));
     if (missing.length) bins.spend.append(p("미집계 또는 부분 집계 · " + missing.map(([,title]) => title).join(", ")));
     if (data.adsRange) bins.spend.append(p("Google Ads 비용은 대상 국가를 확인한 황금거위 캠페인만 포함합니다. 기존 월 원장에 표시된 과거 비용은 집계 범위가 다를 수 있습니다."));
     if (totals.has("포인트 순비용")) bins.spend.append(p("포인트 순비용은 포인트 원장 기준이며 실제 현금 지출과 다를 수 있습니다."));

@@ -79351,6 +79351,9 @@
           }
         },
         "2026-10": {
+          "monthlyCosts": {
+            "infra_cost_krw": 60682
+          },
           "days": [
             {
               "cashFlowKrw": null,
