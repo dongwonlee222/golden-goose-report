@@ -266,7 +266,7 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 .finance-schedule th { color: var(--muted); background: #faf8f4; }
 @media(max-width:600px) { .finance-overview { padding: 18px 14px; } .finance-bridge { grid-template-columns: repeat(2,minmax(0,1fr)); } .finance-bridge strong { font-size: 19px; } }
 
-.workspace[data-view="JP"] :is(.scope .eyebrow, .scope-copy, .month-controls, .section-nav, .page-status, .dashboard-section, #weekly-ecpm, #finance-overview) {
+.workspace[data-view="JP-legacy"] :is(.scope .eyebrow, .month-controls, .section-nav, .page-status, .dashboard-section, #weekly-ecpm, #finance-overview, #monthly-operations) {
   display: none;
 }
 .japan-revenue { max-width: 680px; }
@@ -298,3 +298,7 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 @media (max-width: 440px) {
   #japan-monthly tbody th, #japan-monthly td { font-size: 12px; }
 }
+
+.monthly-operations .finance-schedule { min-width: 600px; }
+.monthly-operations details { margin-top: 16px; }
+.monthly-operations summary { cursor: pointer; }
