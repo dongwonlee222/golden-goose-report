@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../japan-ad-comparison/comparison.css?v=max-decision">
   <link rel="stylesheet" href="./operations.css?v=network-summary">
   <script defer src="../../chart.umd.js"></script>
-  <script type="module" src="./operations.js?v=20261209-public-daily-3"></script>
+  <script type="module" src="./operations.js?v=20261210-monthly-1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -44,7 +44,7 @@
         <label class="operation-period" for="range">기간
           <select id="range">
             <option value="7" selected>최근 7일</option><option value="14">최근 14일</option>
-            <option value="max">MAX 시작일부터</option><option value="all">전체 기간</option>
+            <option value="month">이달 누적</option><option value="max">MAX 시작일부터</option><option value="all">전체 기간</option>
           </select>
         </label>
       </div>
@@ -83,7 +83,8 @@
           <p id="dates" class="chart-note" aria-live="polite"></p>
         </div>
         <div class="operation-platforms" id="platforms"></div>
-        <p class="chart-note">각 플랫폼은 표시된 실제 집계 날짜만 합산합니다. eCPM은 노출 수, 노출률은 요청 수를 기준으로 계산합니다.</p>
+        <p id="monthly-participation" class="chart-note" hidden></p>
+        <p class="chart-note">각 플랫폼은 표시된 실제 집계 날짜만 합산합니다. 원화 기존 집계와 달러 추가 확인분은 별도이며, 직접 AdMob과 MAX를 합산하지 않습니다. eCPM은 노출 수, 노출률은 요청 수 기준입니다.</p>
       </section>
 
       <section class="comparison-section" aria-labelledby="trend-title">

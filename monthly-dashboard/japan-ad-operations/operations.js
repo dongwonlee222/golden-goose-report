@@ -29,6 +29,7 @@ const metricControls = document.querySelector("#metric-controls");
 const status = document.querySelector("#status");
 const viewTabs = [...document.querySelectorAll("[data-view]")];
 const query = new URLSearchParams(window.location.search);
+if (query.get("range") === "month") range.value = "month";
 let format = "iv";
 let country = query.get("country") === "KR" ? "KR" : "JP";
 let view = query.get("view") === "networks" ? "networks" : "performance";
@@ -210,15 +211,48 @@ function renderNetworks(rows) {
   container.replaceChildren(list);
 }
 
+function monthRows(rows, selectedMonth) {
+  return rows.filter(({ date }) => date.slice(0, 7) === selectedMonth);
+}
+
+function summarizeSupplement(rows, key) {
+  const observed = rows.filter((row) => row.partialInterstitial && row[key]);
+  if (!observed.length) return null;
+  let impressions = 0;
+  let requests = 0;
+  let revenue = 0;
+  for (const row of observed) {
+    const v = row[key];
+    impressions += v.impressions;
+    requests += (key === "max" ? v.apiRequests : v.requests) ?? 0;
+    revenue += Number(v.revenueUsd ?? NaN);
+  }
+  if (!Number.isFinite(revenue)) return null;
+  return { observed, impressions, requests, revenue, ecpm: impressions ? 1000 * revenue / impressions : null };
+}
+
 function renderOverview(rows) {
   document.querySelector("#dates").textContent = `선택 기간 ${dateRange(rows)} · ${rows.length}일`;
+  const monthly = range.value === "month";
+  document.querySelector("#overview-title").textContent = monthly ? "이달 누적 · 집계된 날짜 기준" : "기간 요약";
+  const tally = document.querySelector("#monthly-participation");
+  tally.hidden = !monthly;
+  if (monthly) {
+    const observed = rows.filter((row) => Number.isSafeInteger(row.participation?.participants) && Number.isSafeInteger(row.participation?.first));
+    tally.textContent = observed.length
+      ? `보상 광고 참여 · ${dateRange(observed)} (${observed.length}일) · 일별 참여자 합계 ${people(observed.reduce((n, row) => n + row.participation.participants, 0))} (중복 포함) · 첫 참여자 합계 ${people(observed.reduce((n, row) => n + row.participation.first, 0))}`
+      : "이달 참여자 미집계";
+  }
   document.querySelector("#platforms").innerHTML = platforms.map(({ key, label, primaryNetwork }) => {
     const observed = rows.filter((row) => row[key] && !row.partialInterstitial);
     const totals = combine(observed.map((row) => row[key]));
     const coverage = observed.length ? `실제 집계 ${dateRange(observed)} · ${observed.length}일` : "이 기간의 집계 없음";
     const split = networkShares(totals).map((item) => item.percent).join(" / ") || "—";
     const latest = [...rows].reverse().find((row) => row.partialInterstitial && row[key]);
-    const daily = latest
+    const supplement = monthly ? summarizeSupplement(rows, key) : null;
+    const daily = supplement
+      ? `<p class="operation-days">추가 확인분 ${dateRange(supplement.observed)} · ${supplement.observed.length}일 · 추정 수익 ${usd(supplement.revenue)} · eCPM ${formatValue(supplement.ecpm, usd)} · 노출 ${integer.format(supplement.impressions)}회</p>`
+      : latest
       ? `<p class="operation-days">${dayLabel(latest.date)} 부분 갱신: ${describeDailyPerformance(latest[key], primaryNetwork)}</p>`
       : "";
     return `<div class="operation-platform">
@@ -469,7 +503,8 @@ function wireDashboard({ countries }) {
     const selected = range.value;
     const filtered = selected === "all" ? days
       : selected === "max" ? days.filter((row) => row.date >= maxStart)
-        : days.slice(-Number(selected));
+        : selected === "month" ? monthRows(days, expected.slice(0, 7))
+          : days.slice(-Number(selected));
     visible = filtered.map((day) => {
       const { direct, reported } = day;
       return ({
@@ -538,7 +573,13 @@ function wireDashboard({ countries }) {
       render();
     });
   }
-  range.addEventListener("change", render);
+  range.addEventListener("change", () => {
+    const url = new URL(window.location.href);
+    if (range.value === "month") url.searchParams.set("range", "month");
+    else url.searchParams.delete("range");
+    window.history.replaceState(null, "", url);
+    render();
+  });
   document.querySelector("#dashboard").hidden = false;
   showView();
   status.hidden = true;
