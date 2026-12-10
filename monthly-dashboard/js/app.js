@@ -15,7 +15,6 @@ const freshness = document.querySelector("#freshness");
 const monthSelect = document.querySelector("#month-select");
 const countryTabs = [...document.querySelectorAll("[data-country]")];
 const operationsBlock = document.querySelector("#monthly-operations");
-const legacyToggle = document.querySelector("#legacy-toggle");
 const initial = new URLSearchParams(window.location.search);
 let legacyJapan = initial.get("country") === "JP" && (initial.get("view") === "legacy-jp" || window.location.hash === "#jp-reconciled");
 
@@ -47,11 +46,10 @@ function showCountry(country) {
   const isJapan = legacyJapan && country === "JP";
   workspace.dataset.view = isJapan ? "JP-legacy" : country;
   japanRevenue.hidden = !isJapan;
-  document.querySelector("#page-title").textContent = isJapan ? "일본 누적 수익" : "월간 실적";
+  document.querySelector("#page-title").textContent = isJapan ? "일본 누적 수익" : "월간 운영";
+  document.title = (isJapan ? "일본 누적 수익" : "월간 운영") + " | 황금거위";
   document.querySelector("#view-label").textContent = isJapan ? "누적 수익" : "월간 운영";
   countryTabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.country === country)));
-  legacyToggle.href = isJapan ? "?country=JP" : "?country=JP&view=legacy-jp";
-  legacyToggle.textContent = isJapan ? "일본 월간 운영으로 돌아가기" : "일본 누적 수익 (기존)";
   if (isJapan) void showJapanRevenue(japanRevenue, freshness);
 }
 

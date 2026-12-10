@@ -496,9 +496,6 @@ function wireDashboard({ countries }) {
     const expected = new Date(Date.now() + 9 * 3600000 - 86400000).toISOString().slice(0, 10);
     const latest = supplement.at(-1);
     document.querySelector("#freshness").textContent = `${name} · 전체 집계 ${completeThrough}까지${latest ? ` · ${latest.date} 부분 갱신 (MAX·참여자, 직접 AdMob 별도)` : ""}${(latest?.date ?? completeThrough) < expected ? ` · ${expected} 미갱신` : ""}`;
-    const monthlyLink = document.querySelector("#monthly-link");
-    monthlyLink.href = `../?country=${country}`;
-    monthlyLink.textContent = `${name} 월간 운영`;
     document.querySelector("#participation-heading").textContent = `보상 광고 참여 (${timezone})`;
     for (const button of countryButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.operationCountry === country));

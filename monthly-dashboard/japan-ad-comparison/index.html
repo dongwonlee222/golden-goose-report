@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>일본 전면 광고 AdMob·MAX 비교 | 황금거위</title>
+  <title>일본 전면 광고 전환 비교 | 황금거위</title>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="./comparison.css?v=max-decision">
   <script defer src="../../chart.umd.js"></script>
   <script defer src="./data.js?v=interstitial-comparison"></script>
   <script defer src="./comparison.js?v=interstitial-comparison"></script>
+  <link rel="stylesheet" href="../report-navigation.css?v=20261211">
+  <script type="module" src="../js/report-navigation.js?v=20261211"></script>
 </head>
 <body>
   <header class="topbar">
@@ -16,12 +18,17 @@
       <span class="brand-mark" aria-hidden="true">GG</span>
       <div><strong>황금거위</strong><span>일본 운영</span></div>
     </div>
-    <a class="return-link" href="../?country=JP">← 일본 월간 운영</a>
+    <nav aria-label="보고서 전환">
+      <details class="report-picker" data-report-navigation="comparison">
+        <summary>보고서 선택</summary>
+        <ul></ul>
+      </details>
+    </nav>
   </header>
   <main class="workspace comparison">
     <section class="comparison-heading" aria-labelledby="title">
       <p class="coverage">일본 · Android 및 iOS · 2026.11.01–12.07</p>
-      <h1 id="title">일본 전면 광고 일별 비교</h1>
+      <h1 id="title">일본 전면 광고 전환 비교</h1>
       <p>직접 AdMob과 MAX를 비교합니다. 12월 4일 전환일에 두 플랫폼 모두 수익이 발생했습니다.</p>
     </section>
 

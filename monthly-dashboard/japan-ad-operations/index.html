@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="../japan-ad-comparison/comparison.css?v=max-decision">
   <link rel="stylesheet" href="./operations.css?v=network-summary">
   <script defer src="../../chart.umd.js"></script>
-  <script type="module" src="./operations.js?v=20261210-monthly-2"></script>
+  <script type="module" src="./operations.js?v=20261211-report-navigation"></script>
+  <link rel="stylesheet" href="../report-navigation.css?v=20261211">
+  <script type="module" src="../js/report-navigation.js?v=20261211"></script>
 </head>
 <body>
   <header class="topbar">
@@ -16,15 +18,17 @@
       <span class="brand-mark" aria-hidden="true">GG</span>
       <div><strong>황금거위</strong><span>광고 운영</span></div>
     </div>
-    <nav class="operation-links" aria-label="관련 화면">
-      <a class="return-link" id="monthly-link" href="../?country=JP">일본 월간 운영</a>
-      <a class="return-link" href="../japan-ad-comparison/">일본 전면 전환 보고서</a>
+    <nav aria-label="보고서 전환">
+      <details class="report-picker" data-report-navigation="ads">
+        <summary>보고서 선택</summary>
+        <ul></ul>
+      </details>
     </nav>
   </header>
   <main class="workspace comparison operations">
     <section class="comparison-heading" aria-labelledby="title">
       <p class="coverage" id="freshness">한국·일본 · Android 및 iOS</p>
-      <h1 id="title">광고 운영 대시보드</h1>
+      <h1 id="title">광고 운영</h1>
       <p>직접 AdMob과 MAX의 전면·보상형 실적을 날짜별로 비교합니다.</p>
     </section>
 
