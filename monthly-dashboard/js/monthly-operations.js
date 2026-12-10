@@ -75,7 +75,10 @@ function adMoney(a) {
   return formatRevenueWithUsd(won, a.totals.USD, a.totals.KRW !== undefined);
 }
 function addDetails(container,title,body) {
-  const details=el("details"); details.append(el("summary",title),body);container.append(details);
+  const details = el("details");
+  details.open = true;
+  details.append(el("summary", title), body);
+  container.append(details);
 }
 
 export function renderMonthlyOperations(container, rows, selection, historicalMonth, coverage) {

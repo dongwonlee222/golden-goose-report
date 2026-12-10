@@ -5,7 +5,7 @@ import { renderWeeklyEcpm } from "./weekly.js?v=20261118";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
 import { renderDashboard } from "./sections.js?v=20261210-revenue-krw";
-import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261210-revenue-original";
+import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261210-open-daily";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
