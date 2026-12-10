@@ -1,11 +1,11 @@
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210-revenue-krw";
-import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-krw";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210-revenue-original";
+import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261118";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
 import { renderDashboard } from "./sections.js?v=20261210-revenue-krw";
-import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261210-revenue-krw";
+import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261210-revenue-original";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");

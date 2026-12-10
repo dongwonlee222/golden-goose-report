@@ -1,4 +1,4 @@
-import { formatKrw, formatUsd, revenueKrw } from "./format.js?v=20261210-revenue-krw";
+import { formatKrw, formatUsd, formatRevenueWithUsd, revenueKrw } from "./format.js?v=20261210-revenue-original";
 
 const whole = new Intl.NumberFormat("ko-KR");
 const valid = x => typeof x === "number" && Number.isFinite(x) && x >= 0;
@@ -70,7 +70,9 @@ function card(grid,label,value,note) {
 function range(a) { return a.days ? short(a.first)+"–"+short(a.last)+" · "+a.days+"일" : "미집계"; }
 function adMoney(a) {
   const totals = Object.entries(a.totals);
-  return totals.length ? formatKrw(totals.reduce((sum, [currency, value]) => sum + revenueKrw(value, currency), 0)) : "미집계";
+  if (!totals.length) return "미집계";
+  const won = totals.reduce((sum, [currency, value]) => sum + revenueKrw(value, currency), 0);
+  return formatRevenueWithUsd(won, a.totals.USD, a.totals.KRW !== undefined);
 }
 function addDetails(container,title,body) {
   const details=el("details"); details.append(el("summary",title),body);container.append(details);
@@ -91,8 +93,9 @@ export function renderMonthlyOperations(container, rows, selection, historicalMo
   const grid=el("div");grid.className="monthly-key";
   card(grid,"전면 eCPM",headline.ecpm===null?"미집계":formatUsd(headline.ecpm),headline.days?source+" · "+range(headline):"광고 원천 확인 필요");
   card(grid,"전면 수익",adMoney(headline),headline.days?source+" · 추정 수익":"광고 원천 확인 필요");
-  if (Number.isFinite(coverage?.totalRevenue)) {
-    card(grid, "확인 매출", formatKrw(coverage.totalRevenue), short(coverage.lastRevenue) + "까지 · 광고·제휴");
+  if (coverage?.totalRevenue) {
+    const {krw,usd,hasWonSource}=coverage.totalRevenue;
+    card(grid, "확인 매출", formatRevenueWithUsd(krw,usd,hasWonSource), short(coverage.lastRevenue) + "까지 · 광고·제휴");
   }
   card(grid,"최근 일 참여자",lastPart?whole.format(lastPart.participation.participants)+"명":"미집계",lastPart?short(lastPart.date)+" · 첫 참여 "+whole.format(lastPart.participation.first)+"명":"참여 원천 확인 필요");
   const fullProfit=historicalMonth?.summary?.operatingProfitKrw;
@@ -134,7 +137,7 @@ export function renderMonthlyOperations(container, rows, selection, historicalMo
   const [daily,body]=tableFor(["날짜","MAX 전면 수익(원) / eCPM(US$)","직접 AdMob 전면 수익(원) / eCPM(US$)","MAX 전면 요청 대비 노출"]);
   for(const r of [...monthRows].reverse()) {
     const tr=el("tr");cell(tr,short(r.date),true);
-    for(const [s] of sources){const v=r[s]?.iv;cell(tr,v?available(v.amount,n=>formatKrw(revenueKrw(n,v.currency)))+" / "+available(v.ecpm,formatUsd):"미집계");}
+    for(const [s] of sources){const v=r[s]?.iv;cell(tr,v?available(v.amount,n=>formatRevenueWithUsd(revenueKrw(n,v.currency),v.currency==="USD"?n:null))+" / "+available(v.ecpm,formatUsd):"미집계");}
     const v=r.max?.iv;cell(tr,v?.requests?new Intl.NumberFormat("ko-KR",{style:"percent",maximumFractionDigits:1}).format(v.impressions/v.requests):"미집계");
     body.append(tr);
   }

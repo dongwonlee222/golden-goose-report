@@ -26,6 +26,11 @@ export function formatUsd(value) {
   return missing(value) ? "—" : `US$${USD.format(Number(value))}`;
 }
 
+export function formatRevenueWithUsd(krw, usd, mixed = false) {
+  if (missing(usd)) return formatKrw(krw);
+  return `${formatKrw(krw)} (${mixed ? "달러 원천분 " : ""}${formatUsd(usd)})`;
+}
+
 export function formatDualEcpm(usd, krw) {
   if (missing(usd) && missing(krw)) return "—";
   return `${missing(usd) ? "US$—" : formatUsd(usd)} (${missing(krw) ? "원화 미확정" : `약 ${formatKrw(krw)}`})`;
