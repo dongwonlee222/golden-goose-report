@@ -12,7 +12,7 @@ function series(input, currency, supplemented) {
   const impressions=finite(input.impressions), amount=finite(currency==="KRW"?input.revenueKrw:input.revenueUsd);
   const ecpm=finite(supplemented && currency==="USD" ? (input.ecpmUsd ?? input.ecpm) : input.ecpm);
   if (impressions === null) return null;
-  return { impressions, amount, currency, ecpm };
+  return { impressions, amount, currency, ecpm, requests:finite(input.apiRequests ?? input.requests) };
 }
 
 export function mergePublicOperations(base, latest, country) {
@@ -64,39 +64,73 @@ function tableFor(columns) {
   for(const c of columns){const th=el("th",c);th.scope="col";top.append(th);}
   head.append(top);table.append(head,body);wrap.append(table);return [wrap,body];
 }
+function card(grid,label,value,note) {
+  const block=el("div");block.append(el("span",label),el("strong",value),el("small",note));grid.append(block);
+}
+function range(a) { return a.days ? short(a.first)+"–"+short(a.last)+" · "+a.days+"일" : "미집계"; }
+function adMoney(a) { return Object.entries(a.totals).map(([c,v])=>amount(v,c)).join(" + ") || "미집계"; }
+function addDetails(container,title,body) {
+  const details=el("details"); details.append(el("summary",title),body);container.append(details);
+}
+
 export function renderMonthlyOperations(container, rows, selection, historicalMonth) {
-  container.replaceChildren();
-  container.append(el("h2","월간 광고 운영과 참여"));
+  const members=document.querySelector("#monthly-participation");
+  const ads=document.querySelector("#monthly-ads");
+  container.replaceChildren();members.replaceChildren();ads.replaceChildren();
   const monthRows=rows.filter(r=>r.date.startsWith(selection.month+"-"));
   const ledgerEnd=historicalMonth?.days?.at(-1)?.date;
-  const notice=el("p",ledgerEnd
-    ? "회계 원장 " + short(ledgerEnd) + "까지. 아래 광고·참여 집계의 기준일은 별도입니다. 월 손익을 갱신한 것으로 보지 않습니다."
-    : "이 달의 손익 원장은 아직 연결되지 않았습니다. 아래는 확인된 광고·참여 수치이며, 비용·손익은 미확인입니다.");
-  notice.className="review-note";container.append(notice);
-  if(!monthRows.length){container.append(el("p","선택한 월의 별도 광고 운영 데이터는 아직 없습니다."));return;}
+  const month=Number(selection.month?.split("-")[1]);
+  container.append(el("h2",(month ? month+"월 " : "")+"핵심 실적"));
   const participation=monthRows.filter(r=>valid(r.participation?.participants)&&valid(r.participation?.first));
   const lastPart=participation.at(-1);
-  container.append(el("p",lastPart
-    ?"참여 집계 "+short(participation[0].date)+"~"+short(lastPart.date)+" ("+participation.length+"일) · 마지막 날 참여 "+whole.format(lastPart.participation.participants)+"명 · 첫 참여 합계 "+whole.format(participation.reduce((sum,x)=>sum+x.participation.first,0))+"명"
-    :"이 달의 보상 광고 참여는 미집계입니다."));
-  const [brief,briefBody]=tableFor(["원천 · 형식","확인 기간","노출","eCPM","추정 수익 (통화별)"]);
-  for(const [source,label] of sources) for(const [format,kind] of formats){
-    const a=adAggregate(monthRows,source,format);
-    const tr=el("tr");cell(tr,label+" · "+kind,true);
-    cell(tr,a.days?short(a.first)+"~"+short(a.last)+" ("+a.days+"일)":"미집계");
+  const max=adAggregate(monthRows,"max","iv"), direct=adAggregate(monthRows,"admob","iv");
+  const source=max.days?"MAX":"직접 AdMob", headline=max.days?max:direct;
+  const grid=el("div");grid.className="monthly-key";
+  card(grid,"전면 eCPM",headline.ecpm===null?"미집계":amount(headline.ecpm,"USD"),headline.days?source+" · "+range(headline):"광고 원천 확인 필요");
+  card(grid,"전면 수익",adMoney(headline),headline.days?source+" · 추정 수익":"광고 원천 확인 필요");
+  card(grid,"최근 일 참여자",lastPart?whole.format(lastPart.participation.participants)+"명":"미집계",lastPart?short(lastPart.date)+" · 첫 참여 "+whole.format(lastPart.participation.first)+"명":"참여 원천 확인 필요");
+  const fullProfit=historicalMonth?.summary?.operatingProfitKrw;
+  const partialProfit=historicalMonth?.summary?.knownOperatingProfitKrw;
+  const hasFinal=Number.isFinite(fullProfit) && fullProfit!==null;
+  const hasPartial=Number.isFinite(partialProfit) && partialProfit!==null;
+  card(grid,"손익",hasFinal?amount(fullProfit,"KRW"):hasPartial?amount(partialProfit,"KRW"):"미집계",
+    ledgerEnd?short(ledgerEnd)+"까지 · "+(hasFinal?"원장 기준":"확인된 항목만"):"손익 원장 미연결");
+  container.append(grid);
+  const latestOps=monthRows.at(-1)?.date;
+  if(latestOps && (!ledgerEnd||latestOps>ledgerEnd)) {
+    const status=el("p","광고·참여 "+short(latestOps)+"까지 · 손익 "+(ledgerEnd?short(ledgerEnd)+"까지 (부분)":"미집계"));
+    status.className="monthly-status";container.append(status);
+  }
+
+  if(lastPart) {
+    const counts=el("p","최근 "+short(lastPart.date)+" · 참여 "+whole.format(lastPart.participation.participants)+"명 · 첫 참여 "+whole.format(lastPart.participation.first)+"명");
+    const [daily,body]=tableFor(["날짜","참여자","첫 참여자"]);
+    for(const r of [...participation].reverse()) {
+      const tr=el("tr");cell(tr,short(r.date),true);
+      cell(tr,whole.format(r.participation.participants));cell(tr,whole.format(r.participation.first));body.append(tr);
+    }
+    members.append(counts);addDetails(members,"일별 참여 보기",daily);
+  }
+  if(!monthRows.length) return;
+  const opsLink=el("a","광고 운영판에서 매체별 자세히 보기");
+  opsLink.href="./japan-ad-operations/?country="+encodeURIComponent(selection.country)+"&range=month";
+  const periods=el("p","전면 기준 · MAX "+range(max)+" · 직접 AdMob "+range(direct));
+  ads.append(periods,opsLink);
+  const [brief,briefBody]=tableFor(["원천 · 형식","확인 기간","노출","eCPM","추정 수익"]);
+  for(const [s,label] of sources) for(const [format,kind] of formats){
+    const a=adAggregate(monthRows,s,format);
+    const tr=el("tr");cell(tr,label+" · "+kind,true);cell(tr,range(a));
     cell(tr,a.days?whole.format(a.count):"미집계");
     cell(tr,a.ecpm===null?"—":amount(a.ecpm,"USD")+(a.knownImps<a.count?" · 일부 노출":""));
-    cell(tr,Object.entries(a.totals).map(([c,v])=>amount(v,c)).join(" / ")||"미집계");
-    briefBody.append(tr);
+    cell(tr,adMoney(a));briefBody.append(tr);
   }
-  container.append(brief,el("p","직접 AdMob과 MAX는 합산하지 않습니다. 원화 기존 집계와 환산 미확인 달러는 별도 표시합니다. eCPM은 확인된 노출로 가중 평균합니다."));
-  const details=el("details"), summary=el("summary","날짜별 전면 광고와 참여");
-  const [daily,body]=tableFor(["날짜","참여 / 첫 참여","MAX 전면: 수익 / eCPM","직접 AdMob 전면: 수익 / eCPM"]);
+  addDetails(ads,"형식·원천별 집계 보기",brief);
+  const [daily,body]=tableFor(["날짜","MAX 전면 수익 / eCPM","직접 AdMob 전면 수익 / eCPM","MAX 전면 요청 대비 노출"]);
   for(const r of [...monthRows].reverse()) {
     const tr=el("tr");cell(tr,short(r.date),true);
-    cell(tr,available(r.participation?.participants,whole.format)+" / "+available(r.participation?.first,whole.format));
     for(const [s] of sources){const v=r[s]?.iv;cell(tr,v?available(v.amount,n=>amount(n,v.currency))+" / "+available(v.ecpm,n=>amount(n,"USD")):"미집계");}
+    const v=r.max?.iv;cell(tr,v?.requests?new Intl.NumberFormat("ko-KR",{style:"percent",maximumFractionDigits:1}).format(v.impressions/v.requests):"미집계");
     body.append(tr);
   }
-  details.append(summary,daily);container.append(details);
+  addDetails(ads,"일별 전면 지표 보기",daily);
 }

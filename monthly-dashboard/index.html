@@ -6,8 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>황금거위 월간 운영</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23171815'/%3E%3Ctext x='16' y='20' text-anchor='middle' font-size='10' fill='white'%3EGG%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=20261210-monthly">
-  <style>#jp-ad-comparison-link{display:none}.workspace:has([data-country="JP"][aria-selected="true"]) #jp-ad-comparison-link{display:inline-flex;color:#87490d;box-shadow:inset 0 0 0 1px #ded3c2}</style>
+  <link rel="stylesheet" href="./styles.css?v=20261210-compact-v2">
 </head>
 <body>
   <header class="topbar">
@@ -19,12 +18,9 @@
   </header>
 
   <main class="workspace">
-    <details id="weekly-ecpm" class="weekly-summary" hidden></details>
     <section class="scope" aria-labelledby="page-title">
       <div>
-        <p class="eyebrow">MONTHLY OPERATIONS</p>
-        <h1 id="page-title">월 손익과 운영 흐름</h1>
-        <p class="scope-copy">한국과 일본을 같은 월간 틀에서 봅니다. 회계 원장과 광고 운영의 확인 기간은 별도 표시합니다.</p>
+        <h1 id="page-title">월간 실적</h1>
       </div>
       <div class="scope-controls">
         <div class="country-tabs" role="tablist" aria-label="국가 선택">
@@ -39,7 +35,6 @@
           <button type="button" id="current-month">이번 달</button>
         </div>
       </div>
-      <p class="scope-copy" style="margin-bottom:0"><a id="legacy-toggle" href="?country=JP&amp;view=legacy-jp">일본 누적 수익 (기존)</a></p>
     </section>
 
     <section id="jp-reconciled" class="japan-revenue" aria-label="일본 누적 수익표" hidden>
@@ -83,32 +78,33 @@
         </details>
       </section>
     </section>
+    <div id="page-status" class="page-status" aria-live="polite">데이터를 불러오는 중입니다.</div>
+    <section id="monthly-operations" class="finance-overview monthly-operations" aria-label="월간 핵심 실적"></section>
     <nav class="section-nav" aria-label="화면 영역">
-      <a href="#monthly-operations">광고·참여 최신</a><a href="#profit">손익</a><a href="#forecast">6개월 예측</a><a href="#revenue">매출</a>
+      <a href="#monthly-operations">핵심 실적</a><a href="#profit">손익</a><a href="#forecast">6개월 예측</a><a href="#revenue">매출</a>
       <a href="#spend">지출</a><a href="#members">회원·참여</a><a href="#ad-efficiency">앱 광고 효율</a>
       <a href="#partners">제휴 성과</a><a href="#referral">친구초대</a><a href="#giftcards">기프티콘·반복 주문</a>
       <a href="#daily-ledger">일별 원장</a>
-      <a id="jp-ad-comparison-link" href="./japan-ad-comparison/">일본 전면 광고 비교</a>
     </nav>
 
-    <div id="page-status" class="page-status" aria-live="polite">데이터를 준비하고 있습니다.</div>
-
-    <section id="monthly-operations" class="finance-overview monthly-operations" aria-label="월간 광고와 참여"></section>
-
-    <section id="finance-overview" class="finance-overview" aria-label="손익 원인과 정산 일정"></section>
+    <details class="monthly-reference"><summary>집계 기준과 정산 일정</summary>
+      <div id="finance-overview" class="finance-overview" aria-label="손익 원인과 정산 일정"></div>
+      <details id="weekly-ecpm" class="weekly-summary" hidden></details>
+    </details>
 
     <section id="profit" class="dashboard-section" aria-labelledby="profit-title"><div class="section-heading"><p>01</p><h2 id="profit-title">손익</h2></div><div data-section-body></div></section>
     <section id="forecast" class="dashboard-section" aria-labelledby="forecast-title"><div class="section-heading"><p>02</p><h2 id="forecast-title">6개월 예측</h2></div><div data-section-body></div></section>
     <section id="revenue" class="dashboard-section" aria-labelledby="revenue-title"><div class="section-heading"><p>03</p><h2 id="revenue-title">매출</h2></div><div data-section-body></div></section>
     <section id="spend" class="dashboard-section" aria-labelledby="spend-title"><div class="section-heading"><p>04</p><h2 id="spend-title">지출</h2></div><div data-section-body></div></section>
-    <section id="members" class="dashboard-section" aria-labelledby="members-title"><div class="section-heading"><p>05</p><h2 id="members-title">회원·참여</h2></div><div data-section-body></div></section>
-    <section id="ad-efficiency" class="dashboard-section" aria-labelledby="ad-title"><div class="section-heading"><p>06</p><h2 id="ad-title">앱 광고 효율</h2></div><div data-section-body></div></section>
+    <section id="members" class="dashboard-section" aria-labelledby="members-title"><div class="section-heading"><p>05</p><h2 id="members-title">회원·참여</h2></div><div id="monthly-participation"></div><div data-section-body></div></section>
+    <section id="ad-efficiency" class="dashboard-section" aria-labelledby="ad-title"><div class="section-heading"><p>06</p><h2 id="ad-title">앱 광고 효율</h2></div><div id="monthly-ads"></div><div data-section-body></div></section>
     <section id="partners" class="dashboard-section" aria-labelledby="partners-title"><div class="section-heading"><p>07</p><h2 id="partners-title">제휴 성과</h2></div><div data-section-body></div></section>
     <section id="referral" class="dashboard-section" aria-labelledby="referral-title"><div class="section-heading"><p>08</p><h2 id="referral-title">친구초대</h2></div><div data-section-body></div></section>
     <section id="giftcards" class="dashboard-section" aria-labelledby="giftcards-title"><div class="section-heading"><p>09</p><h2 id="giftcards-title">기프티콘·반복 주문</h2></div><div data-section-body></div></section>
     <section id="daily-ledger" class="dashboard-section" aria-labelledby="ledger-title"><div class="section-heading"><p>10</p><h2 id="ledger-title">일별 전체 원장</h2></div><div data-section-body></div></section>
+    <footer class="monthly-links"><a id="legacy-toggle" href="?country=JP&amp;view=legacy-jp">일본 누적 수익 (기존)</a> · <a href="./japan-ad-comparison/">일본 전면 광고 비교</a></footer>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script type="module" src="./js/app.js?v=20261210-monthly"></script>
+  <script type="module" src="./js/app.js?v=20261210-compact-v2"></script>
 </body>
 </html>

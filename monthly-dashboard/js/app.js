@@ -2,8 +2,8 @@ import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estim
 import { renderWeeklyEcpm } from "./weekly.js?v=20261118";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
-import { renderDashboard } from "./sections.js?v=20261119-japan-profit";
-import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261210";
+import { renderDashboard } from "./sections.js?v=20261210-compact-v2";
+import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261210-compact-v2";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -44,7 +44,7 @@ function showCountry(country) {
   const isJapan = legacyJapan && country === "JP";
   workspace.dataset.view = isJapan ? "JP-legacy" : country;
   japanRevenue.hidden = !isJapan;
-  document.querySelector("#page-title").textContent = isJapan ? "일본 누적 수익" : "월 손익과 운영 흐름";
+  document.querySelector("#page-title").textContent = isJapan ? "일본 누적 수익" : "월간 실적";
   document.querySelector("#view-label").textContent = isJapan ? "누적 수익" : "월간 운영";
   countryTabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.country === country)));
   legacyToggle.href = isJapan ? "?country=JP" : "?country=JP&view=legacy-jp";
@@ -74,15 +74,14 @@ function bind(payload, operations) {
     renderMonthlyOperations(operationsBlock, selectedRows, selection, selectedLedger);
     renderWeeklyEcpm(payload, selection.country);
     renderFinanceOverview(payload, selection);
-    const databaseThrough = country?.latestCompleteDate;
-    const sourceThrough = country?.forecastMeta?.completeSourceThrough || country?.forecastMeta?.sourceThrough;
     const operationalThrough = selectedRows.filter(row=>row.date.startsWith(selection.month+"-")).at(-1)?.date;
     const financeThrough = selectedLedger?.days?.at(-1)?.date;
-    freshness.textContent = `손익 원장 ${financeThrough ?? "미집계"} · 광고·참여 ${operationalThrough ?? "별도 집계 없음"}`;
-    status.textContent = `${selection.country === "KR" ? "한국" : "일본"} · ${monthLabel(selection.month)}`;
+    freshness.textContent = operationalThrough || financeThrough ? `최근 자료 ${[operationalThrough,financeThrough].filter(Boolean).sort().at(-1).slice(5).replace("-","/")}` : "기준일 미확인";
+    status.hidden = true;
     renderDashboard({
       payload,
       selection,
+      operationalMonth: selectedRows.some(row=>row.date.startsWith(selection.month+"-")),
       onPartnerViewChange: (nextView) => {
         selectionState.setPartnerView(nextView);
         refresh();

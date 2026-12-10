@@ -302,3 +302,19 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 .monthly-operations .finance-schedule { min-width: 600px; }
 .monthly-operations details { margin-top: 16px; }
 .monthly-operations summary { cursor: pointer; }
+
+[hidden] { display:none !important; }
+.monthly-operations { margin:0 0 18px; padding:20px; scroll-margin-top:125px; }
+.monthly-operations h2 { margin:0 0 14px; font-size:20px; }
+.monthly-key { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.monthly-key > div { min-width:0; display:grid; align-content:start; gap:4px; border:1px solid var(--line-soft); border-radius:12px; background:#faf8f4; padding:12px; }
+.monthly-key span,.monthly-key small,.monthly-status,.monthly-missing { color:var(--muted); font-size:12px; }
+.monthly-key strong { font-size:clamp(17px,2vw,25px); line-height:1.2; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.monthly-status { margin:12px 0 0; }
+.monthly-reference { margin:14px 0; color:var(--muted); font-size:13px; }
+.monthly-reference summary,#monthly-ads summary,#monthly-participation summary { cursor:pointer; }
+.monthly-links { margin-top:24px; font-size:13px; }
+#monthly-ads,#monthly-participation { margin-bottom:16px; }
+.monthly-grid-table { min-width:540px; }
+.workspace[data-view="JP-legacy"] .monthly-reference { display:none; }
+@media(max-width:780px) { .scope{gap:14px;padding-bottom:14px} .workspace{padding-top:16px} .monthly-operations{padding:14px} .monthly-key{grid-template-columns:repeat(2,minmax(0,1fr))} }

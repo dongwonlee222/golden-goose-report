@@ -433,30 +433,6 @@ function renderRevenue(container, { rows, month, selection }) {
     container.appendChild(note);
   }
   const summary = renderSectionSummary(container, "revenue", month);
-  const japanTraffic = {
-    "2026-10": { revenueKrw: 17700, total: "10월 12~31일 · 약 17,700원 · 노출 9,147회 · eCPM US$1.45", ecpm: "전면 US$3.26 · 보상형 US$4.79 · 배너 US$0.14" },
-    "2026-11": { revenueKrw: 10590, total: "11월 1~17일 · 약 10,590원 · 노출 7,668회 · eCPM US$1.03", ecpm: "전면 US$2.67 · 보상형 US$2.40 · 배너 US$0.12" },
-  }[selection.month];
-  if (selection.country === "JP" && japanTraffic) {
-    const reference = element("section", "review-note");
-    reference.append(
-      element("h3", null, "일본 노출 기준 AdMob 예상수입"),
-      element("p", null, japanTraffic.total),
-      element("p", null, `형식별 eCPM (노출 1,000회당) · ${japanTraffic.ecpm}`),
-      element("p", null, "운영 광고 지면 6개의 일본 노출 기준입니다. 이 수익은 한국 탭에 이미 포함되어 있고 일본판의 확인된 매출·잠정 손익 합계에는 미반영입니다."),
-    );
-    if (selection.month === "2026-10") {
-      reference.append(element("p", null, "10월 1~11일 · 이전 계정 AdMob 네트워크 일본 노출 0회, 예상수입 0원. 당시 MAX·애드팝콘의 일본 노출과 수익은 미확인입니다."));
-    }
-    const { knownRevenueKrw, knownOperatingProfitKrw } = month.summary ?? {};
-    if (Number.isFinite(knownRevenueKrw) && Number.isFinite(knownOperatingProfitKrw)) {
-      reference.append(element("strong", null,
-        `일본 노출 AdMob 수익 전액 반영 가정 · 예상 매출 약 ${formatKrw(knownRevenueKrw + japanTraffic.revenueKrw)} · 예상 손익 약 ${formatKrw(knownOperatingProfitKrw + japanTraffic.revenueKrw)}`,
-      ));
-    }
-    container.append(reference);
-  }
-
   renderTrend(container, {
     rows, summary,
     series: [
@@ -693,19 +669,36 @@ export const SECTION_RENDERERS = {
   "daily-ledger": renderLedger,
 };
 
-export function renderDashboard({ payload, selection, onPartnerViewChange }) {
+export function renderDashboard({ payload, selection, onPartnerViewChange, operationalMonth }) {
   const country = payload.countries?.[selection.country];
   const month = country?.months?.[selection.month];
   document.querySelectorAll("[data-section-body]").forEach((node) => node.replaceChildren());
   if (!month) {
-    document.querySelectorAll("[data-section-body]").forEach((node) => node.append(element("div", "empty-state", "선택한 월의 데이터가 없습니다.")));
+    const missing = {
+      profit:"손익 원장 미연결", revenue:"월 매출 원장 미연결", spend:"월 비용 원장 미연결",
+      members:operationalMonth?"가입·활성 회원 원장 미연결":"회원·참여 데이터 미집계",
+      "ad-efficiency":operationalMonth?null:"광고 집계 미확인",
+      partners:"제휴 월 집계 미연결", referral:"친구초대 원장 미연결",
+      giftcards:"기프티콘·환불 원장 미연결", "daily-ledger":"일별 손익 원장 미연결",
+    };
+    for (const [id,label] of Object.entries(missing)) {
+      if (label) document.querySelector(`#${id} [data-section-body]`)?.append(element("p","monthly-missing",label));
+    }
+    const forecast = document.querySelector("#forecast [data-section-body]");
+    if (forecast) forecast.append(element("p","monthly-missing","이 달 손익 원장이 없어 최신 예측은 표시하지 않습니다."));
     return;
   }
   const rows = flatRows(month);
-  const estimatedProfit = japanEstimatedProfit(month, rows, selection);
+  const estimatedProfit = null;
   const context = { payload, selection, country, month, rows, estimatedProfit, onPartnerViewChange };
   Object.entries(SECTION_RENDERERS).forEach(([sectionId, renderer]) => {
     const container = document.querySelector(`#${sectionId} [data-section-body]`);
-    if (container) renderer(container, context);
+    if (!container) return;
+    if (operationalMonth && ["ad-efficiency","members"].includes(sectionId)) {
+      const reference=element("details","monthly-reference");
+      const content=element("div");
+      reference.append(element("summary",null,`기존 원장 상세 · ${rows.at(-1)?.date.slice(5).replace("-","/") ?? "미집계"}까지`),content);
+      renderer(content,context);container.append(reference);
+    } else renderer(container, context);
   });
 }
