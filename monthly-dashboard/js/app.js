@@ -1,4 +1,4 @@
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210-verified-ledger";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210-db-actuals";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261118";
@@ -56,7 +56,7 @@ function showCountry(country) {
 
 if (initial.get("country") === "JP") showCountry("JP");
 
-function bind(payload, operations, supplemental) {
+function bind(payload, operations, supplemental, dbActuals) {
   for (const country of ["KR","JP"]) {
     const entry = payload.countries?.[country];
     if (entry) entry.availableMonths = [...new Set([...entry.availableMonths, ...operations[country].map(row=>row.date.slice(0,7))])].sort();
@@ -74,7 +74,7 @@ function bind(payload, operations, supplemental) {
     const selectedLedger = country?.months?.[selection.month];
     const selectedRows = operations[selection.country];
     renderMonthlyOperations(operationsBlock, selectedRows, selection, selectedLedger);
-    showFinanceCoverage(buildFinanceCoverage(selectedRows, supplemental, selectedLedger, selection));
+    showFinanceCoverage(buildFinanceCoverage(selectedRows, supplemental, selectedLedger, selection, dbActuals));
     renderSupplementalMetrics(supplemental, selection, selectedLedger?.days?.at(-1)?.date);
     renderWeeklyEcpm(payload, selection.country);
     renderFinanceOverview(payload, selection);
@@ -114,8 +114,13 @@ fetch("./data.json", { cache: "no-store" })
   })
   .then(async payload => {
     const get = async file => { try { const r = await fetch(file, {cache:"no-store"}); return r.ok ? await r.json() : null; } catch { return null; } };
-    const [base, latest, supplemental] = await Promise.all([get("./japan-ad-operations/data.json"), get("./japan-ad-operations/latest-sources.json"), get("./japan-ad-operations/monthly-sources.json")]);
-    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental);
+    const [base, latest, supplemental, dbActuals] = await Promise.all([
+      get("./japan-ad-operations/data.json"),
+      get("./japan-ad-operations/latest-sources.json"),
+      get("./japan-ad-operations/monthly-sources.json"),
+      get("./db-actuals.json"),
+    ]);
+    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals);
   })
   .catch((error) => {
     status.textContent = `데이터를 불러오지 못했습니다: ${error.message}`;

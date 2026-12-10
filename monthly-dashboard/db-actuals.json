@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "countries": {
+    "JP": {
+      "2026-12-01": {
+        "pointsEarned": 12674,
+        "pointsExpired": 0,
+        "giftcardOrders": 0,
+        "giftcardPurchaseKrw": 0,
+        "netRewardPointsKrw": 12674
+      },
+      "2026-12-02": {
+        "pointsEarned": 13197,
+        "pointsExpired": 0,
+        "giftcardOrders": 0,
+        "giftcardPurchaseKrw": 0,
+        "netRewardPointsKrw": 13197
+      },
+      "2026-12-03": {
+        "pointsEarned": 6936,
+        "pointsExpired": 553,
+        "giftcardOrders": 0,
+        "giftcardPurchaseKrw": 0,
+        "netRewardPointsKrw": 6383
+      },
+      "2026-12-04": {
+        "pointsEarned": 7597,
+        "pointsExpired": 149,
+        "giftcardOrders": 0,
+        "giftcardPurchaseKrw": 0,
+        "netRewardPointsKrw": 7448
+      },
+      "2026-12-05": {
+        "pointsEarned": 5722,
+        "pointsExpired": 0,
+        "giftcardOrders": 0,
+        "giftcardPurchaseKrw": 0,
+        "netRewardPointsKrw": 5722
+      },
+      "2026-12-06": {
+        "pointsEarned": 6063,
+        "pointsExpired": 13,
+        "giftcardOrders": 0,
+        "giftcardPurchaseKrw": 0,
+        "netRewardPointsKrw": 6050
+      },
+      "2026-12-07": {
+        "pointsEarned": 4710,
+        "pointsExpired": 28,
+        "giftcardOrders": 0,
+        "giftcardPurchaseKrw": 0,
+        "netRewardPointsKrw": 3576
+      },
+      "2026-12-08": {
+        "pointsEarned": 9320,
+        "pointsExpired": 51,
+        "giftcardOrders": 0,
+        "giftcardPurchaseKrw": 0,
+        "netRewardPointsKrw": 9254
+      },
+      "2026-12-09": {
+        "pointsEarned": 17716,
+        "pointsExpired": 1629,
+        "giftcardOrders": 0,
+        "giftcardPurchaseKrw": 0,
+        "netRewardPointsKrw": 14068
+      }
+    },
+    "KR": {
+      "2026-12-01": {
+        "pointsEarned": 217797,
+        "pointsExpired": 26602,
+        "giftcardOrders": 15,
+        "giftcardPurchaseKrw": 41370,
+        "netRewardPointsKrw": 187580
+      },
+      "2026-12-02": {
+        "pointsEarned": 218372,
+        "pointsExpired": 42510,
+        "giftcardOrders": 15,
+        "giftcardPurchaseKrw": 48510,
+        "netRewardPointsKrw": 170810
+      },
+      "2026-12-03": {
+        "pointsEarned": 202039,
+        "pointsExpired": 20959,
+        "giftcardOrders": 15,
+        "giftcardPurchaseKrw": 35560,
+        "netRewardPointsKrw": 176692
+      },
+      "2026-12-04": {
+        "pointsEarned": 203613,
+        "pointsExpired": 25930,
+        "giftcardOrders": 5,
+        "giftcardPurchaseKrw": 19230,
+        "netRewardPointsKrw": 175336
+      },
+      "2026-12-05": {
+        "pointsEarned": 207887,
+        "pointsExpired": 17769,
+        "giftcardOrders": 10,
+        "giftcardPurchaseKrw": 23760,
+        "netRewardPointsKrw": 188631
+      },
+      "2026-12-06": {
+        "pointsEarned": 206763,
+        "pointsExpired": 27783,
+        "giftcardOrders": 11,
+        "giftcardPurchaseKrw": 24570,
+        "netRewardPointsKrw": 175186
+      },
+      "2026-12-07": {
+        "pointsEarned": 229192,
+        "pointsExpired": 19550,
+        "giftcardOrders": 10,
+        "giftcardPurchaseKrw": 25630,
+        "netRewardPointsKrw": 205683
+      },
+      "2026-12-08": {
+        "pointsEarned": 218208,
+        "pointsExpired": 40244,
+        "giftcardOrders": 20,
+        "giftcardPurchaseKrw": 52210,
+        "netRewardPointsKrw": 173164
+      },
+      "2026-12-09": {
+        "pointsEarned": 222647,
+        "pointsExpired": 30592,
+        "giftcardOrders": 14,
+        "giftcardPurchaseKrw": 42020,
+        "netRewardPointsKrw": 189081
+      }
+    }
+  }
+}
