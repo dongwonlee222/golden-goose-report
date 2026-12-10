@@ -111,7 +111,7 @@ function renderNetworkSummary(section, media, country) {
   section.append(list, split, link);
 }
 
-export function renderMonthlySummary(container, rows, selection, historical, coverage) {
+export function renderMonthlySummary(container, rows, selection, historical, coverage, registeredRows = []) {
   container.replaceChildren();
   const month = Number(selection.month?.slice(5));
   const title = element("h2", month ? `${month}월 운영 요약` : "월간 운영 요약");
@@ -176,7 +176,8 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
 
   const members = summarySection("회원·참여", "#members");
   const participation = rows.filter((row) => isAmount(row.participation?.participants)).at(-1);
-  const dailyHistory = historical?.days ?? [];
+  const dailyHistory = registeredRows.length ? registeredRows : historical?.days ?? [];
+  const throughSignup = dailyHistory.filter((day) => isAmount(day.metrics?.actual_new_member_count)).at(-1)?.date;
   const sumMember = (key) => {
     const values = dailyHistory.map((day) => day.metrics?.[key]).filter(isAmount);
     return values.length ? values.reduce((sum, value) => sum + value, 0) : null;
@@ -185,7 +186,7 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
   summaryRows(members, [
     ["최근 일 참여자", people(participation?.participation?.participants), shortDate(participation?.date)],
     ["최근 일 첫 참여자", people(participation?.participation?.first), shortDate(participation?.date)],
-    ["신규 가입", people(sumMember("actual_new_member_count")), historicalBasis ? shortDate(historicalBasis) + "까지 · 회원 원장" : ""],
+    ["신규 가입", people(sumMember("actual_new_member_count")), throughSignup ? shortDate(throughSignup) + "까지 · 회원 원장" : ""],
     ["30일 내 재참여율", retention?.state === "observing" ? "관찰 중" : rate(retention?.ratePct)],
   ]);
 

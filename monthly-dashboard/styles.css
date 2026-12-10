@@ -450,3 +450,11 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 
 #ledger-historical { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 155px; }
 .daily-table.historical-ledger { min-width: 1080px; border-collapse: separate; border-spacing: 0; }
+
+.registered-member-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.registered-member-facts .fact-label { min-height: 0; line-height: 1.35; }
+.registered-member-facts .fact-value { margin-top: 6px; }
+@media (max-width: 540px) {
+  .registered-member-facts .fact { padding: 9px; border-bottom: 0; border-right: 1px solid var(--line); }
+  .registered-member-facts .fact:last-child { border-right: 0; }
+}

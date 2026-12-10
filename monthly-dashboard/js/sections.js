@@ -420,8 +420,27 @@ function renderSpend(container, { rows, month }) {
   });
 }
 
-function renderMembers(container, { rows, month }) {
-  const summary = renderSectionSummary(container, "members", month);
+function renderMembers(container, { rows, month, refreshedMembers }) {
+  let summary = [];
+  if (refreshedMembers) {
+    const metrics = [
+      ["actual_new_member_count", "신규 가입", false],
+      ["new_participants_first_ad", "첫 광고 참여", false],
+      ["active_users", "평균 일간 활성", true],
+    ];
+    const facts = metrics.map(([key, label, average]) => {
+      const available = rows.filter((row) => Number.isFinite(row[key]));
+      const total = available.reduce((sum, row) => sum + row[key], 0);
+      const value = available.length ? total / (average ? available.length : 1) : null;
+      const through = available.at(-1)?.date;
+      return {label: through ? `${label} · ${formatDate(through)}까지 (${available.length}일)` : label,
+        value,format:(count) => formatCount(count, "명")};
+    });
+    renderFacts(container, facts);
+    container.querySelector(".fact-grid")?.classList.add("registered-member-facts");
+  } else {
+    summary = renderSectionSummary(container, "members", month);
+  }
   renderTrend(container, {
     rows, summary,
     series: [
@@ -578,8 +597,8 @@ function renderLedger(container, { rows }) {
   const historical = element("section", "ledger-details");
   historical.id = "ledger-historical";
   historical.append(
-    element("h3", null, "기존 월 원장"),
-    element("p", "monthly-status", "기존 원장의 확인 매출·지출과 회원·운영 지표입니다. 위 보완 자료와 중복되는 금액은 합산하지 않습니다."),
+    element("h3", null, "월 원장 · 재무·회원·운영"),
+    element("p", "monthly-status", "기존 재무 원장과 등록된 회원·운영 집계입니다. 위 표와 중복되는 금액은 합산하지 않습니다."),
   );
   const formatLedgerKrw = (value) => Number.isFinite(value) ? formatKrw(value) : "미집계";
   const formatLedgerCount = (value) => Number.isFinite(value) ? formatCount(value) : "미집계";
@@ -606,7 +625,8 @@ function renderLedger(container, { rows }) {
       { key: "actual_new_member_count", label: "신규 가입", format: formatLedgerCount },
       { key: "new_participants_first_ad", label: "첫 참여", format: formatLedgerCount },
       { key: "active_users", label: "활성 이용자", format: formatLedgerCount },
-      { key: "giftcard_order_count_total", label: "기프티콘 주문", format: formatLedgerCount },
+      { key: "giftcard_order_count_total", label: "기프티콘 완료", format: formatLedgerCount },
+      { key: "giftcard_purchase_krw", label: "기프티콘 구매비", format: formatLedgerKrw },
       { key: "withdrawal_count_total", label: "출금 신청", format: formatLedgerCount },
     ],
   });
@@ -633,9 +653,11 @@ export const SECTION_RENDERERS = {
   "daily-ledger": renderLedger,
 };
 
-export function renderDashboard({ payload, selection, onPartnerViewChange, operationalMonth, verifiedRevenue, provisionalProfit, verifiedSpend }) {
+export function renderDashboard({ payload, selection, registeredRows = [], onPartnerViewChange, operationalMonth, verifiedRevenue, provisionalProfit, verifiedSpend }) {
   const country = payload.countries?.[selection.country];
   const month = country?.months?.[selection.month];
+  const refreshedMembers = registeredRows.some((row) => row.registered);
+  const registeredContext = { country, selection, month, rows:flatRows({days:registeredRows}), refreshedMembers };
   document.querySelectorAll("[data-section-body]").forEach((node) => node.replaceChildren());
   if (!month) {
     const missing = {
@@ -649,6 +671,7 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
       const target=document.querySelector(`#${id} [data-section-body]`);
       if (!target) continue;
       if (id==="forecast" || id==="retention") { renderer(target,{country,selection}); continue; }
+      if (refreshedMembers && (id==="members" || id==="daily-ledger")) { renderer(target,registeredContext); continue; }
       if ((id === "revenue" && verifiedRevenue) || (id === "profit" && provisionalProfit) || (id === "spend" && verifiedSpend)) continue;
       if(missing[id]) target.append(element("p","monthly-missing",missing[id]));
     }
@@ -665,9 +688,9 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
       || (provisionalProfit && sectionId === "profit")) return;
     if (sectionId === "members" && document.querySelector("#monthly-participation .monthly-key")) {
       container.append(element("h3", null, "가입·활성 이용자"));
-      renderMembers(container, context);
+      renderMembers(container, refreshedMembers ? registeredContext : context);
       return;
     }
-    renderer(container, context);
+    renderer(container, refreshedMembers && (sectionId==="members" || sectionId==="daily-ledger") ? registeredContext : context);
   });
 }

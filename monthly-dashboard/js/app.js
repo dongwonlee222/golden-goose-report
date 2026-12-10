@@ -5,9 +5,10 @@ import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estim
 import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
-import { renderDashboard } from "./sections.js?v=20261211-ledger-coverage";
+import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-registered-ledger";
+import { renderDashboard } from "./sections.js?v=20261211-registered-ledger";
 import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-summary-report";
-import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-summary-report";
+import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-registered-ledger";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -81,7 +82,7 @@ function showCountry(country) {
 
 if (initial.get("country") === "JP") showCountry("JP");
 
-function bind(payload, operations, supplemental, dbActuals) {
+function bind(payload, operations, supplemental, dbActuals, registrations) {
   for (const country of ["KR","JP"]) {
     const entry = payload.countries?.[country];
     if (entry) entry.availableMonths = [...new Set([...entry.availableMonths, ...operations[country].map(row=>row.date.slice(0,7))])].sort();
@@ -100,7 +101,8 @@ function bind(payload, operations, supplemental, dbActuals) {
     const selectedRows = operations[selection.country];
     const coverage = buildFinanceCoverage(selectedRows, supplemental, selectedLedger, selection, dbActuals);
     const operationalMonthRows = selectedRows.filter((row) => row.date.startsWith(selection.month + "-"));
-    renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage);
+    const registeredRows = registeredLedgerRows(selectedLedger, registrations, selection);
+    renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage, registeredRows);
     renderMonthlyOperations(operationalMonthRows, selection);
     showFinanceCoverage(coverage, selection.month);
     renderSupplementalMetrics(supplemental, selection, selectedLedger?.days?.at(-1)?.date);
@@ -113,6 +115,7 @@ function bind(payload, operations, supplemental, dbActuals) {
     renderDashboard({
       payload,
       selection,
+      registeredRows,
       operationalMonth: operationalMonthRows.length > 0,
       verifiedRevenue: coverage.observed.length > 0,
       provisionalProfit: Boolean(coverage.provisional),
@@ -150,13 +153,14 @@ fetch("./data.json", { cache: "no-store" })
   })
   .then(async payload => {
     const get = async file => { try { const r = await fetch(file, {cache:"no-store"}); return r.ok ? await r.json() : null; } catch { return null; } };
-    const [base, latest, supplemental, dbActuals] = await Promise.all([
+    const [base, latest, supplemental, dbActuals, registrations] = await Promise.all([
       get("./japan-ad-operations/data.json"),
       get("./japan-ad-operations/latest-sources.json"),
       get("./japan-ad-operations/monthly-sources.json"),
       get("./db-actuals.json"),
+      get("./registered-operations.json"),
     ]);
-    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals);
+    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations);
   })
   .catch((error) => {
     status.textContent = `데이터를 불러오지 못했습니다: ${error.message}`;
