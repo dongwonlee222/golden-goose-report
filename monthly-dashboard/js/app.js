@@ -1,3 +1,4 @@
+import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261118";
 import { createSelectionState } from "./state.js?v=20260907-3";
@@ -54,7 +55,7 @@ function showCountry(country) {
 
 if (initial.get("country") === "JP") showCountry("JP");
 
-function bind(payload, operations) {
+function bind(payload, operations, supplemental) {
   for (const country of ["KR","JP"]) {
     const entry = payload.countries?.[country];
     if (entry) entry.availableMonths = [...new Set([...entry.availableMonths, ...operations[country].map(row=>row.date.slice(0,7))])].sort();
@@ -72,6 +73,7 @@ function bind(payload, operations) {
     const selectedLedger = country?.months?.[selection.month];
     const selectedRows = operations[selection.country];
     renderMonthlyOperations(operationsBlock, selectedRows, selection, selectedLedger);
+    renderSupplementalMetrics(supplemental, selection, selectedLedger?.days?.at(-1)?.date);
     renderWeeklyEcpm(payload, selection.country);
     renderFinanceOverview(payload, selection);
     const operationalThrough = selectedRows.filter(row=>row.date.startsWith(selection.month+"-")).at(-1)?.date;
@@ -110,8 +112,8 @@ fetch("./data.json", { cache: "no-store" })
   })
   .then(async payload => {
     const get = async file => { try { const r = await fetch(file, {cache:"no-store"}); return r.ok ? await r.json() : null; } catch { return null; } };
-    const [base, latest] = await Promise.all([get("./japan-ad-operations/data.json"), get("./japan-ad-operations/latest-sources.json")]);
-    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") });
+    const [base, latest, supplemental] = await Promise.all([get("./japan-ad-operations/data.json"), get("./japan-ad-operations/latest-sources.json"), get("./japan-ad-operations/monthly-sources.json")]);
+    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental);
   })
   .catch((error) => {
     status.textContent = `데이터를 불러오지 못했습니다: ${error.message}`;
