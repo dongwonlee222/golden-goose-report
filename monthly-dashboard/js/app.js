@@ -1,3 +1,4 @@
+import { renderSourceCharts } from "./source-charts.js?v=20261210-verified-charts";
 import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210-provisional-profit";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
@@ -94,6 +95,7 @@ function bind(payload, operations, supplemental, dbActuals) {
         refresh();
       },
     });
+    renderSourceCharts(coverage, selectedRows, selection);
   };
 
   countryTabs.forEach((tab) => tab.addEventListener("click", () => {

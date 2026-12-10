@@ -318,3 +318,12 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 .monthly-grid-table { min-width:540px; }
 .workspace[data-view="JP-legacy"] .monthly-reference { display:none; }
 @media(max-width:780px) { .scope{gap:14px;padding-bottom:14px} .workspace{padding-top:16px} .monthly-operations{padding:14px} .monthly-key{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* Daily source charts share the values shown in the adjacent ledger. */
+.source-chart { margin: 1rem 0 1.35rem; min-width: 0; }
+.source-chart h3 { margin: 0 0 .4rem; font-size: 1.02rem; }
+.source-chart > p { margin: .25rem 0 .6rem; font-size: .85rem; }
+.source-chart-legend { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin: .4rem 0 .65rem; padding: 0; list-style: none; font-size: .8rem; }
+.source-chart-legend li { display: inline-flex; gap: .35rem; align-items: center; }
+.source-chart-legend span { display: inline-block; width: 1.1rem; }
+.source-chart-plot .chart-canvas-wrap { height: clamp(205px, 42vw, 285px); }
