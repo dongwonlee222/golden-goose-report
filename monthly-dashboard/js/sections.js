@@ -241,7 +241,7 @@ function renderProfit(container, { month, rows, country }) {
     ...value,
     revenueKrw: value.revenueKrw ?? (value.knownRevenueKrw || null),
     operatingSpendKrw: value.operatingSpendKrw ?? (value.knownOperatingSpendKrw || null),
-    operatingProfitKrw: value.operatingProfitKrw ?? value.knownOperatingProfitKrw,
+    operatingProfitKrw: value.operatingProfitKrw ?? (value.knownRevenueKrw ? value.knownOperatingProfitKrw : null),
     operatingMarginPct: value.operatingMarginPct ?? value.knownOperatingMarginPct,
     cumulativeProfitKrw: value.cumulativeProfitKrw ?? value.knownCumulativeProfitKrw,
   };
@@ -287,11 +287,10 @@ function renderForecast(container, { country, selection }) {
     container.replaceChildren();
     const basis=forecastMeta.sourceThrough || forecastMeta.completeSourceThrough;
     const forecastMonth=forecastMeta.currentMonthProjection?.month;
-    const differing=forecastMonth && selection?.month && forecastMonth!==selection.month;
     container.append(element("p","monthly-status",[
       basis ? `기존 예측의 실적 기준일: ${basis}` : "기존 예측 기준일 미표시",
-      forecastMonth ? `월말 전망 기준: ${formatMonth(forecastMonth)}` : "",
-      differing ? "선택한 월 실적이 아닙니다." : "실제 손익과 별도입니다."
+      selection?.month ? `선택 월: ${formatMonth(selection.month)}` : "",
+      "실제 손익과 별도입니다."
     ].filter(Boolean).join(" · ")));
     renderForecastControls(container, {
       scenario,
@@ -300,7 +299,10 @@ function renderForecast(container, { country, selection }) {
       onSelect: (next) => { scenario = next; paint(); },
       onViewSelect: (next) => { view = next; paint(); },
     });
-    const projected = forecastMeta.currentMonthProjection?.scenarios?.[scenario] || {};
+    const projection = forecastMonth===selection?.month
+      ? forecastMeta.currentMonthProjection
+      : forecastRows.find(row=>row.month===selection?.month);
+    const projected = projection?.scenarios?.[scenario] || {};
     const timeline = buildCumulativeTimeline(
       country?.months, forecastMeta.currentMonthProjection, forecastRows, scenario,
     );
@@ -620,9 +622,6 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
   const month = country?.months?.[selection.month];
   document.querySelectorAll("[data-section-body]").forEach((node) => node.replaceChildren());
   if (!month) {
-    const previous = Object.keys(country?.months ?? {}).filter(m=>m<selection.month).sort().at(-1);
-    const previousLedger = country?.months?.[previous];
-    const previousRows = previousLedger ? flatRows(previousLedger) : [];
     const missing = {
       profit:"선택 월 손익 미집계", revenue:"선택 월 전체 매출 미집계", spend:"선택 월 전체 지출 미집계",
       members:operationalMonth?"선택 월 가입·활성 회원 원장 미연결":"선택 월 회원·참여 미집계",
@@ -635,14 +634,6 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
       if (!target) continue;
       if (id==="forecast") { renderer(target,{country,selection}); continue; }
       if(missing[id]) target.append(element("p","monthly-missing",missing[id]));
-      if (!previousLedger) continue;
-      const details=element("details","monthly-reference");
-      const content=element("div");
-      const end=previousRows.at(-1)?.date;
-      details.append(element("summary",null,`이전 실적 참고 · ${formatMonth(previous)}${end ? " · "+formatDate(end)+"까지" : ""}`),content);
-      details.append(element("p","monthly-missing","선택한 월의 실적이 아닙니다."));
-      renderer(content,{payload,selection:{...selection,month:previous},country,month:previousLedger,rows:previousRows,onPartnerViewChange});
-      target.append(details);
     }
     return;
   }

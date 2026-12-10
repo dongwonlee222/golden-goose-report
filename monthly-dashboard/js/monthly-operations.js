@@ -92,9 +92,9 @@ export function renderMonthlyOperations(container, rows, selection, historicalMo
   const fullProfit=historicalMonth?.summary?.operatingProfitKrw;
   const partialProfit=historicalMonth?.summary?.knownOperatingProfitKrw;
   const hasFinal=Number.isFinite(fullProfit) && fullProfit!==null;
-  const hasPartial=Number.isFinite(partialProfit) && partialProfit!==null;
-  card(grid,"손익",hasFinal?amount(fullProfit,"KRW"):hasPartial?amount(partialProfit,"KRW"):"미집계",
-    ledgerEnd?short(ledgerEnd)+"까지 · "+(hasFinal?"원장 기준":"확인된 항목만"):"손익 원장 미연결");
+  const hasPartial=Number.isFinite(partialProfit) && partialProfit!==null && Boolean(historicalMonth?.summary?.knownRevenueKrw);
+  card(grid,"손익",hasFinal?amount(fullProfit,"KRW"):hasPartial?amount(partialProfit,"KRW"):ledgerEnd?"미확정":"미집계",
+    ledgerEnd?short(ledgerEnd)+"까지 · "+(hasFinal?"원장 기준":hasPartial?"확인된 항목만":"일부 원장만 확인"):"손익 원장 미연결");
   container.append(grid);
   const latestOps=monthRows.at(-1)?.date;
   if(latestOps && (!ledgerEnd||latestOps>ledgerEnd)) {
