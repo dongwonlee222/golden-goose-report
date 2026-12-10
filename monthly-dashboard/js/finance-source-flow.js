@@ -84,9 +84,9 @@ export function showFinanceCoverage(data) {
     bins.ledger.append(el("h3","일별 확인 실적"));
     const people=n=>valid(n)?n.toLocaleString("ko-KR")+"명":"미집계";
     const dbColumns = data.lastDbDate ? ["지급 포인트", "기프티콘 완료", "기프티콘 구매비"] : [];
-    bins.ledger.append(buildTable(["날짜","참여","첫 참여","MAX","애드조","CPX",...dbColumns,"확인 지출"],[...data.rows].reverse().map(r=>[
+    bins.ledger.append(buildTable(["날짜","참여","첫 참여","MAX","직접 AdMob","애드조","CPX",...dbColumns,"확인 지출"],[...data.rows].reverse().map(r=>[
       short(r.d),people(r.participation?.participants),people(r.participation?.first),sourceLine(r,"max"),
-      sourceLine(r,"adjoe"),sourceLine(r,"cpx"),
+      sourceLine(r,"admob"),sourceLine(r,"adjoe"),sourceLine(r,"cpx"),
       ...(data.lastDbDate ? [
         r.db ? r.db.pointsEarned.toLocaleString("ko-KR") + "P" : "미집계",
         r.db ? r.db.giftcardOrders.toLocaleString("ko-KR") + "건" : "미집계",
