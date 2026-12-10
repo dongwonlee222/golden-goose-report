@@ -64,6 +64,13 @@
         "giftcardOrders": 0,
         "giftcardPurchaseKrw": 0,
         "netRewardPointsKrw": 14068
+      },
+      "2026-12-10": {
+        "pointsEarned": 16066,
+        "pointsExpired": 730,
+        "giftcardOrders": 0,
+        "giftcardPurchaseKrw": 0,
+        "netRewardPointsKrw": 15208
       }
     },
     "KR": {
@@ -129,6 +136,13 @@
         "giftcardOrders": 14,
         "giftcardPurchaseKrw": 42020,
         "netRewardPointsKrw": 189081
+      },
+      "2026-12-10": {
+        "pointsEarned": 215487,
+        "pointsExpired": 20455,
+        "giftcardOrders": 9,
+        "giftcardPurchaseKrw": 26170,
+        "netRewardPointsKrw": 193767
       }
     }
   }
