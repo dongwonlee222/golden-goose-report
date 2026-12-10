@@ -1,14 +1,14 @@
 import { renderSourceCharts } from "./source-charts.js?v=20261211-operations-areas-v2";
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-ledger-coverage";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-late-ledger";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
-import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-registered-ledger-v2";
-import { renderDashboard } from "./sections.js?v=20261211-registered-ledger-v2";
+import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-late-ledger";
+import { renderDashboard } from "./sections.js?v=20261211-late-ledger";
 import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-summary-report";
-import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-registered-ledger-v2";
+import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-late-ledger";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -82,7 +82,7 @@ function showCountry(country) {
 
 if (initial.get("country") === "JP") showCountry("JP");
 
-function bind(payload, operations, supplemental, dbActuals, registrations) {
+function bind(payload, operations, supplemental, dbActuals, registrations, latest) {
   for (const country of ["KR","JP"]) {
     const entry = payload.countries?.[country];
     if (entry) entry.availableMonths = [...new Set([...entry.availableMonths, ...operations[country].map(row=>row.date.slice(0,7))])].sort();
@@ -104,7 +104,12 @@ function bind(payload, operations, supplemental, dbActuals, registrations) {
     const registeredRows = registeredLedgerRows(selectedLedger, registrations, selection);
     renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage, registeredRows);
     renderMonthlyOperations(operationalMonthRows, selection);
-    showFinanceCoverage(coverage, selection.month);
+    const trafficReference = selection.country === "JP"
+      ? Object.entries(latest?.history ?? {}).flatMap(([date, source]) =>
+        date.startsWith(selection.month + "-") && source.admobTrafficReference?.JP
+          ? [{ date, ...source.admobTrafficReference.JP }] : [])
+      : [];
+    showFinanceCoverage(coverage, selection.month, trafficReference);
     renderSupplementalMetrics(supplemental, selection, selectedLedger?.days?.at(-1)?.date);
     renderWeeklyEcpm(payload, selection.country);
     renderFinanceOverview(payload, selection);
@@ -160,7 +165,7 @@ fetch("./data.json", { cache: "no-store" })
       get("./db-actuals.json"),
       get("./registered-operations.json"),
     ]);
-    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations);
+    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest);
   })
   .catch((error) => {
     status.textContent = `데이터를 불러오지 못했습니다: ${error.message}`;

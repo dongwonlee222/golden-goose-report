@@ -187,7 +187,8 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
     ["최근 일 참여자", people(participation?.participation?.participants), shortDate(participation?.date)],
     ["최근 일 첫 참여자", people(participation?.participation?.first), shortDate(participation?.date)],
     ["신규 가입", people(sumMember("actual_new_member_count")), throughSignup ? shortDate(throughSignup) + "까지 · 회원 원장" : ""],
-    ["30일 내 재참여율", retention?.state === "observing" ? "관찰 중" : rate(retention?.ratePct)],
+    ["30일 내 재참여율", retention?.state === "observing" ? "관찰 중" : rate(retention?.ratePct),
+      retention?.state === "complete" && historical?.retention?.anchorDate ? shortDate(historical.retention.anchorDate) + " 기준" : ""],
   ]);
 
   const media = summarySection("MAX에서 실제 노출된 매체");

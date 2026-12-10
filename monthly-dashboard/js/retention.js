@@ -126,6 +126,9 @@ export function renderRetention(container, { country, month, selection }) {
     container.append(root);
     return;
   }
+  if (month?.retention?.anchorDate) {
+    root.append(element("p","retention-copy",month.retention.anchorDate + " 기준"));
+  }
   const picker = element("label", "retention-picker", "참여 유형");
   const select = element("select");
   keys.forEach((key) => select.add(new Option(events[key].label, key)));

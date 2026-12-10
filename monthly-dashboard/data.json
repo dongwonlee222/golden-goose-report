@@ -28874,261 +28874,3338 @@
             }
           },
           "retention": {
-            "anchorDate": "2026-11-30",
+            "anchorDate": "2026-11-23",
             "displayStartDate": "2026-08-01",
             "events": {
               "adjoe": {
-                "cohorts": [],
+                "cohorts": [
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-08-31",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 2,
+                    "cohortWeekStart": "2026-09-14",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 50.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 100.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 50.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 100.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  }
+                ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 3,
+                    "ratePct": 66.67,
+                    "returningUsers": 2,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 3,
+                    "ratePct": 66.67,
+                    "returningUsers": 2,
+                    "state": "complete"
                   }
                 },
                 "label": "Adjoe",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 1,
+                  "60": 2
                 },
-                "status": "not_connected"
+                "status": "latest"
               },
               "all_participation": {
-                "cohorts": [],
+                "cohorts": [
+                  {
+                    "cohortUsers": 69,
+                    "cohortWeekStart": "2026-08-03",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 20.29,
+                        "returningUsers": 14,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 34.78,
+                        "returningUsers": 24,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 18.84,
+                        "returningUsers": 13,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 23.19,
+                        "returningUsers": 16,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 51,
+                    "cohortWeekStart": "2026-08-10",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 5.88,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 21.57,
+                        "returningUsers": 11,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 1.96,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 9.8,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 19,
+                    "cohortWeekStart": "2026-08-17",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 10.53,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 42.11,
+                        "returningUsers": 8,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 10.53,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 5.26,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 18,
+                    "cohortWeekStart": "2026-08-24",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 11.11,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 27.78,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 16.67,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 16.67,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 18,
+                    "cohortWeekStart": "2026-08-31",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 11.11,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 22.22,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 5.56,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 5.56,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 23,
+                    "cohortWeekStart": "2026-09-07",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 13.04,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 26.09,
+                        "returningUsers": 6,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 13.04,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 21.74,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 15,
+                    "cohortWeekStart": "2026-09-14",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 13.33,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 26.67,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 20.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 20.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 22,
+                    "cohortWeekStart": "2026-09-21",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 13.64,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 36.36,
+                        "returningUsers": 8,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 13.64,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 21,
+                    "cohortWeekStart": "2026-09-28",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 14.29,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 42.86,
+                        "returningUsers": 9,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 7,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 14,
+                    "cohortWeekStart": "2026-10-05",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 35.71,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 42.86,
+                        "returningUsers": 6,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 28.57,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 21,
+                    "cohortWeekStart": "2026-10-12",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 4.76,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 14.29,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 4.76,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 8,
+                    "cohortWeekStart": "2026-10-19",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-10-26",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 66.67,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 66.67,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 6,
+                    "cohortWeekStart": "2026-11-02",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 6,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 16.67,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 5,
+                    "cohortWeekStart": "2026-11-16",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  }
+                ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 316,
+                    "ratePct": 31.65,
+                    "returningUsers": 100,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 241,
+                    "ratePct": 31.12,
+                    "returningUsers": 75,
+                    "state": "complete"
                   }
                 },
                 "label": "전체 참여(중복 제거)",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 51,
+                  "60": 126
                 },
-                "status": "not_connected"
+                "status": "latest"
               },
               "cpx_research": {
-                "cohorts": [],
+                "cohorts": [
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-08-03",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 100.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 100.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-08-17",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 2,
+                    "cohortWeekStart": "2026-10-05",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 50.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 2,
+                    "cohortWeekStart": "2026-10-12",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 50.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-10-26",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  }
+                ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 6,
+                    "ratePct": 50.0,
+                    "returningUsers": 3,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 2,
+                    "ratePct": 50.0,
+                    "returningUsers": 1,
+                    "state": "complete"
                   }
                 },
                 "label": "CPX 설문",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 1,
+                  "60": 5
                 },
-                "status": "not_connected"
+                "status": "latest"
               },
               "giftcard": {
                 "cohorts": [],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 0,
+                    "ratePct": 0.0,
+                    "returningUsers": 0,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 0,
+                    "ratePct": 0.0,
+                    "returningUsers": 0,
+                    "state": "complete"
                   }
                 },
                 "label": "기프티콘",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 0,
+                  "60": 0
                 },
-                "status": "not_connected"
+                "status": "latest"
               },
               "reward_ad": {
-                "cohorts": [],
+                "cohorts": [
+                  {
+                    "cohortUsers": 69,
+                    "cohortWeekStart": "2026-08-03",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 20.29,
+                        "returningUsers": 14,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 34.78,
+                        "returningUsers": 24,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 18.84,
+                        "returningUsers": 13,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 23.19,
+                        "returningUsers": 16,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 51,
+                    "cohortWeekStart": "2026-08-10",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 5.88,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 21.57,
+                        "returningUsers": 11,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 1.96,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 9.8,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 19,
+                    "cohortWeekStart": "2026-08-17",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 10.53,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 42.11,
+                        "returningUsers": 8,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 10.53,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 5.26,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 18,
+                    "cohortWeekStart": "2026-08-24",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 11.11,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 27.78,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 16.67,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 16.67,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 18,
+                    "cohortWeekStart": "2026-08-31",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 11.11,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 22.22,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 5.56,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 5.56,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 23,
+                    "cohortWeekStart": "2026-09-07",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 13.04,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 26.09,
+                        "returningUsers": 6,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 13.04,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 21.74,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 15,
+                    "cohortWeekStart": "2026-09-14",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 6.67,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 20.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 20.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 20.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 22,
+                    "cohortWeekStart": "2026-09-21",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 13.64,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 36.36,
+                        "returningUsers": 8,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 13.64,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 21,
+                    "cohortWeekStart": "2026-09-28",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 14.29,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 42.86,
+                        "returningUsers": 9,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 7,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 14,
+                    "cohortWeekStart": "2026-10-05",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 35.71,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 42.86,
+                        "returningUsers": 6,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 28.57,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 21,
+                    "cohortWeekStart": "2026-10-12",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 4.76,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 14.29,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 4.76,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 8,
+                    "cohortWeekStart": "2026-10-19",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-10-26",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 66.67,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 66.67,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 6,
+                    "cohortWeekStart": "2026-11-02",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 6,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 16.67,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 5,
+                    "cohortWeekStart": "2026-11-16",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  }
+                ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 316,
+                    "ratePct": 31.65,
+                    "returningUsers": 100,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 241,
+                    "ratePct": 31.12,
+                    "returningUsers": 75,
+                    "state": "complete"
                   }
                 },
                 "label": "앱 광고 전체",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 51,
+                  "60": 126
                 },
-                "status": "not_connected"
+                "status": "latest"
               },
               "reward_ad_bonus_cash": {
-                "cohorts": [],
+                "cohorts": [
+                  {
+                    "cohortUsers": 29,
+                    "cohortWeekStart": "2026-08-03",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 27.59,
+                        "returningUsers": 8,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 51.72,
+                        "returningUsers": 15,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 20.69,
+                        "returningUsers": 6,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 31.03,
+                        "returningUsers": 9,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 8,
+                    "cohortWeekStart": "2026-08-10",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 37.5,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 7,
+                    "cohortWeekStart": "2026-08-17",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 42.86,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-08-24",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 4,
+                    "cohortWeekStart": "2026-08-31",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 8,
+                    "cohortWeekStart": "2026-09-07",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 37.5,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 2,
+                    "cohortWeekStart": "2026-09-14",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 5,
+                    "cohortWeekStart": "2026-09-21",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 40.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 60.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 40.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 8,
+                    "cohortWeekStart": "2026-09-28",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 25.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-10-05",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 66.67,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 100.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 66.67,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 7,
+                    "cohortWeekStart": "2026-10-12",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 28.57,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-10-19",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 2,
+                    "cohortWeekStart": "2026-10-26",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 100.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 100.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-11-02",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-11-16",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  }
+                ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 84,
+                    "ratePct": 45.24,
+                    "returningUsers": 38,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 64,
+                    "ratePct": 43.75,
+                    "returningUsers": 28,
+                    "state": "complete"
                   }
                 },
                 "label": "보너스캐시",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 20,
+                  "60": 41
                 },
-                "status": "not_connected"
+                "status": "latest"
               },
               "reward_ad_card_game": {
-                "cohorts": [],
+                "cohorts": [
+                  {
+                    "cohortUsers": 21,
+                    "cohortWeekStart": "2026-08-03",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 9.52,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 38.1,
+                        "returningUsers": 8,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 9.52,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 14.29,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 13,
+                    "cohortWeekStart": "2026-08-10",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 7.69,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 46.15,
+                        "returningUsers": 6,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 7.69,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 7.69,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 7,
+                    "cohortWeekStart": "2026-08-17",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 28.57,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-08-24",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-08-31",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 7,
+                    "cohortWeekStart": "2026-09-07",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-09-14",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 4,
+                    "cohortWeekStart": "2026-09-21",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 75.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 50.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 4,
+                    "cohortWeekStart": "2026-09-28",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 50.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-10-05",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 6,
+                    "cohortWeekStart": "2026-10-12",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 16.67,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-10-19",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-10-26",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-11-02",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 2,
+                    "cohortWeekStart": "2026-11-16",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  }
+                ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 77,
+                    "ratePct": 37.66,
+                    "returningUsers": 29,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 62,
+                    "ratePct": 37.1,
+                    "returningUsers": 23,
+                    "state": "complete"
                   }
                 },
                 "label": "카드게임",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 14,
+                  "60": 28
                 },
-                "status": "not_connected"
+                "status": "latest"
               },
               "reward_ad_check_in": {
-                "cohorts": [],
+                "cohorts": [
+                  {
+                    "cohortUsers": 31,
+                    "cohortWeekStart": "2026-08-03",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 32.26,
+                        "returningUsers": 10,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 45.16,
+                        "returningUsers": 14,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 22.58,
+                        "returningUsers": 7,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 32.26,
+                        "returningUsers": 10,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 11,
+                    "cohortWeekStart": "2026-08-10",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 36.36,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 18.18,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 7,
+                    "cohortWeekStart": "2026-08-17",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 28.57,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 14.29,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 4,
+                    "cohortWeekStart": "2026-08-24",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 6,
+                    "cohortWeekStart": "2026-08-31",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 16.67,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 16.67,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 16.67,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 16.67,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 7,
+                    "cohortWeekStart": "2026-09-07",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 57.14,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 5,
+                    "cohortWeekStart": "2026-09-14",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 20.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 20.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 40.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 20.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 7,
+                    "cohortWeekStart": "2026-09-21",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 28.57,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 57.14,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 28.57,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 9,
+                    "cohortWeekStart": "2026-09-28",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 33.33,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 55.56,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 6,
+                    "cohortWeekStart": "2026-10-05",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 33.33,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 50.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 8,
+                    "cohortWeekStart": "2026-10-12",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 25.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-10-19",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-10-26",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 100.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 4,
+                    "cohortWeekStart": "2026-11-02",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 25.0,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-11-16",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  }
+                ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 108,
+                    "ratePct": 41.67,
+                    "returningUsers": 45,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 78,
+                    "ratePct": 41.03,
+                    "returningUsers": 32,
+                    "state": "complete"
                   }
                 },
                 "label": "출석미션",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 25,
+                  "60": 50
                 },
-                "status": "not_connected"
+                "status": "latest"
               },
               "reward_ad_egg": {
-                "cohorts": [],
+                "cohorts": [
+                  {
+                    "cohortUsers": 69,
+                    "cohortWeekStart": "2026-08-03",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 20.29,
+                        "returningUsers": 14,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 34.78,
+                        "returningUsers": 24,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 18.84,
+                        "returningUsers": 13,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 23.19,
+                        "returningUsers": 16,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 51,
+                    "cohortWeekStart": "2026-08-10",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 5.88,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 21.57,
+                        "returningUsers": 11,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 1.96,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 9.8,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 19,
+                    "cohortWeekStart": "2026-08-17",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 10.53,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 42.11,
+                        "returningUsers": 8,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 10.53,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 5.26,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 18,
+                    "cohortWeekStart": "2026-08-24",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 11.11,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 27.78,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 16.67,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 16.67,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 17,
+                    "cohortWeekStart": "2026-08-31",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 11.76,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 23.53,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 5.88,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 5.88,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 22,
+                    "cohortWeekStart": "2026-09-07",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 13.64,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 27.27,
+                        "returningUsers": 6,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 13.64,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 22.73,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 15,
+                    "cohortWeekStart": "2026-09-14",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 6.67,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 20.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 20.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 20.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 22,
+                    "cohortWeekStart": "2026-09-21",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 13.64,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 36.36,
+                        "returningUsers": 8,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 13.64,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 21,
+                    "cohortWeekStart": "2026-09-28",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 14.29,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 42.86,
+                        "returningUsers": 9,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 33.33,
+                        "returningUsers": 7,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 14,
+                    "cohortWeekStart": "2026-10-05",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 35.71,
+                        "returningUsers": 5,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 42.86,
+                        "returningUsers": 6,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 28.57,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 21,
+                    "cohortWeekStart": "2026-10-12",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 4.76,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 14.29,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 4.76,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 8,
+                    "cohortWeekStart": "2026-10-19",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-10-26",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 66.67,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 66.67,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 6,
+                    "cohortWeekStart": "2026-11-02",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 6,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 16.67,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 4,
+                    "cohortWeekStart": "2026-11-16",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  }
+                ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 313,
+                    "ratePct": 31.95,
+                    "returningUsers": 100,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 238,
+                    "ratePct": 31.51,
+                    "returningUsers": 75,
+                    "state": "complete"
                   }
                 },
                 "label": "알",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 50,
+                  "60": 125
                 },
-                "status": "not_connected"
+                "status": "latest"
               },
               "reward_ad_vault_game": {
-                "cohorts": [],
+                "cohorts": [
+                  {
+                    "cohortUsers": 36,
+                    "cohortWeekStart": "2026-08-03",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 27.78,
+                        "returningUsers": 10,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 44.44,
+                        "returningUsers": 16,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 19.44,
+                        "returningUsers": 7,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 27.78,
+                        "returningUsers": 10,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 17,
+                    "cohortWeekStart": "2026-08-10",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 35.29,
+                        "returningUsers": 6,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 5.88,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 11.76,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 9,
+                    "cohortWeekStart": "2026-08-17",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 11.11,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 8,
+                    "cohortWeekStart": "2026-08-24",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 25.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 12.5,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 25.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 9,
+                    "cohortWeekStart": "2026-08-31",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 11.11,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 22.22,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 11.11,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 11.11,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 11,
+                    "cohortWeekStart": "2026-09-07",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 9.09,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 27.27,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 8,
+                    "cohortWeekStart": "2026-09-14",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 25.0,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": 37.5,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 9,
+                    "cohortWeekStart": "2026-09-21",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 22.22,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 66.67,
+                        "returningUsers": 6,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 22.22,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 9,
+                    "cohortWeekStart": "2026-09-28",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 22.22,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 22.22,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 11,
+                    "cohortWeekStart": "2026-10-05",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 18.18,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 36.36,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 18.18,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 9,
+                    "cohortWeekStart": "2026-10-12",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": 11.11,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d1_7": {
+                        "ratePct": 33.33,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 22.22,
+                        "returningUsers": 2,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 3,
+                    "cohortWeekStart": "2026-10-19",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-10-26",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 2,
+                    "cohortWeekStart": "2026-11-02",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 2,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 4,
+                    "cohortWeekStart": "2026-11-16",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      }
+                    }
+                  }
+                ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 143,
+                    "ratePct": 38.46,
+                    "returningUsers": 55,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 107,
+                    "ratePct": 38.32,
+                    "returningUsers": 41,
+                    "state": "complete"
                   }
                 },
                 "label": "금고게임",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 28,
+                  "60": 59
                 },
-                "status": "not_connected"
+                "status": "latest"
               },
               "tnk_offerwall": {
                 "cohorts": [],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 0,
+                    "ratePct": 0.0,
+                    "returningUsers": 0,
+                    "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": null,
-                    "ratePct": null,
-                    "returningUsers": null,
-                    "state": "not_connected"
+                    "eligibleUsers": 0,
+                    "ratePct": 0.0,
+                    "returningUsers": 0,
+                    "state": "complete"
                   }
                 },
                 "label": "TNK 오퍼월",
                 "rollingUnique": {
-                  "30": null,
-                  "60": null
+                  "30": 0,
+                  "60": 0
                 },
-                "status": "not_connected"
+                "status": "latest"
               }
             }
           },
@@ -87506,7 +90583,7 @@
             }
           },
           "retention": {
-            "anchorDate": "2026-11-17",
+            "anchorDate": "2026-11-23",
             "displayStartDate": "2026-08-01",
             "events": {
               "adjoe": {
@@ -87604,9 +90681,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 28.57,
+                        "returningUsers": 6,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 28.57,
@@ -87724,9 +90801,9 @@
                     "cohortWeekStart": "2026-10-19",
                     "periods": {
                       "d15_30": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 42.86,
+                        "returningUsers": 3,
+                        "state": "complete"
                       },
                       "d1_7": {
                         "ratePct": 57.14,
@@ -87791,6 +90868,32 @@
                         "state": "observing"
                       },
                       "d8_14": {
+                        "ratePct": 25.0,
+                        "returningUsers": 3,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 11,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 36.36,
+                        "returningUsers": 4,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
                         "ratePct": null,
                         "returningUsers": null,
                         "state": "observing"
@@ -87798,8 +90901,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 11,
-                    "cohortWeekStart": "2026-11-09",
+                    "cohortUsers": 6,
+                    "cohortWeekStart": "2026-11-16",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -87824,8 +90927,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 2,
-                    "cohortWeekStart": "2026-11-16",
+                    "cohortUsers": 1,
+                    "cohortWeekStart": "2026-11-23",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -87852,22 +90955,22 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 165,
-                    "ratePct": 58.18,
-                    "returningUsers": 96,
+                    "eligibleUsers": 172,
+                    "ratePct": 59.3,
+                    "returningUsers": 102,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 84,
-                    "ratePct": 60.71,
-                    "returningUsers": 51,
+                    "eligibleUsers": 105,
+                    "ratePct": 59.05,
+                    "returningUsers": 62,
                     "state": "complete"
                   }
                 },
                 "label": "Adjoe",
                 "rollingUnique": {
                   "30": 95,
-                  "60": 161
+                  "60": 152
                 },
                 "status": "latest"
               },
@@ -88044,9 +91147,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 10.31,
+                        "returningUsers": 46,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 14.57,
@@ -88231,6 +91334,32 @@
                         "state": "observing"
                       },
                       "d8_14": {
+                        "ratePct": 20.62,
+                        "returningUsers": 100,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 448,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 35.49,
+                        "returningUsers": 159,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
                         "ratePct": null,
                         "returningUsers": null,
                         "state": "observing"
@@ -88238,8 +91367,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 448,
-                    "cohortWeekStart": "2026-11-09",
+                    "cohortUsers": 509,
+                    "cohortWeekStart": "2026-11-16",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -88264,8 +91393,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 174,
-                    "cohortWeekStart": "2026-11-16",
+                    "cohortUsers": 17,
+                    "cohortWeekStart": "2026-11-23",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -88292,22 +91421,22 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 37904,
-                    "ratePct": 39.25,
-                    "returningUsers": 14879,
+                    "eligibleUsers": 38403,
+                    "ratePct": 39.35,
+                    "returningUsers": 15113,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 34895,
-                    "ratePct": 40.81,
-                    "returningUsers": 14239,
+                    "eligibleUsers": 35347,
+                    "ratePct": 40.76,
+                    "returningUsers": 14407,
                     "state": "complete"
                   }
                 },
                 "label": "전체 참여(중복 제거)",
                 "rollingUnique": {
-                  "30": 5725,
-                  "60": 8972
+                  "30": 5584,
+                  "60": 8866
                 },
                 "status": "latest"
               },
@@ -88484,9 +91613,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 18.18,
+                        "returningUsers": 2,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 0.0,
@@ -88671,9 +91800,9 @@
                         "state": "observing"
                       },
                       "d8_14": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
                       }
                     }
                   },
@@ -88697,6 +91826,32 @@
                         "state": "observing"
                       },
                       "d8_14": {
+                        "ratePct": 0.0,
+                        "returningUsers": 0,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 2,
+                    "cohortWeekStart": "2026-11-16",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
                         "ratePct": null,
                         "returningUsers": null,
                         "state": "observing"
@@ -88706,22 +91861,22 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 203,
-                    "ratePct": 33.5,
-                    "returningUsers": 68,
+                    "eligibleUsers": 219,
+                    "ratePct": 32.42,
+                    "returningUsers": 71,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 143,
-                    "ratePct": 39.86,
-                    "returningUsers": 57,
+                    "eligibleUsers": 149,
+                    "ratePct": 41.61,
+                    "returningUsers": 62,
                     "state": "complete"
                   }
                 },
                 "label": "CPX 설문",
                 "rollingUnique": {
-                  "30": 77,
-                  "60": 141
+                  "30": 59,
+                  "60": 139
                 },
                 "status": "latest"
               },
@@ -88898,9 +92053,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 16.28,
+                        "returningUsers": 7,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 4.65,
@@ -89085,6 +92240,32 @@
                         "state": "observing"
                       },
                       "d8_14": {
+                        "ratePct": 4.55,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 21,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 4.76,
+                        "returningUsers": 1,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
                         "ratePct": null,
                         "returningUsers": null,
                         "state": "observing"
@@ -89092,8 +92273,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 21,
-                    "cohortWeekStart": "2026-11-09",
+                    "cohortUsers": 24,
+                    "cohortWeekStart": "2026-11-16",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -89118,8 +92299,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 7,
-                    "cohortWeekStart": "2026-11-16",
+                    "cohortUsers": 4,
+                    "cohortWeekStart": "2026-11-23",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -89146,21 +92327,21 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 797,
-                    "ratePct": 18.95,
-                    "returningUsers": 151,
+                    "eligibleUsers": 813,
+                    "ratePct": 19.31,
+                    "returningUsers": 157,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 685,
-                    "ratePct": 35.91,
-                    "returningUsers": 246,
+                    "eligibleUsers": 708,
+                    "ratePct": 35.73,
+                    "returningUsers": 253,
                     "state": "complete"
                   }
                 },
                 "label": "기프티콘",
                 "rollingUnique": {
-                  "30": 282,
+                  "30": 294,
                   "60": 434
                 },
                 "status": "latest"
@@ -89338,9 +92519,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 10.09,
+                        "returningUsers": 45,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 14.57,
@@ -89525,6 +92706,32 @@
                         "state": "observing"
                       },
                       "d8_14": {
+                        "ratePct": 20.62,
+                        "returningUsers": 100,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 447,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 35.57,
+                        "returningUsers": 159,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
                         "ratePct": null,
                         "returningUsers": null,
                         "state": "observing"
@@ -89532,8 +92739,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 447,
-                    "cohortWeekStart": "2026-11-09",
+                    "cohortUsers": 509,
+                    "cohortWeekStart": "2026-11-16",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -89558,8 +92765,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 174,
-                    "cohortWeekStart": "2026-11-16",
+                    "cohortUsers": 17,
+                    "cohortWeekStart": "2026-11-23",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -89586,22 +92793,22 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 37842,
-                    "ratePct": 39.12,
-                    "returningUsers": 14804,
+                    "eligibleUsers": 38341,
+                    "ratePct": 39.22,
+                    "returningUsers": 15038,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 34837,
-                    "ratePct": 40.68,
-                    "returningUsers": 14170,
+                    "eligibleUsers": 35289,
+                    "ratePct": 40.63,
+                    "returningUsers": 14337,
                     "state": "complete"
                   }
                 },
                 "label": "앱 광고 전체",
                 "rollingUnique": {
-                  "30": 5717,
-                  "60": 8960
+                  "30": 5578,
+                  "60": 8851
                 },
                 "status": "latest"
               },
@@ -89778,9 +92985,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 23.14,
+                        "returningUsers": 28,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 23.97,
@@ -89965,6 +93172,32 @@
                         "state": "observing"
                       },
                       "d8_14": {
+                        "ratePct": 33.87,
+                        "returningUsers": 63,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 108,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 62.96,
+                        "returningUsers": 68,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
                         "ratePct": null,
                         "returningUsers": null,
                         "state": "observing"
@@ -89972,8 +93205,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 108,
-                    "cohortWeekStart": "2026-11-09",
+                    "cohortUsers": 169,
+                    "cohortWeekStart": "2026-11-16",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -89998,8 +93231,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 66,
-                    "cohortWeekStart": "2026-11-16",
+                    "cohortUsers": 5,
+                    "cohortWeekStart": "2026-11-23",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -90026,22 +93259,22 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 7622,
-                    "ratePct": 68.75,
-                    "returningUsers": 5240,
+                    "eligibleUsers": 7791,
+                    "ratePct": 68.71,
+                    "returningUsers": 5353,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 6824,
-                    "ratePct": 71.82,
-                    "returningUsers": 4901,
+                    "eligibleUsers": 6948,
+                    "ratePct": 71.45,
+                    "returningUsers": 4964,
                     "state": "complete"
                   }
                 },
                 "label": "보너스캐시",
                 "rollingUnique": {
-                  "30": 3167,
-                  "60": 4020
+                  "30": 3142,
+                  "60": 3996
                 },
                 "status": "latest"
               },
@@ -90218,9 +93451,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 23.76,
+                        "returningUsers": 24,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 22.77,
@@ -90405,6 +93638,32 @@
                         "state": "observing"
                       },
                       "d8_14": {
+                        "ratePct": 26.61,
+                        "returningUsers": 33,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 106,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 54.72,
+                        "returningUsers": 58,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
                         "ratePct": null,
                         "returningUsers": null,
                         "state": "observing"
@@ -90412,8 +93671,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 106,
-                    "cohortWeekStart": "2026-11-09",
+                    "cohortUsers": 149,
+                    "cohortWeekStart": "2026-11-16",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -90438,8 +93697,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 47,
-                    "cohortWeekStart": "2026-11-16",
+                    "cohortUsers": 5,
+                    "cohortWeekStart": "2026-11-23",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -90466,22 +93725,22 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 8477,
-                    "ratePct": 51.7,
-                    "returningUsers": 4383,
+                    "eligibleUsers": 8630,
+                    "ratePct": 51.76,
+                    "returningUsers": 4467,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 7800,
-                    "ratePct": 54.27,
-                    "returningUsers": 4233,
+                    "eligibleUsers": 7902,
+                    "ratePct": 54.2,
+                    "returningUsers": 4283,
                     "state": "complete"
                   }
                 },
                 "label": "카드게임",
                 "rollingUnique": {
-                  "30": 2193,
-                  "60": 2977
+                  "30": 2148,
+                  "60": 2969
                 },
                 "status": "latest"
               },
@@ -90658,9 +93917,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 20.11,
+                        "returningUsers": 37,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 24.46,
@@ -90845,6 +94104,32 @@
                         "state": "observing"
                       },
                       "d8_14": {
+                        "ratePct": 30.7,
+                        "returningUsers": 70,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 145,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 51.03,
+                        "returningUsers": 74,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
                         "ratePct": null,
                         "returningUsers": null,
                         "state": "observing"
@@ -90852,8 +94137,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 145,
-                    "cohortWeekStart": "2026-11-09",
+                    "cohortUsers": 194,
+                    "cohortWeekStart": "2026-11-16",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -90878,8 +94163,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 75,
-                    "cohortWeekStart": "2026-11-16",
+                    "cohortUsers": 4,
+                    "cohortWeekStart": "2026-11-23",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -90906,22 +94191,22 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 10024,
-                    "ratePct": 56.02,
-                    "returningUsers": 5615,
+                    "eligibleUsers": 10251,
+                    "ratePct": 55.93,
+                    "returningUsers": 5733,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 8990,
-                    "ratePct": 58.77,
-                    "returningUsers": 5283,
+                    "eligibleUsers": 9156,
+                    "ratePct": 58.44,
+                    "returningUsers": 5351,
                     "state": "complete"
                   }
                 },
                 "label": "출석미션",
                 "rollingUnique": {
-                  "30": 3633,
-                  "60": 4718
+                  "30": 3561,
+                  "60": 4666
                 },
                 "status": "latest"
               },
@@ -91098,9 +94383,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 10.3,
+                        "returningUsers": 45,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 14.87,
@@ -91285,6 +94570,32 @@
                         "state": "observing"
                       },
                       "d8_14": {
+                        "ratePct": 20.75,
+                        "returningUsers": 100,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 437,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 35.93,
+                        "returningUsers": 157,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
                         "ratePct": null,
                         "returningUsers": null,
                         "state": "observing"
@@ -91292,8 +94603,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 437,
-                    "cohortWeekStart": "2026-11-09",
+                    "cohortUsers": 500,
+                    "cohortWeekStart": "2026-11-16",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -91318,8 +94629,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 172,
-                    "cohortWeekStart": "2026-11-16",
+                    "cohortUsers": 17,
+                    "cohortWeekStart": "2026-11-23",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -91346,22 +94657,22 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 37180,
-                    "ratePct": 39.2,
-                    "returningUsers": 14573,
+                    "eligibleUsers": 37671,
+                    "ratePct": 39.3,
+                    "returningUsers": 14803,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 34209,
-                    "ratePct": 40.72,
-                    "returningUsers": 13929,
+                    "eligibleUsers": 34652,
+                    "ratePct": 40.67,
+                    "returningUsers": 14093,
                     "state": "complete"
                   }
                 },
                 "label": "알",
                 "rollingUnique": {
-                  "30": 5659,
-                  "60": 8863
+                  "30": 5527,
+                  "60": 8761
                 },
                 "status": "latest"
               },
@@ -91538,9 +94849,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 15.38,
+                        "returningUsers": 30,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 17.95,
@@ -91725,6 +95036,32 @@
                         "state": "observing"
                       },
                       "d8_14": {
+                        "ratePct": 23.73,
+                        "returningUsers": 56,
+                        "state": "complete"
+                      }
+                    }
+                  },
+                  {
+                    "cohortUsers": 197,
+                    "cohortWeekStart": "2026-11-09",
+                    "periods": {
+                      "d15_30": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d1_7": {
+                        "ratePct": 44.67,
+                        "returningUsers": 88,
+                        "state": "complete"
+                      },
+                      "d31_60": {
+                        "ratePct": null,
+                        "returningUsers": null,
+                        "state": "observing"
+                      },
+                      "d8_14": {
                         "ratePct": null,
                         "returningUsers": null,
                         "state": "observing"
@@ -91732,8 +95069,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 197,
-                    "cohortWeekStart": "2026-11-09",
+                    "cohortUsers": 252,
+                    "cohortWeekStart": "2026-11-16",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -91758,8 +95095,8 @@
                     }
                   },
                   {
-                    "cohortUsers": 88,
-                    "cohortWeekStart": "2026-11-16",
+                    "cohortUsers": 7,
+                    "cohortWeekStart": "2026-11-23",
                     "periods": {
                       "d15_30": {
                         "ratePct": null,
@@ -91786,22 +95123,22 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 15495,
-                    "ratePct": 48.18,
-                    "returningUsers": 7466,
+                    "eligibleUsers": 15765,
+                    "ratePct": 48.26,
+                    "returningUsers": 7608,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 14198,
-                    "ratePct": 50.37,
-                    "returningUsers": 7151,
+                    "eligibleUsers": 14411,
+                    "ratePct": 50.24,
+                    "returningUsers": 7240,
                     "state": "complete"
                   }
                 },
                 "label": "금고게임",
                 "rollingUnique": {
-                  "30": 3590,
-                  "60": 5083
+                  "30": 3512,
+                  "60": 5040
                 },
                 "status": "latest"
               },
@@ -91978,9 +95315,9 @@
                         "state": "complete"
                       },
                       "d31_60": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 14.71,
+                        "returningUsers": 5,
+                        "state": "complete"
                       },
                       "d8_14": {
                         "ratePct": 11.76,
@@ -92165,9 +95502,9 @@
                         "state": "observing"
                       },
                       "d8_14": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 6.25,
+                        "returningUsers": 1,
+                        "state": "complete"
                       }
                     }
                   },
@@ -92181,9 +95518,9 @@
                         "state": "observing"
                       },
                       "d1_7": {
-                        "ratePct": null,
-                        "returningUsers": null,
-                        "state": "observing"
+                        "ratePct": 60.0,
+                        "returningUsers": 6,
+                        "state": "complete"
                       },
                       "d31_60": {
                         "ratePct": null,
@@ -92198,7 +95535,7 @@
                     }
                   },
                   {
-                    "cohortUsers": 11,
+                    "cohortUsers": 22,
                     "cohortWeekStart": "2026-11-16",
                     "periods": {
                       "d15_30": {
@@ -92226,22 +95563,22 @@
                 ],
                 "cumulativeRepeat": {
                   "30": {
-                    "eligibleUsers": 2049,
-                    "ratePct": 42.61,
-                    "returningUsers": 873,
+                    "eligibleUsers": 2071,
+                    "ratePct": 42.54,
+                    "returningUsers": 881,
                     "state": "complete"
                   },
                   "60": {
-                    "eligibleUsers": 1938,
-                    "ratePct": 46.39,
-                    "returningUsers": 899,
+                    "eligibleUsers": 1956,
+                    "ratePct": 46.42,
+                    "returningUsers": 908,
                     "state": "complete"
                   }
                 },
                 "label": "TNK 오퍼월",
                 "rollingUnique": {
-                  "30": 333,
-                  "60": 511
+                  "30": 320,
+                  "60": 503
                 },
                 "status": "latest"
               }

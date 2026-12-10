@@ -123,7 +123,7 @@ export function calendarLedgerRows(records, month, today) {
     .map((day) => existing.get(day) ?? {d:day, costs:[], revenues:{}});
 }
 
-export function showFinanceCoverage(data, month) {
+export function showFinanceCoverage(data, month, trafficReference = []) {
   const bins={};for(const k of ["profit","forecast","revenue","spend","ledger"]){bins[k]=document.querySelector("#source-"+k);bins[k].replaceChildren();}
 
   const spendNote=data.actualSpend===null?(data.lastDbDate?`포인트·기프티콘 ${short(data.lastDbDate)}까지 확인`:"지출 원장 미연결"):`확인 지출 ${formatKrw(data.actualSpend)} · ${short(data.lastLedger)}까지`;
@@ -208,4 +208,18 @@ export function showFinanceCoverage(data, month) {
   } else {
     bins.ledger.append(p("선택한 월에 확인된 일별 원장이 없습니다."));
   }
+  if (trafficReference.length) {
+    const reference = el("section");
+    reference.className = "ledger-details";
+    reference.append(el("h3","AdMob 일본 노출 참고"));
+    reference.append(p("공용 앱 광고 중 일본에서 발생한 노출입니다. 일본 서비스 귀속이 확인되기 전에는 매출·손익 합계에 더하지 않습니다."));
+    const trafficRows = [...trafficReference].sort((a, b) => b.date.localeCompare(a.date));
+    reference.append(buildTable(["날짜","일본 노출","예상 수익"], trafficRows.map((row) => [
+      short(row.date), row.impressions.toLocaleString("ko-KR") + "회",
+      ledgerRevenue({krw:roundRevenueKrw(revenueKrw(Number(row.revenueUsd),"USD")),
+        usd:Number(row.revenueUsd),hasWonSource:false}),
+    ]), "compact-finance-table"));
+    bins.ledger.append(reference);
+  }
+
 }

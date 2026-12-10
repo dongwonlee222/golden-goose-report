@@ -1,7 +1,7 @@
 import { renderBarChart, renderLineChart } from "./chart.js?v=20260929-1";
 import { formatCount, formatKrw, formatUsd, formatPercent, formatDate, formatMonth } from "./format.js?v=20260929-2";
 import { renderDailyTable } from "./table.js?v=20261211-operations-areas-v2";
-import { renderRetention } from "./retention.js?v=20261211-operations-areas-v2";
+import { renderRetention } from "./retention.js?v=20261211-late-ledger";
 import { renderNetworks } from "./networks.js?v=20261210-revenue-krw";
 import { buildCumulativeTimeline, summarizeBreakEven, renderCumulativeHistoryTable, renderForecastControls, renderForecastTable, selectForecastChartRows } from "./forecast.js?v=20261014-admob";
 import { createSeriesSelection } from "./series-state.js?v=20260908-2";
