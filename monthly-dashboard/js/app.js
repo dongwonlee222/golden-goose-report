@@ -1,12 +1,12 @@
 import { renderSourceCharts } from "./source-charts.js?v=20261210-verified-charts";
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210-provisional-profit";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-readable-monthly";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261118";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
 import { renderDashboard } from "./sections.js?v=20261210-provisional-profit";
-import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261210-provisional-profit";
+import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-readable-monthly";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -17,6 +17,31 @@ const countryTabs = [...document.querySelectorAll("[data-country]")];
 const operationsBlock = document.querySelector("#monthly-operations");
 const initial = new URLSearchParams(window.location.search);
 let legacyJapan = initial.get("country") === "JP" && (initial.get("view") === "legacy-jp" || window.location.hash === "#jp-reconciled");
+
+const monthlyPanels = [...workspace.querySelectorAll("[data-monthly-panel]")];
+const monthlyTabs = [...workspace.querySelectorAll("[data-monthly-tab]")];
+
+function showMonthlyPanel() {
+  const target = document.getElementById(window.location.hash.slice(1));
+  const panel = target?.closest("[data-monthly-panel]")?.dataset.monthlyPanel ?? "overview";
+  monthlyPanels.forEach((item) => { item.hidden = item.dataset.monthlyPanel !== panel; });
+  monthlyTabs.forEach((tab) => {
+    if (tab.dataset.monthlyTab === panel) tab.setAttribute("aria-current", "location");
+    else tab.removeAttribute("aria-current");
+  });
+  return target;
+}
+
+showMonthlyPanel();
+workspace.querySelector(".monthly-tabs").addEventListener("click", (event) => {
+  const tab = event.target.closest("[data-monthly-tab]");
+  if (!tab || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (window.location.hash !== tab.hash) window.history.pushState(null, "", tab.href);
+  showMonthlyPanel();
+  window.scrollTo({ top: 0, behavior: "instant" });
+});
+window.addEventListener("hashchange", () => showMonthlyPanel()?.scrollIntoView());
 
 function monthLabel(value) {
   if (!value) return "조회 가능한 월 없음";
@@ -108,6 +133,10 @@ function bind(payload, operations, supplemental, dbActuals) {
   document.querySelector("#next-month").addEventListener("click", () => { selectionState.nextMonth(); refresh(); });
   document.querySelector("#current-month").addEventListener("click", () => { selectionState.goCurrent(); refresh(); });
   refresh();
+  const target = showMonthlyPanel();
+  if (target && !monthlyTabs.some((tab) => tab.hash === window.location.hash)) {
+    requestAnimationFrame(() => target.scrollIntoView());
+  }
 }
 
 fetch("./data.json", { cache: "no-store" })

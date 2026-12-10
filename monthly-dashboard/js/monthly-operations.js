@@ -64,8 +64,20 @@ function tableFor(columns) {
   for(const c of columns){const th=el("th",c);th.scope="col";top.append(th);}
   head.append(top);table.append(head,body);wrap.append(table);return [wrap,body];
 }
-function card(grid,label,value,note) {
-  const block=el("div");block.append(el("span",label),el("strong",value),el("small",note));grid.append(block);
+function card(grid, label, value, note, original = "") {
+  const block = el("div");
+  block.append(el("span", label), el("strong", value));
+  if (original) {
+    const secondary = el("small", original);
+    secondary.className = "monthly-original";
+    block.append(secondary);
+  }
+  block.append(el("small", note));
+  grid.append(block);
+}
+
+function originalUsd(usd, mixed) {
+  return Number.isFinite(usd) ? (mixed ? "달러 원천분 " : "") + formatUsd(usd) : "";
 }
 function range(a) { return a.days ? short(a.first)+"–"+short(a.last)+" · "+a.days+"일" : "미집계"; }
 function adMoney(a) {
@@ -93,14 +105,16 @@ export function renderMonthlyOperations(container, rows, selection, historicalMo
   const lastPart=participation.at(-1);
   const max=adAggregate(monthRows,"max","iv"), direct=adAggregate(monthRows,"admob","iv");
   const source=max.days?"MAX":"직접 AdMob", headline=max.days?max:direct;
-  const grid=el("div");grid.className="monthly-key";
-  card(grid,"전면 eCPM",headline.ecpm===null?"미집계":formatUsd(headline.ecpm),headline.days?source+" · "+range(headline):"광고 원천 확인 필요");
-  card(grid,"전면 수익",adMoney(headline),headline.days?source+" · 추정 수익":"광고 원천 확인 필요");
-  if (coverage?.totalRevenue) {
-    const {krw,usd,hasWonSource}=coverage.totalRevenue;
-    card(grid, "확인 매출", formatRevenueWithUsd(krw,usd,hasWonSource), short(coverage.lastRevenue) + "까지 · 광고·제휴");
-  }
-  card(grid,"최근 일 참여자",lastPart?whole.format(lastPart.participation.participants)+"명":"미집계",lastPart?short(lastPart.date)+" · 첫 참여 "+whole.format(lastPart.participation.first)+"명":"참여 원천 확인 필요");
+  const grid = el("div");
+  grid.className = "monthly-key";
+  const revenue = coverage?.totalRevenue;
+  card(grid, "확인 매출", revenue ? formatKrw(revenue.krw) : "미집계",
+    revenue ? short(coverage.lastRevenue) + "까지 · 광고·제휴" : "매출 원천 확인 필요",
+    originalUsd(revenue?.usd, revenue?.hasWonSource));
+  const spend = coverage?.provisional?.spend ?? coverage?.actualSpend;
+  const spendThrough = coverage?.provisional?.through ?? coverage?.lastLedger;
+  card(grid, "확인 지출", Number.isFinite(spend) ? formatKrw(spend) : "미집계",
+    spendThrough ? short(spendThrough) + "까지 · 확인된 항목" : "지출 원천 확인 필요");
   const fullProfit=historicalMonth?.summary?.operatingProfitKrw;
   const partialProfit=historicalMonth?.summary?.knownOperatingProfitKrw;
   const hasFinal=Number.isFinite(fullProfit) && fullProfit!==null;
@@ -112,7 +126,18 @@ export function renderMonthlyOperations(container, rows, selection, historicalMo
     card(grid,"손익",hasFinal?formatKrw(fullProfit):hasPartial?formatKrw(partialProfit):ledgerEnd?"미확정":"미집계",
       ledgerEnd?short(ledgerEnd)+"까지 · "+(hasFinal?"원장 기준":hasPartial?"확인된 항목만":"일부 원장만 확인"):"손익 원장 미연결");
   }
-  container.append(grid);
+  const secondary = el("div");
+  secondary.className = "monthly-key monthly-key-secondary";
+  card(secondary, "최근 일 참여자", lastPart ? whole.format(lastPart.participation.participants) + "명" : "미집계",
+    lastPart ? short(lastPart.date) + " · 첫 참여 " + whole.format(lastPart.participation.first) + "명" : "참여 원천 확인 필요");
+  card(secondary, "전면 eCPM", headline.ecpm === null ? "미집계" : formatUsd(headline.ecpm),
+    headline.days ? source + " · " + range(headline) : "광고 원천 확인 필요");
+  const amounts = Object.entries(headline.totals);
+  const frontRevenue = amounts.reduce((sum, [currency, amount]) => sum + revenueKrw(amount, currency), 0);
+  card(secondary, "전면 수익", amounts.length ? formatKrw(frontRevenue) : "미집계",
+    headline.days ? source + " · 추정 수익" : "광고 원천 확인 필요",
+    originalUsd(headline.totals.USD, headline.totals.KRW !== undefined));
+  container.append(grid, secondary);
   const latestOps=monthRows.at(-1)?.date;
   if(!provisional && latestOps && (!ledgerEnd||latestOps>ledgerEnd)) {
     const status=el("p","광고·참여 "+short(latestOps)+"까지 · 손익 "+(ledgerEnd?short(ledgerEnd)+"까지 (부분)":"미집계"));

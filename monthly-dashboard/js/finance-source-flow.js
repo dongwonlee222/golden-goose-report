@@ -1,4 +1,4 @@
-import { formatKrw, formatRevenueWithUsd, revenueKrw, roundRevenueKrw, USD_TO_KRW_REFERENCE } from "./format.js?v=20261210-revenue-original";
+import { formatKrw, formatUsd, formatRevenueWithUsd, revenueKrw, roundRevenueKrw, USD_TO_KRW_REFERENCE } from "./format.js?v=20261210-revenue-original";
 
 const revenueSources = [["max", "MAX"], ["admob", "직접 AdMob"], ["adjoe", "애드조"], ["cpx", "CPX"]];
 const types=["iv","rv","banner"];
@@ -84,15 +84,26 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection,dbAc
 }
 const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
 const p=txt=>{const e=el("p",txt);e.className="monthly-status";return e;};
-function buildTable(columns,rows) {
+function buildTable(columns,rows,variant = "") {
   const wrap=el("div");wrap.className="finance-schedule-scroll";
-  const table=el("table");table.className="finance-schedule";
+  const table=el("table");table.className=variant ? "finance-schedule " + variant : "finance-schedule";
   const head=el("thead"), h=el("tr"), body=el("tbody");
   for(const c of columns){const th=el("th",c);th.scope="col";h.append(th);}
   head.append(h);table.append(head,body);
-  for(const row of rows){const tr=el("tr");for(const [i,value] of row.entries()) { const x=el(i?"td":"th",value);if(!i)x.scope="row";tr.append(x); }body.append(tr);}
+  for(const row of rows){const tr=el("tr");for(const [i,value] of row.entries()) { const x=el(i?"td":"th");x.append(value);if(!i)x.scope="row";tr.append(x); }body.append(tr);}
   wrap.append(table);return wrap;
 }
+function ledgerRevenue(revenue) {
+  if (!revenue) return "미집계";
+  const amount = el("span", formatKrw(revenue.krw));
+  if (revenue.usd !== null) {
+    const original = el("small", (revenue.hasWonSource ? "달러 원천분 " : "") + formatUsd(revenue.usd));
+    original.className = "monthly-original";
+    amount.append(original);
+  }
+  return amount;
+}
+
 function sourceLine(r,k) {
   if (!r.revenues[k]) return "미집계";
   const money = revenueText(r.revenues[k]);
@@ -118,7 +129,7 @@ export function showFinanceCoverage(data) {
     bins.revenue.append(buildTable(["매출 원천","확인 기간","확인 합계"],data.sourceTotals.map(({label,dates,total})=>[
       label, dates.length ? `${short(dates[0].d)}~${short(dates.at(-1).d)} · ${dates.length}일` : "미집계",
       revenueText(total),
-    ])));
+    ]), "compact-finance-table"));
     bins.revenue.append(buildTable(["날짜","MAX","직접 AdMob","애드조","CPX","확인 합계"],[...data.observed].reverse().map(r=>[
       short(r.d),sourceLine(r,"max"),sourceLine(r,"admob"),sourceLine(r,"adjoe"),sourceLine(r,"cpx"),revenueText(r.totalRevenue),
     ])));
@@ -127,7 +138,7 @@ export function showFinanceCoverage(data) {
     const totals=new Map();
     for(const row of data.rows)for(const [key,v] of row.costs)totals.set(key,(totals.get(key)??0)+v);
     bins.spend.append(p(spendNote));
-    bins.spend.append(buildTable(["지출 항목","확인된 누계"],spendList.map(([,title])=>[title,totals.has(title)?formatKrw(totals.get(title)):"미집계"])));
+    bins.spend.append(buildTable(["지출 항목","확인된 누계"],spendList.map(([,title])=>[title,totals.has(title)?formatKrw(totals.get(title)):"미집계"]), "compact-finance-table"));
     if (data.lastDbDate) {
       const [orders, purchase] = data.rows.reduce(([count, cost], {db}) => [
         count + (db?.giftcardOrders ?? 0), cost + (db?.giftcardPurchaseKrw ?? 0),
@@ -136,10 +147,28 @@ export function showFinanceCoverage(data) {
     }
   } else bins.spend.append(p("선택 월의 Google Ads·포인트·기타 지출이 원장에 반영되지 않았습니다."));
   if(data.rows.length) {
-    bins.ledger.append(el("h3","일별 확인 실적"));
     const people=n=>valid(n)?n.toLocaleString("ko-KR")+"명":"미집계";
     const dbColumns = data.lastDbDate ? ["지급 포인트", "기프티콘 완료", "기프티콘 구매비"] : [];
-    bins.ledger.append(buildTable(["날짜","참여","첫 참여","MAX","직접 AdMob","애드조","CPX","확인 매출",...dbColumns,"확인 지출"],[...data.rows].reverse().map(r=>[
+    const rows = [...data.rows].reverse();
+    bins.ledger.append(p("확인 매출과 지출이 모두 있는 날의 차액을 표시합니다. 미집계 항목은 합계에서 빠질 수 있습니다."));
+    const hint = p("표를 좌우로 밀면 매출·지출·손익을 이어서 볼 수 있습니다.");
+    hint.classList.add("ledger-scroll-hint");
+    bins.ledger.append(hint);
+    const daily = buildTable(["날짜", "참여자", "첫 참여자", "확인 매출", "확인 지출", "잠정 손익"], rows.map(row => {
+      const spend = row.costs.reduce((sum, [, value]) => sum + value, 0);
+      return [short(row.d), people(row.participation?.participants), people(row.participation?.first),
+        ledgerRevenue(row.totalRevenue), row.costs.length ? formatKrw(spend) : "미집계",
+        row.totalRevenue && row.costs.length ? formatKrw(row.totalRevenue.krw - spend) : "미집계"];
+    }), "readable-ledger");
+    daily.tabIndex = 0;
+    daily.setAttribute("role", "region");
+    daily.setAttribute("aria-label", "일별 원장 표");
+    bins.ledger.append(daily);
+
+    const details = el("details");
+    details.className = "ledger-details";
+    details.append(el("summary", "매체별 수익·포인트·기프티콘 상세"));
+    details.append(buildTable(["날짜","참여","첫 참여","MAX","직접 AdMob","애드조","CPX","확인 매출",...dbColumns,"확인 지출"], rows.map(r=>[
       short(r.d),people(r.participation?.participants),people(r.participation?.first),sourceLine(r,"max"),
       sourceLine(r,"admob"),sourceLine(r,"adjoe"),sourceLine(r,"cpx"),revenueText(r.totalRevenue),
       ...(data.lastDbDate ? [
@@ -148,6 +177,9 @@ export function showFinanceCoverage(data) {
         r.db ? formatKrw(r.db.giftcardPurchaseKrw) : "미집계",
       ] : []),
       r.costs.length?formatKrw(r.costs.reduce((sum,[,v])=>sum+v,0))+" · 확인분":"미집계"
-    ])));
+    ]), "readable-ledger"));
+    bins.ledger.append(details);
+  } else {
+    bins.ledger.append(p("선택한 월에 확인된 일별 원장이 없습니다."));
   }
 }
