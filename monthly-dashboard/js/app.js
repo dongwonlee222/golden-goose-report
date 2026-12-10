@@ -1,11 +1,11 @@
 import { renderSourceCharts } from "./source-charts.js?v=20261211-operations-areas-v2";
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-operations-areas-v2";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-ledger-coverage";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
-import { renderDashboard } from "./sections.js?v=20261211-operations-areas-v2";
+import { renderDashboard } from "./sections.js?v=20261211-ledger-coverage";
 import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-summary-report";
 import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-summary-report";
 
@@ -102,7 +102,7 @@ function bind(payload, operations, supplemental, dbActuals) {
     const operationalMonthRows = selectedRows.filter((row) => row.date.startsWith(selection.month + "-"));
     renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage);
     renderMonthlyOperations(operationalMonthRows, selection);
-    showFinanceCoverage(coverage);
+    showFinanceCoverage(coverage, selection.month);
     renderSupplementalMetrics(supplemental, selection, selectedLedger?.days?.at(-1)?.date);
     renderWeeklyEcpm(payload, selection.country);
     renderFinanceOverview(payload, selection);

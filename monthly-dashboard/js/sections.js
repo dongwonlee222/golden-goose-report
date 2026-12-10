@@ -573,22 +573,50 @@ function renderGiftcards(container, { rows, month }) {
   container.append(element("p", "review-note", "반복 주문 신호는 자동 차단이 아니라 운영 검토 대상으로만 표시합니다."));
 }
 
-function renderLedger(container, { rows, estimatedProfit }) {
-  renderDailyTable(container, {
-    rows: estimatedProfit?.dailyRows ?? rows,
-    caption: "손익과 운영 지표 전체 일별 원장",
+function renderLedger(container, { rows }) {
+  if (!rows.length) return;
+  const historical = element("section", "ledger-details");
+  historical.id = "ledger-historical";
+  historical.append(
+    element("h3", null, "기존 월 원장"),
+    element("p", "monthly-status", "기존 원장의 확인 매출·지출과 회원·운영 지표입니다. 위 보완 자료와 중복되는 금액은 합산하지 않습니다."),
+  );
+  const formatLedgerKrw = (value) => Number.isFinite(value) ? formatKrw(value) : "미집계";
+  const formatLedgerCount = (value) => Number.isFinite(value) ? formatCount(value) : "미집계";
+  const historicalRows = [...rows].reverse().map((row) => ({
+    ...row,
+    ledgerRevenue: row.revenueKrw ?? row.knownRevenueKrw,
+    ledgerSpend: row.operatingSpendKrw ?? row.knownOperatingSpendKrw,
+    ledgerProfit: row.operatingProfitKrw ?? (row.knownRevenueKrw ? row.knownOperatingProfitKrw : null),
+  }));
+  const table = element("div");
+  renderDailyTable(table, {
+    rows: historicalRows,
+    caption: "기존 일별 재무·회원 원장",
     expanded: true,
     columns: [
-      { key: "revenueKrw", label: estimatedProfit ? "예상 매출" : "매출", format: formatKrw },
-      { key: "operatingSpendKrw", label: "지출", format: formatKrw },
-      { key: "operatingProfitKrw", label: estimatedProfit ? "예상 손익" : "손익", format: formatKrw },
-      { key: "cumulativeProfitKrw", label: estimatedProfit ? "월 누적 예상 손익" : "누적 손익", format: formatKrw },
-      { key: "actual_new_member_count", label: "신규 회원", format: (value) => formatCount(value, "명") },
-      { key: "new_participants_first_ad", label: "신규 참여자", format: (value) => formatCount(value, "명") },
-      { key: "active_users", label: "활성 이용자", format: (value) => formatCount(value, "명") },
-      { key: "giftcard_order_count_total", label: "기프티콘 주문", format: (value) => formatCount(value, "건") },
+      { key: "ledgerRevenue", label: "원장 매출", format: formatLedgerKrw },
+      { key: "ledgerSpend", label: "원장 지출", format: formatLedgerKrw },
+      { key: "ledgerProfit", label: "원장 손익", format: formatLedgerKrw },
+      { key: "app_ad_revenue_krw", label: "기존 앱 광고", format: formatLedgerKrw },
+      { key: "cpx_revenue_krw", label: "CPX", format: formatLedgerKrw },
+      { key: "tnk_revenue_krw", label: "TNK", format: formatLedgerKrw },
+      { key: "google_ads_cost_krw", label: "Google Ads 지출", format: formatLedgerKrw },
+      { key: "net_reward_points_krw", label: "포인트 순비용", format: formatLedgerKrw },
+      { key: "actual_new_member_count", label: "신규 가입", format: formatLedgerCount },
+      { key: "new_participants_first_ad", label: "첫 참여", format: formatLedgerCount },
+      { key: "active_users", label: "활성 이용자", format: formatLedgerCount },
+      { key: "giftcard_order_count_total", label: "기프티콘 주문", format: formatLedgerCount },
+      { key: "withdrawal_count_total", label: "출금 신청", format: formatLedgerCount },
     ],
   });
+  const scroll = table.querySelector(".table-scroll");
+  scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region");
+  scroll.setAttribute("aria-label", "기존 월 원장 표");
+  scroll.querySelector("table").classList.add("readable-ledger", "historical-ledger");
+  historical.append(table);
+  container.append(historical);
 }
 
 export const SECTION_RENDERERS = {
@@ -615,7 +643,7 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
       members:operationalMonth?"선택 월 가입·활성 회원 원장 미연결":"선택 월 회원·참여 미집계",
       "ad-efficiency":operationalMonth?null:"선택 월 광고 집계 미확인",
       partners:"선택 월 전체 제휴 원장 미집계", referral:"선택 월 친구초대 미집계",
-      giftcards:"선택 월 기프티콘·환불 원장 미집계", "daily-ledger":"선택 월 일별 손익 원장 미집계",
+      giftcards:"선택 월 기프티콘·환불 원장 미집계", "daily-ledger":"기존 월 원장은 아직 미집계입니다.",
     };
     for (const [id,renderer] of Object.entries(SECTION_RENDERERS)) {
       const target=document.querySelector(`#${id} [data-section-body]`);
@@ -635,7 +663,6 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
       || (verifiedRevenue && sectionId === "revenue")
       || (verifiedSpend && sectionId === "spend")
       || (provisionalProfit && sectionId === "profit")) return;
-    if (sectionId === "daily-ledger" && document.querySelector("#source-ledger .readable-ledger")) return;
     if (sectionId === "members" && document.querySelector("#monthly-participation .monthly-key")) {
       container.append(element("h3", null, "가입·활성 이용자"));
       renderMembers(container, context);

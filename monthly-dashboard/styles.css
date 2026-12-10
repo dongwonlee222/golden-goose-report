@@ -447,3 +447,6 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
   .summary-network-value { min-width: 0; }
   .summary-rows dt, .summary-rows dd { font-size: 13px; }
 }
+
+#ledger-historical { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 155px; }
+.daily-table.historical-ledger { min-width: 1080px; border-collapse: separate; border-spacing: 0; }

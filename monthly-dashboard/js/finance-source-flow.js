@@ -113,9 +113,19 @@ function sourceLine(row, source) {
   }
   return amount;
 }
-export function showFinanceCoverage(data) {
+export function calendarLedgerRows(records, month, today) {
+  if (!/^\d{4}-\d{2}$/.test(month ?? "")) return [];
+  const [year, monthNumber] = month.split("-").map(Number);
+  const monthLength = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  const existing = new Map(records.map(row => [row.d, row]));
+  return Array.from({length:monthLength}, (_, i) => month + "-" + String(i + 1).padStart(2, "0"))
+    .filter((day) => day < today).reverse()
+    .map((day) => existing.get(day) ?? {d:day, costs:[], revenues:{}});
+}
+
+export function showFinanceCoverage(data, month) {
   const bins={};for(const k of ["profit","forecast","revenue","spend","ledger"]){bins[k]=document.querySelector("#source-"+k);bins[k].replaceChildren();}
-  if(!data.rows.length)return;
+
   const spendNote=data.actualSpend===null?(data.lastDbDate?`포인트·기프티콘 ${short(data.lastDbDate)}까지 확인`:"지출 원장 미연결"):`확인 지출 ${formatKrw(data.actualSpend)} · ${short(data.lastLedger)}까지`;
   const revNote=data.lastRevenue?`확인된 광고·제휴 매출 ${revenueText(data.totalRevenue)} · ${short(data.lastRevenue)}까지`:"광고·제휴 수익 미집계";
   if (data.provisional) {
@@ -160,11 +170,14 @@ export function showFinanceCoverage(data) {
       bins.spend.append(p(`기프티콘 완료 ${orders.toLocaleString("ko-KR")}건 · 구매비 ${formatKrw(purchase)} · 참고 실적`));
     }
   } else bins.spend.append(p("선택 월의 Google Ads·포인트·기타 지출이 원장에 반영되지 않았습니다."));
-  if(data.rows.length) {
+  const today = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Seoul", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
+  const rows = calendarLedgerRows(data.rows, month, today);
+  if(rows.length) {
     const people=n=>valid(n)?n.toLocaleString("ko-KR")+"명":"미집계";
     const dbColumns = data.lastDbDate ? ["지급 포인트", "기프티콘 완료", "기프티콘 구매비"] : [];
-    const rows = [...data.rows].reverse();
-    bins.ledger.append(p("확인 매출과 지출이 모두 있는 날의 차액을 표시합니다. 미집계 항목은 합계에서 빠질 수 있습니다."));
+    const observed = rows.filter(row => row.totalRevenue || row.costs.length || valid(row.participation?.participants)).length;
+    bins.ledger.append(p(`${short(rows.at(-1).d)}~${short(rows[0].d)} · 항목 확인 ${observed}/${rows.length}일 · 나머지 날짜는 미집계로 표시합니다.`));
+    bins.ledger.append(p("확인 매출과 지출이 모두 있는 날에 잠정 손익을 표시합니다. 기존 월 원장이 있는 기간은 아래 별도 표에서 확인할 수 있습니다."));
     const hint = p("표를 좌우로 밀면 매출·지출·손익을 이어서 볼 수 있습니다.");
     hint.classList.add("ledger-scroll-hint");
     bins.ledger.append(hint);
