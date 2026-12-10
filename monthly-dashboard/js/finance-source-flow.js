@@ -1,3 +1,6 @@
+import { formatKrw, revenueKrw, roundRevenueKrw, USD_TO_KRW_REFERENCE } from "./format.js?v=20261210-revenue-krw";
+
+const revenueSources = [["max", "MAX"], ["admob", "직접 AdMob"], ["adjoe", "애드조"], ["cpx", "CPX"]];
 const types=["iv","rv","banner"];
 const spendList=[
  ["net_reward_points_krw","포인트 순비용"],["google_ads_cost_krw","Google Ads"],
@@ -6,7 +9,6 @@ const spendList=[
 ];
 const valid=x=>typeof x==="number"&&Number.isFinite(x);
 const short=d=>d.slice(5).replace("-","/");
-const fmt=(n,c)=>c==="USD"?"US$"+n.toLocaleString("ko-KR",{minimumFractionDigits:2,maximumFractionDigits:2}):n.toLocaleString("ko-KR",{maximumFractionDigits:0})+"원";
 function take(row,source) {
   return types.flatMap(t=>{const e=row?.[source]?.[t];return e&&valid(e.amount)&&["USD","KRW"].includes(e.currency)?[[e.currency,e.amount]]:[]});
 }
@@ -14,10 +16,9 @@ function partner(x) {
   if(!x || typeof x.usd!=="string" || !/^\d+(\.\d+)?$/.test(x.usd)) return [];
   const value=Number(x.usd);return valid(value)?[["USD",value]]:[];
 }
-function amounts(items) {
-  const totals={};
-  for(const [c,v] of items) totals[c]=(totals[c]??0)+v;
-  return Object.entries(totals).map(([c,v])=>fmt(v,c)).join(" / ")||"미집계";
+function sourceRevenue(items) {
+  if (!items.length) return null;
+  return roundRevenueKrw(items.reduce((sum, [currency, amount]) => sum + revenueKrw(amount, currency), 0));
 }
 export function buildFinanceCoverage(operations,supplement,ledger,selection,dbActuals) {
   const prefix=selection.month+"-"; const c=selection.country;
@@ -33,12 +34,23 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection,dbAc
     const metrics = {...book?.metrics};
     if (valid(db?.netRewardPointsKrw)) metrics.net_reward_points_krw = db.netRewardPointsKrw;
     const costs=spendList.flatMap(([key,title])=>valid(metrics[key])?[[title,metrics[key]]]:[]);
-    return {d,max:take(row,"max"),admob:take(row,"admob"),adjoe:partner(p?.adjoe?.[c]),cpx:partner(p?.cpx?.[c]),participation:row?.participation,costs,db};
+    const revenues = {
+      max:sourceRevenue(take(row,"max")), admob:sourceRevenue(take(row,"admob")),
+      adjoe:sourceRevenue(partner(p?.adjoe?.[c])), cpx:sourceRevenue(partner(p?.cpx?.[c])),
+    };
+    const known = Object.values(revenues).filter(valid);
+    return {d,revenues,totalRevenue:known.length ? known.reduce((sum, value) => sum + value, 0) : null,
+      maxFormats:take(row,"max").length,participation:row?.participation,costs,db};
   });
-  const observed=rows.filter(r=>["max","admob","adjoe","cpx"].some(k=>r[k].length));
+  const observed=rows.filter(r=>valid(r.totalRevenue));
+  const totalRevenue=observed.length ? observed.reduce((sum, row) => sum + row.totalRevenue, 0) : null;
+  const sourceTotals = revenueSources.map(([key,label]) => {
+    const dates=observed.filter(row=>valid(row.revenues[key]));
+    return { label, dates, total:dates.length ? dates.reduce((sum,row)=>sum+row.revenues[key],0) : null };
+  });
   const actualSpend=ledger?.summary?.operatingSpendKrw ?? ledger?.summary?.knownOperatingSpendKrw;
   const finalProfit=ledger?.sourceStates?.finance_close?.status==="latest" && valid(ledger?.summary?.operatingProfitKrw) ? ledger.summary.operatingProfitKrw:null;
-  return {rows,observed,lastRevenue:observed.at(-1)?.d,lastLedger:Object.keys(books).sort().at(-1),actualSpend:valid(actualSpend)?actualSpend:null,finalProfit,lastDbDate:selectedDbDates.sort().at(-1)};
+  return {rows,observed,totalRevenue,sourceTotals,lastRevenue:observed.at(-1)?.d,lastLedger:Object.keys(books).sort().at(-1),actualSpend:valid(actualSpend)?actualSpend:null,finalProfit,lastDbDate:selectedDbDates.sort().at(-1)};
 }
 const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
 const p=txt=>{const e=el("p",txt);e.className="monthly-status";return e;};
@@ -52,47 +64,53 @@ function buildTable(columns,rows) {
   wrap.append(table);return wrap;
 }
 function sourceLine(r,k) {
-  const parts=amounts(r[k]);
-  if(k==="max" && r[k].length>0 && r[k].length<3) return parts+" · 일부 형식";
-  return parts;
+  if (!valid(r.revenues[k])) return "미집계";
+  const money = formatKrw(r.revenues[k]);
+  return k === "max" && r.maxFormats < 3 ? money + " · 일부 형식" : money;
 }
 export function showFinanceCoverage(data) {
   const bins={};for(const k of ["profit","forecast","revenue","spend","ledger"]){bins[k]=document.querySelector("#source-"+k);bins[k].replaceChildren();}
   if(!data.rows.length)return;
-  const spendNote=data.actualSpend===null?(data.lastDbDate?`포인트·기프티콘 ${short(data.lastDbDate)}까지 확인`:"지출 원장 미연결"):`확인 지출 ${fmt(data.actualSpend,"KRW")} · ${short(data.lastLedger)}까지`;
-  const revNote=data.lastRevenue?`광고·제휴 수익 ${short(data.lastRevenue)}까지 확인`:"광고·제휴 수익 미집계";
+  const spendNote=data.actualSpend===null?(data.lastDbDate?`포인트·기프티콘 ${short(data.lastDbDate)}까지 확인`:"지출 원장 미연결"):`확인 지출 ${formatKrw(data.actualSpend)} · ${short(data.lastLedger)}까지`;
+  const revNote=data.lastRevenue?`확인된 광고·제휴 매출 ${formatKrw(data.totalRevenue)} · ${short(data.lastRevenue)}까지`:"광고·제휴 수익 미집계";
   bins.profit.append(p(revNote+" · "+spendNote+(data.finalProfit===null?" · 전체 손익 미확정":"")));
   if(data.lastRevenue) bins.forecast.append(p(revNote+" · 아직 전체 매출과 비용이 대사되지 않아 아래 기존 예측에 더하지 않았습니다."));
   if(data.observed.length) {
-    bins.revenue.append(el("h3","확인된 광고·제휴 매출"));
-    bins.revenue.append(p("원천별 수익입니다. 직접 AdMob과 MAX는 중복 가능성이 있어 합산하지 않고 통화도 나눠 표시합니다."));
-    bins.revenue.append(buildTable(["날짜","MAX","직접 AdMob","애드조","CPX"],[...data.observed].reverse().map(r=>[short(r.d),sourceLine(r,"max"),sourceLine(r,"admob"),sourceLine(r,"adjoe"),sourceLine(r,"cpx")])));
+    bins.revenue.append(el("h3", "확인된 광고·제휴 매출 합계 " + formatKrw(data.totalRevenue)));
+    bins.revenue.append(p(`달러 수익은 1달러당 ${formatKrw(USD_TO_KRW_REFERENCE)}으로 환산했습니다. 직접 AdMob은 일반 지면 기준입니다.`));
+    bins.revenue.append(buildTable(["매출 원천","확인 기간","확인 합계"],data.sourceTotals.map(({label,dates,total})=>[
+      label, dates.length ? `${short(dates[0].d)}~${short(dates.at(-1).d)} · ${dates.length}일` : "미집계",
+      valid(total) ? formatKrw(total) : "미집계",
+    ])));
+    bins.revenue.append(buildTable(["날짜","MAX","직접 AdMob","애드조","CPX","확인 합계"],[...data.observed].reverse().map(r=>[
+      short(r.d),sourceLine(r,"max"),sourceLine(r,"admob"),sourceLine(r,"adjoe"),sourceLine(r,"cpx"),formatKrw(r.totalRevenue),
+    ])));
   }
   if(data.lastLedger || data.lastDbDate) {
     const totals=new Map();
     for(const row of data.rows)for(const [key,v] of row.costs)totals.set(key,(totals.get(key)??0)+v);
     bins.spend.append(p(spendNote));
-    bins.spend.append(buildTable(["지출 항목","확인된 누계"],spendList.map(([,title])=>[title,totals.has(title)?fmt(totals.get(title),"KRW"):"미집계"])));
+    bins.spend.append(buildTable(["지출 항목","확인된 누계"],spendList.map(([,title])=>[title,totals.has(title)?formatKrw(totals.get(title)):"미집계"])));
     if (data.lastDbDate) {
       const [orders, purchase] = data.rows.reduce(([count, cost], {db}) => [
         count + (db?.giftcardOrders ?? 0), cost + (db?.giftcardPurchaseKrw ?? 0),
       ], [0, 0]);
-      bins.spend.append(p(`기프티콘 완료 ${orders.toLocaleString("ko-KR")}건 · 구매비 ${fmt(purchase,"KRW")} · 참고 실적`));
+      bins.spend.append(p(`기프티콘 완료 ${orders.toLocaleString("ko-KR")}건 · 구매비 ${formatKrw(purchase)} · 참고 실적`));
     }
   } else bins.spend.append(p("선택 월의 Google Ads·포인트·기타 지출이 원장에 반영되지 않았습니다."));
   if(data.rows.length) {
     bins.ledger.append(el("h3","일별 확인 실적"));
     const people=n=>valid(n)?n.toLocaleString("ko-KR")+"명":"미집계";
     const dbColumns = data.lastDbDate ? ["지급 포인트", "기프티콘 완료", "기프티콘 구매비"] : [];
-    bins.ledger.append(buildTable(["날짜","참여","첫 참여","MAX","직접 AdMob","애드조","CPX",...dbColumns,"확인 지출"],[...data.rows].reverse().map(r=>[
+    bins.ledger.append(buildTable(["날짜","참여","첫 참여","MAX","직접 AdMob","애드조","CPX","확인 매출",...dbColumns,"확인 지출"],[...data.rows].reverse().map(r=>[
       short(r.d),people(r.participation?.participants),people(r.participation?.first),sourceLine(r,"max"),
-      sourceLine(r,"admob"),sourceLine(r,"adjoe"),sourceLine(r,"cpx"),
+      sourceLine(r,"admob"),sourceLine(r,"adjoe"),sourceLine(r,"cpx"),valid(r.totalRevenue)?formatKrw(r.totalRevenue):"미집계",
       ...(data.lastDbDate ? [
         r.db ? r.db.pointsEarned.toLocaleString("ko-KR") + "P" : "미집계",
         r.db ? r.db.giftcardOrders.toLocaleString("ko-KR") + "건" : "미집계",
-        r.db ? fmt(r.db.giftcardPurchaseKrw,"KRW") : "미집계",
+        r.db ? formatKrw(r.db.giftcardPurchaseKrw) : "미집계",
       ] : []),
-      r.costs.length?fmt(r.costs.reduce((sum,[,v])=>sum+v,0),"KRW")+" · 확인분":"미집계"
+      r.costs.length?formatKrw(r.costs.reduce((sum,[,v])=>sum+v,0))+" · 확인분":"미집계"
     ])));
   }
 }

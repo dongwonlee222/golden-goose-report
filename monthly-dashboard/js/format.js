@@ -10,6 +10,18 @@ export function formatKrw(value) {
   return missing(value) ? "—" : `${KRW.format(Number(value))}원`;
 }
 
+export const USD_TO_KRW_REFERENCE = 1450;
+
+export function revenueKrw(value, currency = "KRW") {
+  if (missing(value) || !Number.isFinite(Number(value))) return null;
+  return Number(value) * (currency === "USD" ? USD_TO_KRW_REFERENCE : 1);
+}
+
+export function roundRevenueKrw(value) {
+  // Remove floating-point error around half-won values before rounding the display amount.
+  return Math.round(Number(value.toFixed(8)));
+}
+
 export function formatUsd(value) {
   return missing(value) ? "—" : `US$${USD.format(Number(value))}`;
 }

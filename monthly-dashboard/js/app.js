@@ -1,11 +1,11 @@
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210-ledger-admob";
-import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261210-revenue-krw";
+import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-krw";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261118";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
-import { renderDashboard } from "./sections.js?v=20261210-selected-month";
-import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261210-selected-month";
+import { renderDashboard } from "./sections.js?v=20261210-revenue-krw";
+import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261210-revenue-krw";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -73,8 +73,9 @@ function bind(payload, operations, supplemental, dbActuals) {
     const country = payload.countries?.[selection.country];
     const selectedLedger = country?.months?.[selection.month];
     const selectedRows = operations[selection.country];
-    renderMonthlyOperations(operationsBlock, selectedRows, selection, selectedLedger);
-    showFinanceCoverage(buildFinanceCoverage(selectedRows, supplemental, selectedLedger, selection, dbActuals));
+    const coverage = buildFinanceCoverage(selectedRows, supplemental, selectedLedger, selection, dbActuals);
+    renderMonthlyOperations(operationsBlock, selectedRows, selection, selectedLedger, coverage);
+    showFinanceCoverage(coverage);
     renderSupplementalMetrics(supplemental, selection, selectedLedger?.days?.at(-1)?.date);
     renderWeeklyEcpm(payload, selection.country);
     renderFinanceOverview(payload, selection);
@@ -86,6 +87,7 @@ function bind(payload, operations, supplemental, dbActuals) {
       payload,
       selection,
       operationalMonth: selectedRows.some(row=>row.date.startsWith(selection.month+"-")),
+      verifiedRevenue: coverage.observed.length > 0,
       onPartnerViewChange: (nextView) => {
         selectionState.setPartnerView(nextView);
         refresh();

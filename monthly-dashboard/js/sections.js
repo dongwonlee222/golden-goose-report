@@ -1,8 +1,8 @@
 import { renderBarChart, renderLineChart } from "./chart.js?v=20260929-1";
-import { formatCount, formatKrw, formatUsd, formatDualEcpm, formatPercent, formatDate, formatMonth } from "./format.js?v=20260929-2";
+import { formatCount, formatKrw, formatUsd, formatPercent, formatDate, formatMonth } from "./format.js?v=20260929-2";
 import { renderDailyTable } from "./table.js?v=20260929-2";
 import { renderRetention } from "./retention.js?v=20260908-1";
-import { renderNetworks } from "./networks.js?v=20261014-network-detail";
+import { renderNetworks } from "./networks.js?v=20261210-revenue-krw";
 import { buildCumulativeTimeline, summarizeBreakEven, renderCumulativeHistoryTable, renderForecastControls, renderForecastTable, selectForecastChartRows } from "./forecast.js?v=20261014-admob";
 import { createSeriesSelection } from "./series-state.js?v=20260908-2";
 import { renderMonthlyBreakdown, renderMonthlyKpiCards } from "./kpis.js?v=20261119-coverage";
@@ -617,7 +617,7 @@ export const SECTION_RENDERERS = {
   "daily-ledger": renderLedger,
 };
 
-export function renderDashboard({ payload, selection, onPartnerViewChange, operationalMonth }) {
+export function renderDashboard({ payload, selection, onPartnerViewChange, operationalMonth, verifiedRevenue }) {
   const country = payload.countries?.[selection.country];
   const month = country?.months?.[selection.month];
   document.querySelectorAll("[data-section-body]").forEach((node) => node.replaceChildren());
@@ -633,6 +633,7 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
       const target=document.querySelector(`#${id} [data-section-body]`);
       if (!target) continue;
       if (id==="forecast") { renderer(target,{country,selection}); continue; }
+      if (id === "revenue" && verifiedRevenue) continue;
       if(missing[id]) target.append(element("p","monthly-missing",missing[id]));
     }
     return;
@@ -642,7 +643,7 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
   Object.entries(SECTION_RENDERERS).forEach(([sectionId, renderer]) => {
     const container = document.querySelector(`#${sectionId} [data-section-body]`);
     if (!container) return;
-    if (operationalMonth && ["ad-efficiency","members"].includes(sectionId)) {
+    if ((operationalMonth && ["ad-efficiency","members"].includes(sectionId)) || (verifiedRevenue && sectionId === "revenue")) {
       const reference=element("details","monthly-reference");
       const content=element("div");
       reference.append(element("summary",null,`기존 원장 상세 · ${rows.at(-1)?.date.slice(5).replace("-","/") ?? "미집계"}까지`),content);

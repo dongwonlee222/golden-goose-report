@@ -29,7 +29,7 @@ export function renderNetworks(container, {payload, selection}) {
       nameBox.append(text('strong',name.replace('(입찰)','')),text('small',!r?'보고서 행 없음':r.status==='served'?'노출·수익 확인':r.status==='requests-only'?'요청 확인 · 노출 0':'요청 0'));row.append(nameBox);
       if(!r){row.append(text('span','데이터 없음'));body.append(row);return;}
       metric(row,'예상 수익',formatKrw(r.revenueKrw),(r.revenueKrw??0)/maxRevenue*100,'노출 '+formatCount(r.impressions,'회'));
-      metric(row,'eCPM',r.ecpmUsd===null?'산출 불가':formatUsd(r.ecpmUsd)+' / '+formatKrw(r.ecpmKrw),(r.ecpmUsd??0)/maxEcpm*100,'노출 1,000회 기준');
+      metric(row,'eCPM',r.ecpmUsd===null?'산출 불가':formatUsd(r.ecpmUsd),(r.ecpmUsd??0)/maxEcpm*100,'노출 1,000회 기준');
       metric(row,'요청 대비 매칭률',r.matchRate===null?'—':r.matchRate.toFixed(1)+'%',r.matchRate??0,formatCount(r.matches,'회')+' / '+formatCount(r.requests,'회'));
       body.append(row);
     });
