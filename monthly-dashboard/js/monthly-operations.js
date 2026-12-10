@@ -38,6 +38,19 @@ export function mergePublicOperations(base, latest, country) {
   return [...entries.values()].sort((a,b)=>a.date.localeCompare(b.date));
 }
 
+export function includeLedgerParticipation(operations, ledgerRows) {
+  const entries = new Map(operations.map(row => [row.date, row]));
+  for (const { date, metrics } of ledgerRows) {
+    if (!validDate(date)) continue;
+    const row = entries.get(date);
+    const participants = finite(row?.participation?.participants) ?? finite(metrics?.active_users);
+    const first = finite(row?.participation?.first) ?? finite(metrics?.new_participants_first_ad);
+    if (participants === null && first === null) continue;
+    entries.set(date, { max: {}, admob: {}, ...row, date, participation: { participants, first } });
+  }
+  return [...entries.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+
 export function adAggregate(rows, source, format) {
   const found=rows.map(row=>({ date:row.date, val:row[source]?.[format] })).filter(row=>row.val);
   const count=found.reduce((n,r)=>n+r.val.impressions,0);

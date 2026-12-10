@@ -7,7 +7,7 @@ import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
 import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-late-ledger";
 import { renderDashboard } from "./sections.js?v=20261211-late-ledger";
-import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-summary-report";
+import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-participation-ledger";
 import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-monthly-cost";
 
 const status = document.querySelector("#page-status");
@@ -98,10 +98,12 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
     document.querySelector("#next-month").disabled = selection.months.indexOf(selection.month) >= selection.months.length - 1;
     const country = payload.countries?.[selection.country];
     const selectedLedger = country?.months?.[selection.month];
-    const selectedRows = operations[selection.country];
-    const coverage = buildFinanceCoverage(selectedRows, supplemental, selectedLedger, selection, dbActuals, googleAds, registrations);
-    const operationalMonthRows = selectedRows.filter((row) => row.date.startsWith(selection.month + "-"));
     const registeredRows = registeredLedgerRows(selectedLedger, registrations, selection);
+    const operationalMonthRows = includeLedgerParticipation(
+      operations[selection.country].filter(row => row.date.startsWith(selection.month + "-")),
+      registeredRows,
+    );
+    const coverage = buildFinanceCoverage(operationalMonthRows, supplemental, selectedLedger, selection, dbActuals, googleAds, registrations);
     renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage, registeredRows);
     renderMonthlyOperations(operationalMonthRows, selection);
     const trafficReference = selection.country === "JP"
@@ -130,7 +132,7 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
         refresh();
       },
     });
-    renderSourceCharts(coverage, selectedRows, selection);
+    renderSourceCharts(coverage, operationalMonthRows, selection);
   };
 
   countryTabs.forEach((tab) => tab.addEventListener("click", () => {
