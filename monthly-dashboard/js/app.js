@@ -1,12 +1,12 @@
-import { renderSourceCharts } from "./source-charts.js?v=20261210-verified-charts";
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-readable-monthly";
+import { renderSourceCharts } from "./source-charts.js?v=20261211-operations-areas-v2";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-operations-areas-v2";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261119-jp-estimate";
-import { renderWeeklyEcpm } from "./weekly.js?v=20261118";
+import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
-import { renderDashboard } from "./sections.js?v=20261210-provisional-profit";
-import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-readable-monthly";
+import { renderDashboard } from "./sections.js?v=20261211-operations-areas-v2";
+import { mergePublicOperations, renderMonthlyOperations } from "./monthly-operations.js?v=20261211-operations-areas-v2";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -113,6 +113,7 @@ function bind(payload, operations, supplemental, dbActuals) {
       operationalMonth: selectedRows.some(row=>row.date.startsWith(selection.month+"-")),
       verifiedRevenue: coverage.observed.length > 0,
       provisionalProfit: Boolean(coverage.provisional),
+      verifiedSpend: coverage.rows.some((row) => row.costs.length),
       onPartnerViewChange: (nextView) => {
         selectionState.setPartnerView(nextView);
         refresh();

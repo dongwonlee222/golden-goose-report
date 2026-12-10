@@ -53,7 +53,6 @@ export function adAggregate(rows, source, format) {
 }
 
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
-const available=(x,fmt)=>valid(x)?fmt(x):"미집계";
 function cell(tr,text,header=false) {
   const n=el(header?"th":"td",String(text));if(header)n.scope="row";tr.append(n);return n;
 }
@@ -86,11 +85,8 @@ function adMoney(a) {
   const won = totals.reduce((sum, [currency, value]) => sum + revenueKrw(value, currency), 0);
   return formatRevenueWithUsd(won, a.totals.USD, a.totals.KRW !== undefined);
 }
-function addDetails(container,title,body) {
-  const details = el("details");
-  details.open = true;
-  details.append(el("summary", title), body);
-  container.append(details);
+function addTable(container, title, table) {
+  container.append(el("h3", title), table);
 }
 
 export function renderMonthlyOperations(container, rows, selection, historicalMonth, coverage) {
@@ -100,7 +96,7 @@ export function renderMonthlyOperations(container, rows, selection, historicalMo
   const monthRows=rows.filter(r=>r.date.startsWith(selection.month+"-"));
   const ledgerEnd=historicalMonth?.days?.at(-1)?.date;
   const month=Number(selection.month?.split("-")[1]);
-  container.append(el("h2",(month ? month+"월 " : "")+"핵심 실적"));
+  container.append(el("h2",(month ? month+"월 " : "")+"손익"));
   const participation=monthRows.filter(r=>valid(r.participation?.participants)&&valid(r.participation?.first));
   const lastPart=participation.at(-1);
   const max=adAggregate(monthRows,"max","iv"), direct=adAggregate(monthRows,"admob","iv");
@@ -126,18 +122,7 @@ export function renderMonthlyOperations(container, rows, selection, historicalMo
     card(grid,"손익",hasFinal?formatKrw(fullProfit):hasPartial?formatKrw(partialProfit):ledgerEnd?"미확정":"미집계",
       ledgerEnd?short(ledgerEnd)+"까지 · "+(hasFinal?"원장 기준":hasPartial?"확인된 항목만":"일부 원장만 확인"):"손익 원장 미연결");
   }
-  const secondary = el("div");
-  secondary.className = "monthly-key monthly-key-secondary";
-  card(secondary, "최근 일 참여자", lastPart ? whole.format(lastPart.participation.participants) + "명" : "미집계",
-    lastPart ? short(lastPart.date) + " · 첫 참여 " + whole.format(lastPart.participation.first) + "명" : "참여 원천 확인 필요");
-  card(secondary, "전면 eCPM", headline.ecpm === null ? "미집계" : formatUsd(headline.ecpm),
-    headline.days ? source + " · " + range(headline) : "광고 원천 확인 필요");
-  const amounts = Object.entries(headline.totals);
-  const frontRevenue = amounts.reduce((sum, [currency, amount]) => sum + revenueKrw(amount, currency), 0);
-  card(secondary, "전면 수익", amounts.length ? formatKrw(frontRevenue) : "미집계",
-    headline.days ? source + " · 추정 수익" : "광고 원천 확인 필요",
-    originalUsd(headline.totals.USD, headline.totals.KRW !== undefined));
-  container.append(grid, secondary);
+  container.append(grid);
   const latestOps=monthRows.at(-1)?.date;
   if(!provisional && latestOps && (!ledgerEnd||latestOps>ledgerEnd)) {
     const status=el("p","광고·참여 "+short(latestOps)+"까지 · 손익 "+(ledgerEnd?short(ledgerEnd)+"까지 (부분)":"미집계"));
@@ -145,19 +130,34 @@ export function renderMonthlyOperations(container, rows, selection, historicalMo
   }
 
   if(lastPart) {
-    const counts=el("p","최근 "+short(lastPart.date)+" · 참여 "+whole.format(lastPart.participation.participants)+"명 · 첫 참여 "+whole.format(lastPart.participation.first)+"명");
+    const participationSummary = el("div");
+    participationSummary.className = "monthly-key";
+    card(participationSummary, "최근 참여자", whole.format(lastPart.participation.participants) + "명", short(lastPart.date));
+    card(participationSummary, "최근 첫 참여자", whole.format(lastPart.participation.first) + "명", short(lastPart.date));
     const [daily,body]=tableFor(["날짜","참여자","첫 참여자"]);
     for(const r of [...participation].reverse()) {
       const tr=el("tr");cell(tr,short(r.date),true);
       cell(tr,whole.format(r.participation.participants));cell(tr,whole.format(r.participation.first));body.append(tr);
     }
-    members.append(counts);addDetails(members,"일별 참여 보기",daily);
+    members.append(participationSummary);
+    addTable(members, "날짜별 참여자", daily);
   }
   if(!monthRows.length) return;
   const opsLink=el("a","광고 운영판에서 매체별 자세히 보기");
   opsLink.href="./japan-ad-operations/?country="+encodeURIComponent(selection.country)+"&range=month";
   const periods=el("p","전면 기준 · MAX "+range(max)+" · 직접 AdMob "+range(direct));
-  ads.append(periods,opsLink);
+  const adSummary = el("div");
+  adSummary.className = "monthly-key";
+  card(adSummary, "전면 eCPM", headline.ecpm === null ? "미집계" : formatUsd(headline.ecpm),
+    headline.days ? source + " · " + range(headline) : "광고 원천 확인 필요");
+  const amounts = Object.entries(headline.totals);
+  const frontRevenue = amounts.reduce((sum, [currency, amount]) => sum + revenueKrw(amount, currency), 0);
+  card(adSummary, "전면 광고 수익", amounts.length ? formatKrw(frontRevenue) : "미집계",
+    headline.days ? source + " · 추정 수익" : "광고 원천 확인 필요",
+    originalUsd(headline.totals.USD, headline.totals.KRW !== undefined));
+  card(adSummary, "전면 노출", headline.days ? whole.format(headline.count) + "회" : "미집계", source);
+  opsLink.className = "monthly-inline-link";
+  ads.append(adSummary, periods, opsLink);
   const [brief,briefBody]=tableFor(["원천 · 형식","확인 기간","노출","eCPM","추정 수익"]);
   for(const [s,label] of sources) for(const [format,kind] of formats){
     const a=adAggregate(monthRows,s,format);
@@ -166,13 +166,5 @@ export function renderMonthlyOperations(container, rows, selection, historicalMo
     cell(tr,a.ecpm===null?"—":formatUsd(a.ecpm)+(a.knownImps<a.count?" · 일부 노출":""));
     cell(tr,adMoney(a));briefBody.append(tr);
   }
-  addDetails(ads,"형식·원천별 집계 보기",brief);
-  const [daily,body]=tableFor(["날짜","MAX 전면 수익(원) / eCPM(US$)","직접 AdMob 전면 수익(원) / eCPM(US$)","MAX 전면 요청 대비 노출"]);
-  for(const r of [...monthRows].reverse()) {
-    const tr=el("tr");cell(tr,short(r.date),true);
-    for(const [s] of sources){const v=r[s]?.iv;cell(tr,v?available(v.amount,n=>formatRevenueWithUsd(revenueKrw(n,v.currency),v.currency==="USD"?n:null))+" / "+available(v.ecpm,formatUsd):"미집계");}
-    const v=r.max?.iv;cell(tr,v?.requests?new Intl.NumberFormat("ko-KR",{style:"percent",maximumFractionDigits:1}).format(v.impressions/v.requests):"미집계");
-    body.append(tr);
-  }
-  addDetails(ads,"일별 전면 지표 보기",daily);
+  addTable(ads, "형식·원천별 집계", brief);
 }

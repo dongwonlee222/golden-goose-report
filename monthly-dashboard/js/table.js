@@ -1,6 +1,6 @@
 import { formatDate } from "./format.js?v=20260907-2";
 
-export function renderDailyTable(container, { rows, columns, caption = "일별 상세 값" }) {
+export function renderDailyTable(container, { rows, columns, caption = "일별 상세 값", expanded = false }) {
   container.replaceChildren();
   const details = document.createElement("details");
   details.className = "daily-details";
@@ -42,6 +42,9 @@ export function renderDailyTable(container, { rows, columns, caption = "일별 �
   });
   table.append(captionNode, thead, tbody);
   scroller.append(table);
-  details.append(summary, scroller);
-  container.append(details);
+  if (expanded) container.append(scroller);
+  else {
+    details.append(summary, scroller);
+    container.append(details);
+  }
 }

@@ -62,7 +62,7 @@ export function renderSourceCharts(coverage, operations, selection) {
     if(!target) return;
     // Place the chart before expandable detail tables, after any introductory copy.
     const slot=element("div");
-    const anchor=target.querySelector("details,.finance-schedule-scroll");
+    const anchor=target.querySelector("h3,.finance-schedule-scroll");
     target.insertBefore(slot,anchor);
     callback(slot);
     while(slot.firstChild) target.insertBefore(slot.firstChild,slot);
@@ -74,21 +74,32 @@ export function renderSourceCharts(coverage, operations, selection) {
   if (coverage.provisional) {
     const {from,through}=coverage.provisional;
     const samePeriod=rows.filter(r=>r.d>=from&&r.d<=through);
-    const comparable=series([["sales","확인 매출"],["spend","확인 지출"]],(r,k)=>k==="sales"?r.totalRevenue?.krw:r.costs.length?r.costs.reduce((sum,[,x])=>sum+x,0):null);
-    mount(profitRoot,"일별 잠정 손익 근거 · 매출과 지출",samePeriod,comparable,formatKrw,"확인된 항목만 표시합니다. 미집계 비용이 있어 일별 순손익으로 해석하지 마세요.");
+    const comparable=series([["sales","확인 매출"],["spend","확인 지출"],["profit","잠정 손익"]],(r,k)=>{
+      const sales = r.totalRevenue?.krw;
+      const spend = r.costs.length ? r.costs.reduce((sum,[,x])=>sum+x,0) : null;
+      if (k === "sales") return sales;
+      if (k === "spend") return spend;
+      return isNumber(sales) && isNumber(spend) ? sales - spend : null;
+    });
+    mount(profitRoot,"일별 매출·지출·잠정 손익",samePeriod,comparable,formatKrw,"확인된 항목만 표시합니다. 미집계 비용이 있어 일별 순손익으로 해석하지 마세요.");
   } else if (coverage.lastRevenue && (!coverage.lastLedger || coverage.lastRevenue>coverage.lastLedger)) {
     mount(profitRoot,"손익에 아직 반영되지 않은 매출 · 원천별",rows.filter(r=>!coverage.lastLedger||r.d>coverage.lastLedger),revenueSpecs,formatKrw,"확인 지출이 없는 기간입니다. 이 매출로 손익을 계산하지 않습니다.");
   }
   beforeTable(document.querySelector("#source-spend"),slot=>mount(slot,"일별 확인 지출 · 항목별",rows,series(costs,byCost),formatKrw,"확인된 지출만 표시합니다. 기프티콘 구매비는 별도 그래프에서 확인하세요."));
   beforeTable(document.querySelector("#monthly-participation"),slot=>mount(slot,"일별 참여자와 첫 참여자",rows,series([["participants","참여자"],["first","첫 참여자"]],(r,k)=>r.participation?.[k]),count));
-  beforeTable(document.querySelector("#monthly-ads"),slot=>mount(slot,"일별 전면 eCPM · MAX / 직접 AdMob",rows,series(twoAds,(r,k)=>ad(r,k)?.ecpm),formatUsd));
   const adTarget=document.querySelector("#monthly-ads");
-  beforeTable(adTarget,slot=>mount(slot,"일별 전면 광고 수익 · MAX / 직접 AdMob",rows,series(twoAds,(r,k)=>{
-    const v=ad(r,k);return isNumber(v?.amount)?roundRevenueKrw(revenueKrw(v.amount,v.currency)):null;
-  }),formatKrw,"같은 광고를 중복 집계할 수 있어 두 원천을 합산하지 않습니다."));
-  mount(adTarget,"일별 전면 요청 대비 노출 · MAX",rows,series([["max","노출 ÷ 요청"]],r=>{
-    const m=ad(r,"max");return m?.requests>0&&isNumber(m.impressions)?Math.round(1000*m.impressions/m.requests)/10:null;
-  }),pct);
+  beforeTable(adTarget, slot => {
+    const adTrends = element("div");
+    adTrends.className = "ad-trends";
+    mount(adTrends,"전면 eCPM",rows,series(twoAds,(r,k)=>ad(r,k)?.ecpm),formatUsd,"실제 노출 1,000회당 수익");
+    mount(adTrends,"전면 광고 수익",rows,series(twoAds,(r,k)=>{
+      const v=ad(r,k);return isNumber(v?.amount)?roundRevenueKrw(revenueKrw(v.amount,v.currency)):null;
+    }),formatKrw,"직접 AdMob과 MAX는 각각 표시합니다.");
+    mount(adTrends,"전면 요청 대비 노출률",rows,series([["max","MAX"]],r=>{
+      const m=ad(r,"max");return m?.requests>0&&isNumber(m.impressions)?Math.round(1000*m.impressions/m.requests)/10:null;
+    }),pct,"실제 노출 수 ÷ 요청 수");
+    if (adTrends.childElementCount) slot.append(adTrends);
+  });
   if (selection.partnerView==="revenue") {
     mount(document.querySelector("#monthly-partners"),"일별 확인 제휴 매출 · 애드조 / CPX",rows,revenueSpecs.slice(2),formatKrw,"이전 원장의 TNK·CPX 기록과는 별도로, 이 화면에서 확인한 API·콘솔 값만 표시합니다.");
   }

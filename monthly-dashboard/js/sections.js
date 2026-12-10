@@ -1,7 +1,7 @@
 import { renderBarChart, renderLineChart } from "./chart.js?v=20260929-1";
 import { formatCount, formatKrw, formatUsd, formatPercent, formatDate, formatMonth } from "./format.js?v=20260929-2";
-import { renderDailyTable } from "./table.js?v=20260929-2";
-import { renderRetention } from "./retention.js?v=20260908-1";
+import { renderDailyTable } from "./table.js?v=20261211-operations-areas-v2";
+import { renderRetention } from "./retention.js?v=20261211-operations-areas-v2";
 import { renderNetworks } from "./networks.js?v=20261210-revenue-krw";
 import { buildCumulativeTimeline, summarizeBreakEven, renderCumulativeHistoryTable, renderForecastControls, renderForecastTable, selectForecastChartRows } from "./forecast.js?v=20261014-admob";
 import { createSeriesSelection } from "./series-state.js?v=20260908-2";
@@ -265,10 +265,9 @@ function renderProfit(container, { month, rows, country }) {
     ],
     format: formatKrw,
     caption: label("일별 매출·지출·손익","일별 확인 매출·지출·차액"),
+    showTable: false,
   });
-  const source = element("details","monthly-reference"), internal = element("div");
-  source.append(element("summary",null,"손익 집계 원천 보기"), internal);
-  renderSourceStates(internal, { sourceStates: month.sourceStates || country?.sourceStates });container.append(source);
+  renderSourceStates(container, { sourceStates: month.sourceStates || country?.sourceStates });
 }
 
 function renderForecast(container, { country, selection }) {
@@ -383,6 +382,7 @@ function renderRevenue(container, { rows, month, selection }) {
     ],
     format: formatKrw,
     caption: "매출 항목별 일별 값",
+    showTable: false,
   });
 }
 
@@ -416,6 +416,7 @@ function renderSpend(container, { rows, month }) {
     format: formatKrw,
     chart: "bar",
     caption: "지출 항목별 일별 값",
+    showTable: false,
   });
 }
 
@@ -431,23 +432,22 @@ function renderMembers(container, { rows, month }) {
     ],
     format: (value) => formatCount(value, "명"),
     caption: "회원·참여 일별 추이",
+    showTable: false,
   });
-  renderRetention(container, month.retention);
 }
 
 function renderAdEfficiency(container, context) {
   const { rows, month } = context;
   const summary = renderSectionSummary(container, "adEfficiency", month);
   renderNetworks(container, context);
-  const dailyLists = element("div", "daily-lists");
   renderTrend(container, {
-    rows, summary, tableContainer: dailyLists,
+    rows, summary, showTable: false,
     series: [{ key: "app_ad_revenue_krw", label: "앱 광고 수익" }],
     format: formatKrw,
     caption: "앱 광고 일별 수익",
   });
   renderTrend(container, {
-    rows, summary, tableContainer: dailyLists,
+    rows, summary, showTable: false,
     series: [
       { key: "app_ad_gross_ecpm_usd", label: "전체 eCPM" },
       { key: "app_ad_gross_ecpm_iv_usd", label: "전면 eCPM" },
@@ -459,7 +459,7 @@ function renderAdEfficiency(container, context) {
     caption: "앱 광고 형식별 eCPM (US$) · 수수료 차감 전, 노출 1,000회당",
   });
   renderTrend(container, {
-    rows, summary, tableContainer: dailyLists,
+    rows, summary, showTable: false,
     series: [
       { key: "adpopcorn_impression_count", label: "전체 노출" },
       { key: "adpopcorn_impression_count_iv", label: "전면 노출" },
@@ -506,21 +506,7 @@ function renderAdEfficiency(container, context) {
       ? ` · 요청 ${formatCount(row.adpopcorn_request_count, "건")} · 노출 ${formatCount(row.adpopcorn_impression_count, "회")}`
       : "",
   });
-  const fillTable = element("div", "trend-table");
-  renderDailyTable(fillTable, {
-    rows: fillRows,
-    caption: "앱 광고 요청·노출·비율 일별 목록",
-    columns: [
-      { key: "adpopcorn_request_count", label: "요청", format: (value) => formatCount(value, "건") },
-      { key: "adpopcorn_impression_count", label: "노출", format: (value) => formatCount(value, "회") },
-      { key: "adpopcorn_fill_rate", label: "전체", format: formatFillRate },
-      { key: "adpopcorn_fill_rate_iv", label: "전면", format: formatFillRate },
-      { key: "adpopcorn_fill_rate_rv", label: "보상형", format: formatFillRate },
-      { key: "adpopcorn_fill_rate_banner", label: "배너", format: formatFillRate },
-    ],
-  });
-  dailyLists.append(fillTable);
-  container.append(dailyLists);
+
 }
 
 const PARTNER_SERIES = {
@@ -591,6 +577,7 @@ function renderLedger(container, { rows, estimatedProfit }) {
   renderDailyTable(container, {
     rows: estimatedProfit?.dailyRows ?? rows,
     caption: "손익과 운영 지표 전체 일별 원장",
+    expanded: true,
     columns: [
       { key: "revenueKrw", label: estimatedProfit ? "예상 매출" : "매출", format: formatKrw },
       { key: "operatingSpendKrw", label: "지출", format: formatKrw },
@@ -610,6 +597,7 @@ export const SECTION_RENDERERS = {
   revenue: renderRevenue,
   spend: renderSpend,
   members: renderMembers,
+  retention: renderRetention,
   "ad-efficiency": renderAdEfficiency,
   partners: renderPartners,
   referral: renderReferral,
@@ -617,7 +605,7 @@ export const SECTION_RENDERERS = {
   "daily-ledger": renderLedger,
 };
 
-export function renderDashboard({ payload, selection, onPartnerViewChange, operationalMonth, verifiedRevenue, provisionalProfit }) {
+export function renderDashboard({ payload, selection, onPartnerViewChange, operationalMonth, verifiedRevenue, provisionalProfit, verifiedSpend }) {
   const country = payload.countries?.[selection.country];
   const month = country?.months?.[selection.month];
   document.querySelectorAll("[data-section-body]").forEach((node) => node.replaceChildren());
@@ -632,8 +620,8 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
     for (const [id,renderer] of Object.entries(SECTION_RENDERERS)) {
       const target=document.querySelector(`#${id} [data-section-body]`);
       if (!target) continue;
-      if (id==="forecast") { renderer(target,{country,selection}); continue; }
-      if ((id === "revenue" && verifiedRevenue) || (id === "profit" && provisionalProfit)) continue;
+      if (id==="forecast" || id==="retention") { renderer(target,{country,selection}); continue; }
+      if ((id === "revenue" && verifiedRevenue) || (id === "profit" && provisionalProfit) || (id === "spend" && verifiedSpend)) continue;
       if(missing[id]) target.append(element("p","monthly-missing",missing[id]));
     }
     return;
@@ -643,11 +631,16 @@ export function renderDashboard({ payload, selection, onPartnerViewChange, opera
   Object.entries(SECTION_RENDERERS).forEach(([sectionId, renderer]) => {
     const container = document.querySelector(`#${sectionId} [data-section-body]`);
     if (!container) return;
-    if ((operationalMonth && ["ad-efficiency","members"].includes(sectionId)) || (verifiedRevenue && sectionId === "revenue") || (provisionalProfit && sectionId === "profit")) {
-      const reference=element("details","monthly-reference");
-      const content=element("div");
-      reference.append(element("summary",null,`기존 원장 상세 · ${rows.at(-1)?.date.slice(5).replace("-","/") ?? "미집계"}까지`),content);
-      renderer(content,context);container.append(reference);
-    } else renderer(container, context);
+    if ((sectionId === "ad-efficiency" && document.querySelector("#monthly-ads .monthly-key"))
+      || (verifiedRevenue && sectionId === "revenue")
+      || (verifiedSpend && sectionId === "spend")
+      || (provisionalProfit && sectionId === "profit")) return;
+    if (sectionId === "daily-ledger" && document.querySelector("#source-ledger .readable-ledger")) return;
+    if (sectionId === "members" && document.querySelector("#monthly-participation .monthly-key")) {
+      container.append(element("h3", null, "가입·활성 이용자"));
+      renderMembers(container, context);
+      return;
+    }
+    renderer(container, context);
   });
 }

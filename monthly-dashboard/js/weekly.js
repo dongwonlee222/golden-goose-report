@@ -43,7 +43,7 @@ export function renderWeeklyEcpm(payload, country) {
   if (!report) { section.replaceChildren(); return; }
   const { rows, end, start, previousStart, previousEnd } = report;
   const signed = (value, digits) => `${value >= 0 ? '+' : '−'}${Math.abs(value).toFixed(digits)}`;
-  section.innerHTML = `<summary><strong>한국 앱 주간 eCPM · ${shortDate(end)} 기준</strong></summary>
+  section.innerHTML = `<h3>한국 앱 주간 eCPM · ${shortDate(end)} 기준</h3>
     <div class="weekly-table-scroll"><table><caption>운영 6개 지면 · US$ / 노출 1,000회</caption>
     <thead><tr><th scope="col">구분</th><th scope="col">전주 ${shortDate(previousStart)}~${shortDate(previousEnd)}</th><th scope="col">이번 주 ${shortDate(start)}~${shortDate(end)}</th><th scope="col">전주 대비</th></tr></thead>
     <tbody>${rows.map((row) => `<tr><th scope="row">${row.label}</th><td>${row.previous.toFixed(3)}</td><td>${row.current.toFixed(3)}</td><td>${signed(row.current - row.previous, 3)} (${row.previous > 0 ? `${signed((row.current / row.previous - 1) * 100, 1)}%` : '비교 불가'})</td></tr>`).join('')}</tbody></table></div>

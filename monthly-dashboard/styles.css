@@ -333,10 +333,8 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 .monthly-key > div { min-width: 0; display: grid; grid-template-rows: auto auto 1fr auto; align-content: start; gap: 5px; padding: 16px; }
 .monthly-key > div + div { border-inline-start: 1px solid var(--line-soft); }
 .monthly-key > div > small:last-child { grid-row: 4; }
-.monthly-key-secondary { margin-top: 8px; background: #fff; }
 .monthly-key span, .monthly-key small, .monthly-status, .monthly-missing { color: var(--muted); font-size: 12px; }
 .monthly-key strong { font-size: clamp(17px, 2.4vw, 31px); line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.monthly-key-secondary strong { font-size: clamp(17px, 2vw, 23px); }
 .monthly-original { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
 .finance-schedule.compact-finance-table { min-width: 0; }
 .finance-schedule.readable-ledger { min-width: 490px; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -346,7 +344,6 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 .readable-ledger tr > :first-child { position: sticky; left: 0; z-index: 1; border-right: 1px solid var(--line-soft); white-space: nowrap; }
 .ledger-scroll-hint { display: none; }
 .ledger-details { margin: 16px 0; }
-.ledger-details summary { padding: 10px 0; cursor: pointer; }
 #source-ledger > .finance-schedule-scroll { margin-top: 12px; }
 .monthly-status { margin:12px 0 0; }
 .monthly-reference { margin:14px 0; color:var(--muted); font-size:13px; }
@@ -386,3 +383,40 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 .source-chart-legend li { display: inline-flex; gap: .35rem; align-items: center; }
 .source-chart-legend span { display: inline-block; width: 1.1rem; }
 .source-chart-plot .chart-canvas-wrap { height: clamp(205px, 42vw, 285px); }
+
+/* Monthly operating areas */
+.monthly-tabs { gap: 0 12px; }
+.monthly-tabs a { padding-inline: 9px; }
+[data-monthly-panel] > .dashboard-section { padding: 8px 0 0; border: 0; }
+[data-monthly-panel="overview"] > .dashboard-section { padding-top: 0; margin-top: 24px; }
+[data-monthly-panel] h3 { color: var(--ink); font-size: 16px; letter-spacing: -.02em; }
+[data-monthly-panel] .section-heading { margin-bottom: 14px; padding-bottom: 10px; }
+[data-monthly-panel] .monthly-source-flow > :is(.finance-schedule-scroll, h3) { margin-top: 14px; }
+.monthly-reference-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; }
+.monthly-reference-links a, .monthly-inline-link { color: #745022; font-size: 13px; text-underline-offset: 3px; }
+.monthly-inline-link { display: inline-block; margin-block: 8px; }
+.area-total { display: grid; gap: 5px; margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.area-total > span { color: var(--ink); font-size: clamp(25px, 4vw, 34px); font-weight: 750; font-variant-numeric: tabular-nums; }
+#monthly-participation .monthly-key { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#monthly-participation .finance-schedule { min-width: 0; }
+#monthly-ads .finance-schedule { min-width: 470px; }
+.ad-trends { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ad-trends .source-chart { padding: 12px; border: 1px solid var(--line-soft); border-radius: 12px; }
+.ad-trends .source-chart-plot .chart-canvas-wrap { height: 188px; }
+#ledger-sources, #finance-overview { scroll-margin-top: 155px; }
+#ledger-sources { padding-top: 10px; border-top: 1px solid var(--line); }
+.retention-block { margin-top: 0; padding-top: 0; border-top: 0; }
+.retention-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block: 12px; color: var(--muted); font-size: 13px; }
+.retention-picker select { max-width: 100%; min-height: 42px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); }
+.cohort-table { min-width: 500px; }
+.cohort-table tbody tr > th { position: sticky; left: 0; background: #fff; }
+@media (max-width: 900px) {
+  .ad-trends { grid-template-columns: 1fr; gap: 5px; }
+  .ad-trends .source-chart { margin-block: 5px; }
+}
+@media (max-width: 640px) {
+  .monthly-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .monthly-tabs a { min-height: 44px; justify-content: center; padding-inline: 3px; font-size: 12px; }
+  [data-monthly-panel] .dashboard-section { scroll-margin-top: 155px; }
+  .cohort-table th, .cohort-table td { padding-inline: 7px; }
+}
