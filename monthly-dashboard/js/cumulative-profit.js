@@ -6,7 +6,8 @@ const money = (value) => valid(value) ? formatKrw(value) : "미집계";
 const dateLabel = (date) => date.replaceAll("-", ".");
 const revenueNames = { max: "MAX", admob: "직접 AdMob", adjoe: "애드조", cpx: "CPX" };
 const historicAppAds = "기존 앱 광고 정산 수익";
-const historicJapanAds = "이전 AdMob 수익(추정)";
+const legacyJapanAds = "이전 계정 AdMob 일본 노출";
+const transitionJapanAds = "전환 후 AdMob 일본 노출(참고)";
 const originalRevenue = {
   app_ad_revenue_krw: historicAppAds, adjoe_revenue_krw: "애드조",
   cpx_revenue_krw: "CPX", tnk_revenue_krw: "TNK",
@@ -92,8 +93,10 @@ export function parseJapanReconciled(source) {
     totals.spend += spend;
     const date = month === "2026-11" ? "2026-11-17"
       : new Date(Date.UTC(2026, Number(month.slice(5)), 0)).toISOString().slice(0,10);
+    // The October row uses the direct-operation report from October 12 onward.
+    const adSource = month < "2026-10" ? legacyJapanAds : transitionJapanAds;
     return { date, month, revenue, spend, profit, balance: totals.revenue - totals.spend, status: "과거 대사 추정",
-      revenueItems: { [historicJapanAds]: admob, "애드조": adjoe, CPX: cpx },
+      revenueItems: { [adSource]: admob, "애드조": adjoe, CPX: cpx },
       costItems: { "포인트 순비용": spend } };
   });
   if (rows.length !== 6) throw new Error("일본 대사 원장이 6월~11월을 포함하지 않습니다.");
@@ -317,7 +320,7 @@ function cumulativeEvidence(rows, anchor, totals, openingBalance) {
   };
   const details = element("div", "", "cumulative-evidence");
   details.append(
-    figures([historicAppAds, historicJapanAds].filter((name) => valid(revenue[name]))
+    figures([historicAppAds, legacyJapanAds, transitionJapanAds].filter((name) => valid(revenue[name]))
       .concat("직접 AdMob", "MAX", "애드조", "CPX", "TNK"), revenue, totals.revenue, "매출", 1),
     figures(Object.values(originalCosts), costs, totals.spend, "지출", -1),
   );
@@ -357,8 +360,8 @@ function cumulativeEvidence(rows, anchor, totals, openingBalance) {
   if (valid(revenue[historicAppAds])) {
     section.append(element("p", "기존 앱 광고 정산 수익은 11월 17일까지 기존 월 원장에 기록된 앱 광고 매출입니다. 이후 직접 AdMob과 MAX 수익은 각각 표시합니다.", "summary-note"));
   }
-  if (valid(revenue[historicJapanAds])) {
-    section.append(element("p", "이전 AdMob 수익은 11월 17일까지 일본 노출에서 발생한 광고 수익 추정치입니다.", "summary-note"));
+  if (valid(revenue[legacyJapanAds])) {
+    section.append(element("p", "이전 계정분은 6~9월 AdMob 보고서의 일본 노출 수익을 원화로 환산했습니다. 전환 후 참고액은 10월 12일~11월 17일 공용 앱의 일본 노출 수익이며, 일본 서비스에 귀속되는 금액은 미확인입니다.", "summary-note"));
   }
   section.append(element("p", "MAX 수입에는 MAX에서 송출한 Google Bidding 수익이 포함됩니다.", "summary-note"),
     details, combined, sources);
@@ -488,7 +491,7 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
   if (japanBasis) {
     root.append(element("p", Object.entries(costBreakdown)
       .map(([name, amount]) => `${name} ${money(amount)}`).join(" · "), "summary-note"));
-    root.append(element("p", "11/17까지는 이전 AdMob 일본 노출 수익과 제휴 매출을 대사한 추정치입니다. 일본에 배정된 서버비·경품비·TNK 유입비·기타 광고비는 미확인입니다.", "summary-note"));
+    root.append(element("p", "11/17까지의 매출은 이전 계정과 전환 후 AdMob의 일본 노출 수익, 제휴 매출을 포함한 추정치입니다. 일본에 배정된 서버비·경품비·TNK 유입비·기타 광고비는 미확인입니다.", "summary-note"));
   }
   if (anchor && ledger?.openingBalanceKrw) {
     root.append(element("p", `기초 손익 ${money(ledger.openingBalanceKrw)}을 포함합니다.` +
@@ -521,7 +524,7 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
   if (country === "JP" && japaneseHistory?.months?.length) {
     const source = element("section", "", "summary-section");
     source.append(element("h3", "일본 과거 매출 추정"));
-    source.append(element("p", "이전 AdMob의 일본 노출 수익과 일본 애드조·CPX를 포함한 기존 대사 장표입니다.", "summary-note"));
+    source.append(element("p", "9월까지의 이전 계정 AdMob 일본 노출 수익과 일본 애드조·CPX를 포함합니다.", "summary-note"));
     const link = element("a", "일본 누적 수익 원천 보기", "monthly-inline-link");
     link.href = "./?country=JP&view=legacy-jp";
     source.append(table(["월", "추정 매출", "포인트 차감 후"], japaneseHistory.months
