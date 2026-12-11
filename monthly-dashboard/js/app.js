@@ -11,7 +11,8 @@ import { renderDashboard } from "./sections.js?v=20261211-historical-ad-data";
 import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-network-tab";
 import { bindMonthlyNetworkMix, mergeNetworkArchive } from "./monthly-network-mix.js?v=20261211-historical-ad-data";
 import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-japan-history";
-import { historicalProfit, parseJapanReconciled, renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-japan-reconciled";
+import { adCostComparison, consolidatedHistorical, historicalProfit, mergeCountryDays, parseJapanReconciled,
+  renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-profit-consolidated";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -96,10 +97,13 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
     if (entry) entry.availableMonths = [...new Set([...entry.availableMonths, ...operations[country].map(row=>row.date.slice(0,7))])].sort();
   }
   const selectionState = createSelectionState(payload, window.localStorage, window.location.search);
-  let cumulativeCountry;
-  paintCumulative = () => {
-    const { country } = selectionState.value;
-    if ((legacyJapan && country === "JP") || cumulativeCountry === country) return;
+  const profitScope = document.querySelector("#profit-scope");
+  const priorScope = initial.get("profitScope") ?? (window.location.hash === "#cumulative-profit" ? initial.get("country") : null);
+  profitScope.value = ["KR","JP"].includes(priorScope) ? priorScope : "ALL";
+  let renderedScope;
+  const prepared = new Map();
+  function countryProfit(country) {
+    if (prepared.has(country)) return prepared.get(country);
     const ledger = payload.countries[country];
     const rows = operations[country];
     const months = new Set([
@@ -117,9 +121,50 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
     const anchor = historical.anchor;
     const continuation = anchor ? [...months].sort().filter((month) => month >= anchor.month)
       .flatMap((month) => (month === recent ? recentCoverage : coverageFor(month)).rows) : [];
-    renderCumulativeProfit(document.querySelector("#cumulative-profit"), country, ledger, recentCoverage?.provisional, japanHistory, continuation, jpReconciled);
-    cumulativeCountry = country;
+    const provisional = recentCoverage?.provisional;
+    if (provisional) {
+      const days = recentCoverage.rows.filter((day) => day.d >= provisional.from && day.d <= provisional.through);
+      provisional.comparison = adCostComparison(days);
+    }
+    const result = {ledger, historical, continuation, recentCoverage};
+    prepared.set(country, result);
+    return result;
+  }
+  paintCumulative = () => {
+    const scope = profitScope.value;
+    if ((legacyJapan && selectionState.value.country === "JP") || renderedScope === scope) return;
+    const root = document.querySelector("#cumulative-profit");
+    if (scope === "ALL") {
+      const kr = countryProfit("KR");
+      const jp = countryProfit("JP");
+      const historical = consolidatedHistorical(kr.historical, jp.historical);
+      const paired = mergeCountryDays(kr.continuation, jp.continuation);
+      const latestMonth = paired.at(-1)?.d.slice(0, 7);
+      const latestDays = paired.filter((day) => day.d.startsWith(latestMonth));
+      const comparison = adCostComparison(latestDays);
+      const dates = new Set(latestDays.map((day) => day.d));
+      const period = comparison ? {
+        from: latestDays[0].d, through: latestDays.at(-1).d, days: comparison.days,
+        revenue: {krw: comparison.revenue}, spend: comparison.spend, profit: comparison.withProfit, comparison,
+        missingCosts: [...new Set([...(kr.recentCoverage?.provisional?.missingCosts ?? []),
+          ...(jp.recentCoverage?.provisional?.missingCosts ?? [])])],
+        byCountry: [["한국", adCostComparison(kr.continuation.filter((day) => dates.has(day.d)))],
+          ["일본", adCostComparison(jp.continuation.filter((day) => dates.has(day.d)))]],
+      } : null;
+      renderCumulativeProfit(root, scope, historical ? kr.ledger : null, period, null, paired, null, historical);
+    } else {
+      const selected = countryProfit(scope);
+      renderCumulativeProfit(root, scope, selected.ledger, selected.recentCoverage?.provisional,
+        japanHistory, selected.continuation, jpReconciled);
+    }
+    renderedScope = scope;
   };
+  profitScope.addEventListener("change", () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("profitScope", profitScope.value);
+    window.history.replaceState(null, "", url.toString());
+    paintCumulative();
+  });
   const refresh = () => {
     const selection = selectionState.value;
     syncSelectionUrl(selection);

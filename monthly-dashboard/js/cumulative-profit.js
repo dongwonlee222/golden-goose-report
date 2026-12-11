@@ -4,6 +4,46 @@ import { formatKrw, formatMonth } from "./format.js?v=20261210-revenue-original"
 const valid = Number.isFinite;
 const money = (value) => valid(value) ? formatKrw(value) : "미집계";
 const dateLabel = (date) => date.replaceAll("-", ".");
+const revenueNames = { max: "MAX", admob: "직접 AdMob", adjoe: "애드조", cpx: "CPX" };
+const originalRevenue = {
+  app_ad_revenue_krw: "앱 광고 통합 원장", adjoe_revenue_krw: "애드조",
+  cpx_revenue_krw: "CPX", tnk_revenue_krw: "TNK",
+};
+const originalCosts = {
+  google_ads_cost_krw: "Google Ads", net_reward_points_krw: "포인트 순비용",
+  paid_offerwall_cost_krw: "TNK 유입비", other_ad_cost_krw: "기타 광고비",
+  infra_cost_krw: "서버비", gold_prize_cost_krw: "경품비",
+};
+const paidNames = ["Google Ads", "TNK 유입비", "기타 광고비"];
+const sum = (values) => values.reduce((total, value) => total + value, 0);
+
+function mergeAmounts(...groups) {
+  const result = {};
+  for (const amounts of groups) {
+    for (const [name, amount] of Object.entries(amounts ?? {})) {
+      if (valid(amount)) result[name] = (result[name] ?? 0) + amount;
+    }
+  }
+  return result;
+}
+
+function originalItems(days, keys, monthlyCosts) {
+  return Object.fromEntries(Object.entries(keys).flatMap(([key, label]) => {
+    const daily = days.map((day) => day.metrics?.[key]).filter(valid);
+    return daily.length ? [[label, sum(daily)]]
+      : valid(monthlyCosts?.[key]) ? [[label, monthlyCosts[key]]] : [];
+  }));
+}
+
+function lineCosts(costs) {
+  return mergeAmounts(...costs.map(([name, amount]) => ({[name]: amount})));
+}
+
+function lineRevenue(revenues) {
+  return Object.fromEntries(Object.entries(revenues ?? {})
+    .filter(([, amount]) => valid(amount?.krw))
+    .map(([key, amount]) => [revenueNames[key] ?? key, amount.krw]));
+}
 
 export function historicalProfit(ledger) {
   const rows = Object.entries(ledger?.months ?? {}).flatMap(([month, info]) => {
@@ -18,6 +58,8 @@ export function historicalProfit(ledger) {
         (summary.knownRevenueKrw ? summary.knownOperatingProfitKrw : null),
       balance: summary.cumulativeProfitKrw ?? summary.knownCumulativeProfitKrw,
       status: info.sourceStates?.finance_close?.status === "latest" ? "마감 반영" : "확인분",
+      revenueItems: originalItems(info.days, originalRevenue),
+      costItems: originalItems(info.days, originalCosts, info.monthlyCosts),
     }];
   }).sort((a, b) => a.date.localeCompare(b.date));
   const anchor = rows.filter((row) => valid(row.balance)).at(-1) ?? null;
@@ -48,7 +90,9 @@ export function parseJapanReconciled(source) {
     totals.spend += spend;
     const date = month === "2026-11" ? "2026-11-17"
       : new Date(Date.UTC(2026, Number(month.slice(5)), 0)).toISOString().slice(0,10);
-    return { date, month, revenue, spend, profit, balance: totals.revenue - totals.spend, status: "과거 대사 추정" };
+    return { date, month, revenue, spend, profit, balance: totals.revenue - totals.spend, status: "과거 대사 추정",
+      revenueItems: { "기존 앱 광고": admob, "애드조": adjoe, CPX: cpx },
+      costItems: { "포인트 순비용": spend } };
   });
   if (rows.length !== 6) throw new Error("일본 대사 원장이 6월~11월을 포함하지 않습니다.");
   return { rows, anchor: rows.at(-1), totals,
@@ -74,7 +118,9 @@ export function extendCumulative(history, dailyRows) {
     const prior = rows[position] ?? {};
     anchor = { date: day.d, month, revenue: (prior.revenue ?? 0) + revenue,
       spend: (prior.spend ?? 0) + spend, profit: (prior.profit ?? 0) + revenue - spend,
-      balance: anchor.balance + revenue - spend, status: "잠정 연결" };
+      balance: anchor.balance + revenue - spend, status: "잠정 연결",
+      revenueItems: mergeAmounts(prior.revenueItems, lineRevenue(day.revenues)),
+      costItems: mergeAmounts(prior.costItems, lineCosts(day.costs)) };
     totals.revenue += revenue;
     totals.spend += spend;
     if (costBreakdown) {
@@ -86,9 +132,65 @@ export function extendCumulative(history, dailyRows) {
   return { rows, anchor, totals, costBreakdown };
 }
 
+export function consolidatedHistorical(korea, japan) {
+  if (!korea.anchor || korea.anchor.date !== japan?.anchor?.date) return null;
+  const japanMonths = new Map(japan.rows.map((row) => [row.month, row]));
+  let extraRevenue = 0;
+  let extraSpend = 0;
+  const rows = korea.rows.map((row) => {
+    const jp = japanMonths.get(row.month);
+    if (!jp || row.date > japan.anchor.date) return row;
+    // The matched October CPX apps are distinct. Older app ads and adjoe may already contain Japan.
+    const revenue = row.month === "2026-10" ? jp.revenueItems.CPX : 0;
+    // Before September the shared company closing entries are used once.
+    const spend = row.month >= "2026-09" ? jp.costItems["포인트 순비용"] : 0;
+    extraRevenue += revenue;
+    extraSpend += spend;
+    return {
+      ...row, revenue: row.revenue + revenue, spend: row.spend + spend,
+      profit: row.profit + revenue - spend, balance: row.balance + extraRevenue - extraSpend,
+      revenueItems: revenue ? mergeAmounts(row.revenueItems, {CPX: revenue}) : row.revenueItems,
+      costItems: spend ? mergeAmounts(row.costItems, {"포인트 순비용": spend}) : row.costItems,
+      status: revenue || spend ? "중복 대사 확인분" : row.status,
+    };
+  });
+  return {rows, anchor: rows.find((row) => row.date === korea.anchor.date),
+    totals: { revenue: korea.totals.revenue + extraRevenue, spend: korea.totals.spend + extraSpend }};
+}
+
+function hasCoreCosts(day) {
+  return ["Google Ads", "포인트 순비용"].every((name) =>
+    day.costs.some(([label, value]) => label === name && valid(value)));
+}
+
+export function mergeCountryDays(kr, jp) {
+  const japan = new Map(jp.map((day) => [day.d, day]));
+  return kr.flatMap((day) => {
+    const other = japan.get(day.d);
+    if (!other || !hasCoreCosts(day) || !hasCoreCosts(other) ||
+      !valid(day.totalRevenue?.krw) || !valid(other.totalRevenue?.krw)) return [];
+    const revenues = Object.fromEntries(Object.entries(mergeAmounts(
+      Object.fromEntries(Object.entries(day.revenues).map(([name, value]) => [name,value?.krw])),
+      Object.fromEntries(Object.entries(other.revenues).map(([name, value]) => [name,value?.krw])),
+    )).map(([name, krw]) => [name,{krw}]));
+    return [{d: day.d, revenues, costs: Object.entries(mergeAmounts(lineCosts(day.costs), lineCosts(other.costs))),
+      totalRevenue: {krw: day.totalRevenue.krw + other.totalRevenue.krw}}];
+  });
+}
+
+export function adCostComparison(rows) {
+  if (!rows.length) return null;
+  const revenue = sum(rows.map((day) => day.totalRevenue?.krw ?? 0));
+  const costs = mergeAmounts(...rows.map((day) => lineCosts(day.costs)));
+  const ads = sum(paidNames.map((name) => costs[name] ?? 0));
+  const spend = sum(Object.values(costs));
+  return {days: rows.length, revenue, spend, withoutSpend: spend - ads, ads,
+    withProfit: revenue - spend, withoutProfit: revenue - spend + ads};
+}
+
 export function projectRunRate(period) {
   if (!valid(period?.revenue?.krw) || !valid(period.spend)) return null;
-  const days = (Date.parse(period.through) - Date.parse(period.from)) / 86400000 + 1;
+  const days = period.days ?? (Date.parse(period.through) - Date.parse(period.from)) / 86400000 + 1;
   if (!Number.isInteger(days) || days <= 0) return null;
   const revenue = Math.round(period.revenue.krw * 30 / days);
   const spend = Math.round(period.spend * 30 / days);
@@ -138,6 +240,62 @@ function metric(title, amount, note) {
   return box;
 }
 
+function monthlyEvidence(rows) {
+  const section = element("section", "", "summary-section");
+  section.append(element("h3", "월별 매출·지출 근거"));
+  const label = element("label", "근거를 볼 월 ");
+  const select = element("select");
+  for (const row of [...rows].reverse()) {
+    const option = element("option", formatMonth(row.month));
+    option.value = row.month;
+    select.append(option);
+  }
+  label.append(select);
+  const details = element("div", "", "cumulative-evidence");
+  function update() {
+    const entry = rows.find((row) => row.month === select.value);
+    const figures = (names, items, total, title) => {
+      const cells = [...new Set([...names, ...Object.keys(items)])].map((name) => [name, money(items[name])]);
+      const remaining = (total ?? 0) - sum(Object.values(items));
+      if (valid(total) && Math.abs(remaining) >= 0.5) cells.push(["기타·월 원장 조정", money(remaining)]);
+      cells.push(["합계", money(total)]);
+      return table([title,"금액"], cells, title + "별 금액");
+    };
+    details.replaceChildren(
+      figures(["앱 광고 통합 원장","직접 AdMob","MAX","애드조","CPX","TNK"], entry.revenueItems ?? {}, entry.revenue, "매출 원천"),
+      figures(Object.values(originalCosts), entry.costItems ?? {}, entry.spend, "지출 항목"),
+    );
+  }
+  select.addEventListener("change", update);
+  update();
+  const sources = element("p", "", "summary-note");
+  const daily = element("a", "일별 원장", "monthly-inline-link");
+  daily.href = "#daily-ledger";
+  const operations = element("a", "광고 운영·매체별 상세", "monthly-inline-link");
+  operations.href = "./japan-ad-operations/";
+  sources.append(daily, document.createTextNode(" · "), operations);
+  section.append(element("p", "MAX 수입에는 MAX 내부 Google Bidding이 포함됩니다. 항목별 비용은 포인트·광고비 원장과 월 청구액을 사용합니다.", "summary-note"),
+    label, details, sources);
+  return section;
+}
+
+function comparisonPanel(period) {
+  if (!period?.comparison) return null;
+  const section = element("section", "", "summary-section");
+  section.append(element("h3", "유료 광고 집행 여부 비교"));
+  const stat = period.comparison;
+  section.append(element("p", `${dateLabel(period.from)}~${dateLabel(period.through)} · ${stat.days}일. 같은 매출·포인트 비용을 유지하고 확인된 유입 광고비만 제외한 비교입니다.`, "summary-note"));
+  section.append(table(["구분","매출","유료 광고비","확인 지출","손익"], [
+    ["실제 광고 집행", money(stat.revenue), money(stat.ads), money(stat.spend), money(stat.withProfit)],
+    ["광고비 제외 가정", money(stat.revenue), money(0), money(stat.withoutSpend), money(stat.withoutProfit)],
+  ], "광고 집행과 광고비 제외 손익"));
+  if (period.byCountry?.length) {
+    section.append(table(["국가","실제 광고 집행 손익","광고비 제외 손익"],
+      period.byCountry.map(([name, row]) => [name, money(row.withProfit), money(row.withoutProfit)]), "국가별 유료 광고 비교"));
+  }
+  return section;
+}
+
 function forecastPanel(anchor, period) {
   const section = element("section", "", "summary-section");
   section.append(element("h3", "흑자 전환·적자 회수"));
@@ -148,6 +306,15 @@ function forecastPanel(anchor, period) {
       "summary-note"));
   }
   const assumptions = element("div", "", "cumulative-assumptions");
+  const mode = element("select");
+  for (const [value, label] of [["actual","현재 광고비 유지"],["no-ads","광고비 제외 가정"]]) {
+    const option = element("option", label);
+    option.value = value;
+    mode.append(option);
+  }
+  const modeLabel = element("label", "전망 조건");
+  modeLabel.append(mode);
+  assumptions.append(modeLabel);
   const input = (label, value) => {
     const field = element("label", label);
     const control = element("input");
@@ -192,6 +359,13 @@ function forecastPanel(anchor, period) {
   }
   income.addEventListener("input", update);
   costs.addEventListener("input", update);
+  mode.disabled = !projected || !period?.comparison;
+  mode.addEventListener("change", () => {
+    const scenario = mode.value === "no-ads" ? projectRunRate({...period, spend: period.comparison.withoutSpend}) : projected;
+    income.value = scenario.revenue;
+    costs.value = scenario.spend;
+    update();
+  });
   update();
   section.append(assumptions, result, projection);
   if (anchor?.balance < 0) {
@@ -202,12 +376,12 @@ function forecastPanel(anchor, period) {
   return section;
 }
 
-export function renderCumulativeProfit(root, country, ledger, period, japaneseHistory, dailyRows = [], reconciled) {
+export function renderCumulativeProfit(root, country, ledger, period, japaneseHistory, dailyRows = [], reconciled, combined) {
   const japanBasis = country === "JP" && reconciled;
-  const history = japanBasis || historicalProfit(ledger);
+  const history = combined || japanBasis || historicalProfit(ledger);
   const { rows, anchor, totals, costBreakdown } = extendCumulative(history, dailyRows);
   const extended = anchor && anchor.date !== history.anchor?.date;
-  const region = country === "JP" ? "일본" : "한국";
+  const region = country === "ALL" ? "전체" : country === "JP" ? "일본" : "한국";
   const header = element("div", "", "section-heading");
   header.append(element("h2", region + " 누적 손익"));
   const summary = element("div", "", "monthly-key summary-headline");
@@ -221,13 +395,17 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
     metric("최근 잠정 손익", period?.profit, period ? `${dateLabel(period.from)}~${dateLabel(period.through)}` : "매출·지출 공통기간 미확인"),
   );
   root.replaceChildren(header, summary);
+  if (combined) {
+    root.append(element("p", "11/17까지 전체가 포함된 기존 앱 광고는 한 번만 반영했습니다. 별도 확인된 일본 10월 CPX와 9월 이후 포인트 비용을 추가했고, 11/18부터 국가별 원장을 합쳤습니다. 과거 일본 애드조는 중복 여부 확인 전까지 추가하지 않았습니다.", "summary-note"));
+  }
   if (japanBasis) {
     root.append(element("p", Object.entries(costBreakdown)
       .map(([name, amount]) => `${name} ${money(amount)}`).join(" · "), "summary-note"));
     root.append(element("p", "11/17까지는 이전 AdMob 일본 노출 수익과 제휴 매출을 대사한 추정치입니다. 일본에 배정된 서버비·경품비·TNK 유입비·기타 광고비는 미확인입니다.", "summary-note"));
   }
   if (anchor && ledger?.openingBalanceKrw) {
-    root.append(element("p", `기초 손익 ${money(ledger.openingBalanceKrw)}을 포함합니다. 과거 국가 미분리 집계가 있어 일본 참고 수익과 합산하지 않습니다.`, "summary-note"));
+    root.append(element("p", `기초 손익 ${money(ledger.openingBalanceKrw)}을 포함합니다.` +
+      (combined ? "" : " 과거 국가 미분리 집계가 있어 일본 참고 수익과 합산하지 않습니다."), "summary-note"));
   }
   if (period?.missingCosts?.length) {
     root.append(element("p", "최근 잠정 손익의 미집계 지출 · " + period.missingCosts.join(", "), "summary-note"));
@@ -252,9 +430,11 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
       renderLineChart(graph, { rows: points, series: [{ key: "balance", label: "누적 손익", color: "#8e5420" }],
         valueFormatter: formatKrw, label: "월별 누적 손익 추이", zeroLine: true });
     }
-    history.append(table(["월", "매출", "지출", "월 손익", "누적 손익", "기준일"],
+    history.append(table(["월", "매출", "지출", "월 손익", "확인 광고비 제외 손익", "누적 손익", "기준일"],
       [...rows].reverse().map((row) => [formatMonth(row.month), money(row.revenue), money(row.spend),
-        money(row.profit), money(row.balance), `${dateLabel(row.date)} · ${row.status}`]), "기존 월 원장"));
+        money(row.profit), money(valid(row.profit) && paidNames.some((key) => valid(row.costItems?.[key]))
+          ? row.profit + sum(paidNames.map((key) => row.costItems?.[key] ?? 0)) : null),
+        money(row.balance), `${dateLabel(row.date)} · ${row.status}`]), "기존 월 원장"));
     if (!history.isConnected) root.append(history);
   }
   if (country === "JP" && japaneseHistory?.months?.length) {
@@ -268,5 +448,8 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
         [formatMonth(month.month), money(month.revenue), money(month.difference)]), "일본 과거 추정 매출"), link);
     root.append(source);
   }
+  const comparison = comparisonPanel(period);
+  if (comparison) root.append(comparison);
   root.append(forecastPanel(anchor, period));
+  if (rows.length) root.append(monthlyEvidence(rows));
 }
