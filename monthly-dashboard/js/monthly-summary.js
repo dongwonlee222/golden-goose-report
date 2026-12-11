@@ -126,14 +126,16 @@ function renderNetworkSummary(section, media) {
   section.append(list, split, link);
 }
 
-export function renderMonthlySummary(container, rows, selection, historical, coverage, registeredRows = []) {
+export function renderMonthlySummary(container, rows, selection, historical, coverage, registeredRows = [], historicalEstimate) {
   container.replaceChildren();
   const month = Number(selection.month?.slice(5));
   const title = element("h2", month ? `${month}월 운영 요약` : "월간 운영 요약");
   const headline = element("div", "", "monthly-key summary-headline");
   const provisional = coverage.provisional;
   const history = historical?.summary;
-  const historicalRevenue = history?.revenueKrw ?? history?.knownRevenueKrw;
+  const estimate = !coverage.totalRevenue && !isAmount(history?.revenueKrw) && historicalEstimate?.revenue > 0
+    ? historicalEstimate : null;
+  const historicalRevenue = history?.revenueKrw ?? (estimate ? null : history?.knownRevenueKrw);
   const historicalSpend = coverage.actualSpend ?? history?.operatingSpendKrw ?? history?.knownOperatingSpendKrw;
   const monthlyCostTotal = (coverage.monthlyCosts ?? []).reduce((total, [, amount]) => total + amount, 0);
   const originalProfit = history?.knownOperatingProfitKrw;
@@ -144,12 +146,12 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
   const through = shortDate(provisional?.through ?? historicalBasis);
   const basis = from && through ? `${from}~${through} · ${provisional ? "확인분" : "월 원장"}` : "집계 기간 미확인";
   const profit = provisional?.profit ?? historicalProfit;
-  const leadRevenue = provisional?.revenue.krw ?? historicalRevenue ?? coverage.totalRevenue?.krw;
+  const leadRevenue = provisional?.revenue.krw ?? historicalRevenue ?? coverage.totalRevenue?.krw ?? estimate?.revenue;
   const leadSpend = provisional?.spend ?? historicalSpend ?? coverage.actualSpend;
   const confirmed = isAmount(coverage.finalProfit);
   metric(headline, confirmed ? "확정 손익" : "잠정 손익", money(profit), basis);
-  metric(headline, "확인 매출", money(leadRevenue),
-    basis === "집계 기간 미확인" && coverage.lastRevenue ? shortDate(coverage.lastRevenue) + "까지" : basis,
+  metric(headline, estimate ? "매출 추정" : "확인 매출", money(leadRevenue),
+    estimate ? "과거 일본 노출·제휴 대사" : basis === "집계 기간 미확인" && coverage.lastRevenue ? shortDate(coverage.lastRevenue) + "까지" : basis,
     sourceUsd(provisional?.revenue ?? (historicalRevenue == null ? coverage.totalRevenue : null)));
   metric(headline, "확인 지출", money(leadSpend), basis);
   container.append(title, headline);
@@ -166,9 +168,18 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
   if (coverage.totalRevenue) {
     sales.append(element("p", `광고·제휴 확인 매출 ${money(coverage.totalRevenue.krw)} · ${shortDate(coverage.lastRevenue)}까지`, "summary-note"));
   }
-  summaryRows(sales, observedSourceTotals.length ? observedSourceTotals.map(({ label, total, dates }) =>
-    [label, money(total.krw), [sourceUsd(total), shortDate(dates.at(-1)?.d) + "까지"].filter(Boolean).join(" · ")])
-    : [["월 원장 매출", money(historicalRevenue)]]);
+  if (estimate) {
+    sales.append(element("p", "과거 추정 매출 " + money(estimate.revenue) + " · 이전 AdMob 일본 노출 포함", "summary-note"));
+    summaryRows(sales, [["AdMob 일본 노출", estimate.admob], ["애드조 일본", estimate.adjoe], ["CPX 일본", estimate.cpx]]
+      .filter(([, value]) => value > 0).map(([label, value]) => [label, money(value)]));
+    const link = element("a", "일본 누적 수익 근거", "monthly-inline-link");
+    link.href = "./?country=JP&view=legacy-jp";
+    sales.append(link);
+  } else {
+    summaryRows(sales, observedSourceTotals.length ? observedSourceTotals.map(({ label, total, dates }) =>
+      [label, money(total.krw), [sourceUsd(total), shortDate(dates.at(-1)?.d) + "까지"].filter(Boolean).join(" · ")])
+      : [["월 원장 매출", money(historicalRevenue)]]);
+  }
 
   const spending = summarySection("지출 구성", "#spend");
   const spendingDays = coverage.rows.filter((row) => row.costs.length);

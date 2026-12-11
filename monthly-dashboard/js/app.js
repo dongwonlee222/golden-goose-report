@@ -10,7 +10,8 @@ import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-late-led
 import { renderDashboard } from "./sections.js?v=20261211-historical-ad-data";
 import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-network-tab";
 import { bindMonthlyNetworkMix, mergeNetworkArchive } from "./monthly-network-mix.js?v=20261211-historical-ad-data";
-import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-point-expiry";
+import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-japan-history";
+import { renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-cumulative-profit";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -26,15 +27,18 @@ let legacyJapan = initial.get("country") === "JP" && (initial.get("view") === "l
 
 const monthlyPanels = [...workspace.querySelectorAll("[data-monthly-panel]")];
 const monthlyTabs = [...workspace.querySelectorAll("[data-monthly-tab]")];
+let paintCumulative = () => {};
 
 function showMonthlyPanel() {
   const target = document.getElementById(window.location.hash.slice(1));
   const panel = target?.closest("[data-monthly-panel]")?.dataset.monthlyPanel ?? "overview";
+  workspace.dataset.activeMonthlyPanel = panel;
   monthlyPanels.forEach((item) => { item.hidden = item.dataset.monthlyPanel !== panel; });
   monthlyTabs.forEach((tab) => {
     if (tab.dataset.monthlyTab === panel) tab.setAttribute("aria-current", "location");
     else tab.removeAttribute("aria-current");
   });
+  if (panel === "cumulative-profit") paintCumulative();
   return target;
 }
 
@@ -86,12 +90,31 @@ function showCountry(country) {
 
 if (initial.get("country") === "JP") showCountry("JP");
 
-function bind(payload, operations, supplemental, dbActuals, registrations, latest, googleAds, networkArchive) {
+function bind(payload, operations, supplemental, dbActuals, registrations, latest, googleAds, networkArchive, japanHistory) {
   for (const country of ["KR","JP"]) {
     const entry = payload.countries?.[country];
     if (entry) entry.availableMonths = [...new Set([...entry.availableMonths, ...operations[country].map(row=>row.date.slice(0,7))])].sort();
   }
   const selectionState = createSelectionState(payload, window.localStorage, window.location.search);
+  let cumulativeCountry;
+  paintCumulative = () => {
+    const { country } = selectionState.value;
+    if ((legacyJapan && country === "JP") || cumulativeCountry === country) return;
+    const ledger = payload.countries[country];
+    const rows = operations[country];
+    const months = new Set([
+      ...rows.map((row) => row.date.slice(0, 7)),
+      ...Object.keys(supplemental?.history ?? {}).map((date) => date.slice(0, 7)),
+    ]);
+    const recent = [...months].sort().reverse().find((month) =>
+      rows.some((row) => row.date.startsWith(month))
+      || Object.entries(supplemental?.history ?? {}).some(([date, source]) =>
+        date.startsWith(month) && (source.adjoe?.[country] || source.cpx?.[country])));
+    const recentCoverage = recent && buildFinanceCoverage(rows.filter((row) => row.date.startsWith(recent)), supplemental,
+      ledger?.months?.[recent], { country, month: recent }, dbActuals, googleAds, registrations).provisional;
+    renderCumulativeProfit(document.querySelector("#cumulative-profit"), country, ledger, recentCoverage, japanHistory);
+    cumulativeCountry = country;
+  };
   const refresh = () => {
     const selection = selectionState.value;
     syncSelectionUrl(selection);
@@ -108,7 +131,10 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
       registeredRows,
     );
     const coverage = buildFinanceCoverage(operationalMonthRows, supplemental, selectedLedger, selection, dbActuals, googleAds, registrations);
-    renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage, registeredRows);
+    const reference = selection.country === "JP" && selection.month <= "2026-09"
+      ? japanHistory?.months?.find(({ month }) => month === selection.month)
+      : null;
+    renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage, registeredRows, reference);
     renderMonthlyOperations(operationalMonthRows, selection);
     const archive = networkArchive?.version === 1 ? networkArchive.countries?.[selection.country] : null;
     const rowsWithArchive = mergeNetworkArchive(operationalMonthRows, archive, selection.month);
@@ -143,6 +169,7 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
       },
     });
     renderSourceCharts(coverage, operationalMonthRows, selection, rowsWithArchive);
+    if (workspace.dataset.activeMonthlyPanel === "cumulative-profit") paintCumulative();
   };
 
   countryTabs.forEach((tab) => tab.addEventListener("click", () => {
@@ -170,7 +197,7 @@ fetch("./data.json", { cache: "no-store" })
   })
   .then(async payload => {
     const get = async file => { try { const r = await fetch(file, {cache:"no-store"}); return r.ok ? await r.json() : null; } catch { return null; } };
-    const [base, latest, supplemental, dbActuals, registrations, googleAds, networkArchive] = await Promise.all([
+    const [base, latest, supplemental, dbActuals, registrations, googleAds, networkArchive, japanHistory] = await Promise.all([
       get("./japan-ad-operations/data.json"),
       get("./japan-ad-operations/latest-sources.json"),
       get("./japan-ad-operations/monthly-sources.json"),
@@ -178,8 +205,9 @@ fetch("./data.json", { cache: "no-store" })
       get("./registered-operations.json"),
       get("./google-ads-actuals.json"),
       get("./historical-network-mix.json"),
+      get("./japan-revenue.json"),
     ]);
-    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest, googleAds, networkArchive);
+    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest, googleAds, networkArchive, japanHistory);
   })
   .catch((error) => {
     status.textContent = `데이터를 불러오지 못했습니다: ${error.message}`;

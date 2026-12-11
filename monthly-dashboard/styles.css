@@ -56,6 +56,12 @@ h1 { margin: 0; font-size: clamp(30px, 3vw, 42px); font-weight: 800; letter-spac
 .month-controls button, .month-controls select { min-height: 42px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); padding: 0 13px; cursor: pointer; }
 .month-controls button:hover, .month-controls select:hover { border-color: var(--accent); }
 .month-controls button:disabled { opacity: .35; cursor: not-allowed; }
+.workspace[data-active-monthly-panel="cumulative-profit"] .month-controls { display: none; }
+.cumulative-assumptions { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.cumulative-assumptions label { display: grid; gap: 6px; font-size: 14px; }
+.cumulative-assumptions input { width: min(100%, 170px); min-height: 42px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.cumulative-result { font-weight: 700; line-height: 1.6; }
+#cumulative-profit .summary-section { margin-top: 20px; }
 
 .monthly-tabs {
   position: sticky;
