@@ -11,7 +11,7 @@ import { renderDashboard } from "./sections.js?v=20261211-historical-ad-data";
 import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-network-tab";
 import { bindMonthlyNetworkMix, mergeNetworkArchive } from "./monthly-network-mix.js?v=20261211-historical-ad-data";
 import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-japan-history";
-import { historicalProfit, renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-cumulative-latest";
+import { historicalProfit, parseJapanReconciled, renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-japan-reconciled";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -90,7 +90,7 @@ function showCountry(country) {
 
 if (initial.get("country") === "JP") showCountry("JP");
 
-function bind(payload, operations, supplemental, dbActuals, registrations, latest, googleAds, networkArchive, japanHistory) {
+function bind(payload, operations, supplemental, dbActuals, registrations, latest, googleAds, networkArchive, japanHistory, jpReconciled) {
   for (const country of ["KR","JP"]) {
     const entry = payload.countries?.[country];
     if (entry) entry.availableMonths = [...new Set([...entry.availableMonths, ...operations[country].map(row=>row.date.slice(0,7))])].sort();
@@ -113,10 +113,11 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
     const coverageFor = (month) => buildFinanceCoverage(rows.filter((row) => row.date.startsWith(month)), supplemental,
       ledger?.months?.[month], { country, month }, dbActuals, googleAds, registrations);
     const recentCoverage = recent && coverageFor(recent);
-    const anchor = historicalProfit(ledger).anchor;
+    const historical = country === "JP" && jpReconciled ? jpReconciled : historicalProfit(ledger);
+    const anchor = historical.anchor;
     const continuation = anchor ? [...months].sort().filter((month) => month >= anchor.month)
       .flatMap((month) => (month === recent ? recentCoverage : coverageFor(month)).rows) : [];
-    renderCumulativeProfit(document.querySelector("#cumulative-profit"), country, ledger, recentCoverage?.provisional, japanHistory, continuation);
+    renderCumulativeProfit(document.querySelector("#cumulative-profit"), country, ledger, recentCoverage?.provisional, japanHistory, continuation, jpReconciled);
     cumulativeCountry = country;
   };
   const refresh = () => {
@@ -201,7 +202,7 @@ fetch("./data.json", { cache: "no-store" })
   })
   .then(async payload => {
     const get = async file => { try { const r = await fetch(file, {cache:"no-store"}); return r.ok ? await r.json() : null; } catch { return null; } };
-    const [base, latest, supplemental, dbActuals, registrations, googleAds, networkArchive, japanHistory] = await Promise.all([
+    const [base, latest, supplemental, dbActuals, registrations, googleAds, networkArchive, japanHistory, jpReconciled] = await Promise.all([
       get("./japan-ad-operations/data.json"),
       get("./japan-ad-operations/latest-sources.json"),
       get("./japan-ad-operations/monthly-sources.json"),
@@ -210,8 +211,11 @@ fetch("./data.json", { cache: "no-store" })
       get("./google-ads-actuals.json"),
       get("./historical-network-mix.json"),
       get("./japan-revenue.json"),
+      fetch("../datasets/japan_monthly_profit.csv", {cache:"no-store"})
+        .then((response) => response.ok ? response.text() : "")
+        .then(parseJapanReconciled).catch(() => null),
     ]);
-    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest, googleAds, networkArchive, japanHistory);
+    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest, googleAds, networkArchive, japanHistory, jpReconciled);
   })
   .catch((error) => {
     status.textContent = `데이터를 불러오지 못했습니다: ${error.message}`;
