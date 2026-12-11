@@ -210,6 +210,37 @@ function element(tag, content, className) {
   return node;
 }
 
+export function profitTrend(rows) {
+  let cumulativeAds = null;
+  return rows.map((row) => {
+    const confirmedAds = paidNames.map((name) => row.costItems?.[name]).filter(valid);
+    if (confirmedAds.length) cumulativeAds = (cumulativeAds ?? 0) + sum(confirmedAds);
+    return {
+      ...row,
+      profitWithoutAds: valid(row.profit) && confirmedAds.length ? row.profit + sum(confirmedAds) : null,
+      balanceWithoutAds: valid(row.balance) && cumulativeAds !== null ? row.balance + cumulativeAds : null,
+    };
+  });
+}
+
+function profitChart(section, title, rows, actualKey, scenarioKey, periodLabel) {
+  const series = [
+    { key: actualKey, label: `${periodLabel} 손익`, color: "#8e5420" },
+    { key: scenarioKey, label: `${periodLabel} 손익 · 확인 광고비 제외`, color: "#17685d", borderDash: [6, 4] },
+  ];
+  const legend = element("ul", "", "source-chart-legend");
+  for (const item of series) {
+    const line = element("span");
+    line.style.borderTop = `2px ${item.borderDash ? "dashed" : "solid"} ${item.color}`;
+    const label = element("li");
+    label.append(line, document.createTextNode(item.label));
+    legend.append(label);
+  }
+  const graph = element("div", "", "cumulative-profit-chart");
+  section.append(element("h4", title), legend, graph);
+  renderLineChart(graph, { rows, series, valueFormatter: formatKrw, label: title, zeroLine: true });
+}
+
 function table(headers, rows, title) {
   const box = element("div", "", "finance-schedule-scroll");
   box.tabIndex = 0;
@@ -390,6 +421,7 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
     ] : []),
     metric("최근 잠정 손익", period?.profit, period ? `${dateLabel(period.from)}~${dateLabel(period.through)}` : "매출·지출 공통기간 미확인"),
   );
+  root.querySelectorAll(".cumulative-profit-chart").forEach((graph) => graph.__chart?.destroy());
   root.replaceChildren(header, summary);
   if (combined) {
     root.append(element("p", "11/17까지 전체가 포함된 기존 앱 광고는 한 번만 반영했습니다. 별도 확인된 일본 10월 CPX와 9월 이후 포인트 비용을 추가했고, 11/18부터 국가별 원장을 합쳤습니다. 과거 일본 애드조는 중복 여부 확인 전까지 추가하지 않았습니다.", "summary-note"));
@@ -417,21 +449,18 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
   }
   if (rows.length) {
     const history = element("section", "", "summary-section cumulative-history");
-    history.append(element("h3", "월별 손익과 누적 추이"));
+    history.append(element("h3", "월별 손익과 누적 추이"), element("p",
+      "광고비 제외는 매출·기타 비용을 그대로 두고, 확인된 Google Ads·TNK 유입비·기타 광고비를 손익에 더한 가정입니다. 월별 그래프는 광고비 미확인 월을 비워 두고, 누적 그래프는 확인된 광고비를 차례로 더합니다.", "summary-note"));
+    const trend = profitTrend(rows);
+    root.append(history);
     if (anchor) {
-      const graph = element("div");
-      const points = rows.filter((row) => valid(row.balance));
-      history.append(graph);
-      root.append(history);
-      renderLineChart(graph, { rows: points, series: [{ key: "balance", label: "누적 손익", color: "#8e5420" }],
-        valueFormatter: formatKrw, label: "월별 누적 손익 추이", zeroLine: true });
+      profitChart(history, "월별 누적 손익 추이", trend, "balance", "balanceWithoutAds", "누적");
     }
+    profitChart(history, "월 손익 추이", trend, "profit", "profitWithoutAds", "월");
     history.append(table(["월", "매출", "지출", "월 손익", "확인 광고비 제외 손익", "누적 손익", "기준일"],
-      [...rows].reverse().map((row) => [formatMonth(row.month), money(row.revenue), money(row.spend),
-        money(row.profit), money(valid(row.profit) && paidNames.some((key) => valid(row.costItems?.[key]))
-          ? row.profit + sum(paidNames.map((key) => row.costItems?.[key] ?? 0)) : null),
+      [...trend].reverse().map((row) => [formatMonth(row.month), money(row.revenue), money(row.spend),
+        money(row.profit), money(row.profitWithoutAds),
         money(row.balance), `${dateLabel(row.date)} · ${row.status}`]), "기존 월 원장"));
-    if (!history.isConnected) root.append(history);
   }
   if (country === "JP" && japaneseHistory?.months?.length) {
     const source = element("section", "", "summary-section");
