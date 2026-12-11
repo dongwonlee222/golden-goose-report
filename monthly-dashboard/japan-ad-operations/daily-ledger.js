@@ -1,4 +1,4 @@
-import { buildFinanceCoverage } from "../js/finance-source-flow.js?v=20261211-google-spend";
+import { buildFinanceCoverage } from "../js/finance-source-flow.js?v=20261211-november-spend";
 import { formatKrw, formatRevenueWithUsd, USD_TO_KRW_REFERENCE } from "../js/format.js?v=20261210-revenue-original";
 
 const revenueColumns = [

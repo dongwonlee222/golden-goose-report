@@ -70,15 +70,18 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection,dbAc
   const adsDays = adsActuals?.version === 1 ? adsActuals.countries?.[c] ?? {} : {};
   const registered = registeredActuals?.version === 1 ? registeredActuals.countries?.[c] ?? {} : {};
   const selectedAdsDates = Object.keys(adsDays).filter(d => d.startsWith(prefix));
-  const adsRescope = selectedAdsDates.some((d) => adsDays[d].costKrw > 0);
-  const days=[...new Set([...Object.keys(ops),...Object.keys(partners),...Object.keys(books),...selectedDbDates,...selectedAdsDates])].sort();
+  const ledgerHasAds = Object.values(books).some(book => valid(book.metrics?.google_ads_cost_krw));
+  const adsRescope = !ledgerHasAds && selectedAdsDates.some(d => adsDays[d].costKrw > 0);
+  const registeredPointDates = Object.keys(registered).filter(d =>
+    d.startsWith(prefix) && valid(registered[d].net_reward_points_krw));
+  const days=[...new Set([...Object.keys(ops),...Object.keys(partners),...Object.keys(books),...selectedDbDates,...selectedAdsDates,...registeredPointDates])].sort();
   const rows=days.map(d=>{
     const [row,p,book]=[ops[d],partners[d],books[d]];
     const db = dbDays[d];
     const metrics = {...book?.metrics};
     const ads = adsDays[d];
-    if (!valid(metrics.google_ads_cost_krw) && valid(ads?.costKrw)) metrics.google_ads_cost_krw = ads.costKrw;
-    if (adsRescope && !valid(metrics.net_reward_points_krw) && valid(registered[d]?.net_reward_points_krw)) {
+    if (!ledgerHasAds && valid(ads?.costKrw)) metrics.google_ads_cost_krw = ads.costKrw;
+    if (!valid(metrics.net_reward_points_krw) && valid(registered[d]?.net_reward_points_krw)) {
       metrics.net_reward_points_krw = registered[d].net_reward_points_krw;
     }
     if (valid(db?.netRewardPointsKrw)) metrics.net_reward_points_krw = db.netRewardPointsKrw;
@@ -190,7 +193,7 @@ export function showFinanceCoverage(data, month, trafficReference = []) {
     const missing = spendList.filter(([, title]) =>
       !monthlyLabels.has(title) && (!costRows.length || costRows.some(row => !row.costs.some(([key]) => key === title))));
     if (missing.length) bins.spend.append(p("미집계 또는 부분 집계 · " + missing.map(([,title]) => title).join(", ")));
-    if (data.adsRange) bins.spend.append(p("Google Ads 지출은 기존 원장을 우선하며 빈 날짜는 국가를 확인한 캠페인 실적으로 보완합니다. 캠페인별 조회 범위는 일별 원장에서 확인하세요."));
+    if (data.adsRange) bins.spend.append(p("Google Ads 지출은 월 원장 기준입니다. 월 원장이 없는 달은 국가를 확인한 캠페인 기준이며, 별도 캠페인 조회는 일별 원장에서 볼 수 있습니다."));
     if (totals.has("포인트 순비용")) bins.spend.append(p("포인트 순비용은 포인트 원장 기준이며 실제 현금 지출과 다를 수 있습니다."));
     bins.spend.append(buildTable(["지출 항목","확인된 누계"],spendList.map(([,title])=>[title,totals.has(title)?formatKrw(totals.get(title)):"미집계"]), "compact-finance-table"));
     if (data.lastDbDate) {

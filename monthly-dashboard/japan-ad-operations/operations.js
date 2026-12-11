@@ -1,4 +1,4 @@
-import { buildDailyOperatingLedger, operatingDates, renderDailyOperatingLedger } from "./daily-ledger.js?v=20261211-daily-ledger";
+import { buildDailyOperatingLedger, operatingDates, renderDailyOperatingLedger } from "./daily-ledger.js?v=20261211-november-spend";
 import { mergePublicOperations, includeLedgerParticipation } from "../js/monthly-operations.js?v=20261211-participation-ledger";
 import { registeredLedgerRows } from "../js/registered-ledger.js?v=20261211-registered";
 
