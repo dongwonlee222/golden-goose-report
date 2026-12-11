@@ -7,8 +7,9 @@ import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
 import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-late-ledger";
 import { renderDashboard } from "./sections.js?v=20261211-late-ledger";
-import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-participation-ledger";
-import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-monthly-cost";
+import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-network-tab";
+import { bindMonthlyNetworkMix } from "./monthly-network-mix.js?v=20261211-network-tab";
+import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-network-tab";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -17,6 +18,7 @@ const freshness = document.querySelector("#freshness");
 const monthSelect = document.querySelector("#month-select");
 const countryTabs = [...document.querySelectorAll("[data-country]")];
 const operationsBlock = document.querySelector("#monthly-operations");
+const renderNetworkMix = bindMonthlyNetworkMix(document.querySelector("#network-mix"));
 const initial = new URLSearchParams(window.location.search);
 let legacyJapan = initial.get("country") === "JP" && (initial.get("view") === "legacy-jp" || window.location.hash === "#jp-reconciled");
 
@@ -106,6 +108,7 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
     const coverage = buildFinanceCoverage(operationalMonthRows, supplemental, selectedLedger, selection, dbActuals, googleAds, registrations);
     renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage, registeredRows);
     renderMonthlyOperations(operationalMonthRows, selection);
+    renderNetworkMix(operationalMonthRows, selection);
     const trafficReference = selection.country === "JP"
       ? Object.entries(latest?.history ?? {}).flatMap(([date, source]) =>
         date.startsWith(selection.month + "-") && source.admobTrafficReference?.JP

@@ -458,3 +458,17 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
   .registered-member-facts .fact { padding: 9px; border-bottom: 0; border-right: 1px solid var(--line); }
   .registered-member-facts .fact:last-child { border-right: 0; }
 }
+
+.monthly-network-mix .monthly-network-filters {
+  display: flex; flex-wrap: wrap; gap: .65rem 1rem; margin: .85rem 0;
+}
+.monthly-network-mix .monthly-network-filters label {
+  display: grid; flex: 0 1 11rem; min-width: 8rem; gap: .3rem; font-size: .85rem;
+}
+.monthly-network-mix .monthly-network-filters select {
+  width: 100%; min-height: 2.6rem; padding: .4rem; color: var(--ink); background: white;
+  border: 1px solid #d1d6d5; border-radius: .4rem; font: inherit;
+}
+.monthly-network-mix h3 { margin: 1.5rem 0 .5rem; }
+.monthly-network-mix .finance-schedule th, .monthly-network-mix .finance-schedule td { white-space: nowrap; }
+.monthly-network-mix .monthly-network-daily th:first-child { position: sticky; left: 0; background: #f8f7f4; }

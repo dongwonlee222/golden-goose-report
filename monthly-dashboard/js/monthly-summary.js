@@ -77,7 +77,7 @@ export function summarizeNetworks(monthRows) {
   return { latest, start, coverage, impressions, ranked };
 }
 
-function renderNetworkSummary(section, media, country) {
+function renderNetworkSummary(section, media) {
   if (!media?.coverage.length) {
     section.append(element("p", "선택한 월에 확인된 MAX 전면 매체 실적이 없습니다.", "monthly-status"));
     return;
@@ -106,8 +106,8 @@ function renderNetworkSummary(section, media, country) {
   }
   const google = ranked.find(([label]) => label === "Google Bidding")?.[1] ?? 0;
   const split = element("p", `Google Bidding ${rate(google / impressions * 100)} · 그 외 ${rate((impressions - google) / impressions * 100)}`, "summary-note");
-  const link = element("a", "광고 운영에서 최근 일별 매체 비율 보기", "monthly-inline-link");
-  link.href = "./japan-ad-operations/?country=" + encodeURIComponent(country) + "&view=networks";
+  const link = element("a", "광고 매체 탭에서 자세히 보기", "monthly-inline-link");
+  link.href = "#network-mix";
   section.append(list, split, link);
 }
 
@@ -199,7 +199,7 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
 
   const media = summarySection("MAX에서 실제 노출된 매체");
   media.classList.add("summary-media");
-  renderNetworkSummary(media, networks, selection.country);
+  renderNetworkSummary(media, networks);
   sections.append(sales, spending, ads, members, media);
   container.append(sections);
 }

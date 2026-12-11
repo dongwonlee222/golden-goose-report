@@ -13,7 +13,7 @@ function series(input, currency, supplemented) {
   const impressions=finite(input.impressions), amount=finite(currency==="KRW"?input.revenueKrw:input.revenueUsd);
   const ecpm=finite(supplemented && currency==="USD" ? (input.ecpmUsd ?? input.ecpm) : input.ecpm);
   if (impressions === null) return null;
-  return { impressions, amount, currency, ecpm, requests:finite(input.apiRequests ?? input.requests), networks:input.networks };
+  return { impressions, amount, currency, ecpm, requests:finite(input.apiRequests ?? input.requests), networks:input.networks, primaryNetworkImpressions:finite(input.primaryNetworkImpressions) };
 }
 
 export function mergePublicOperations(base, latest, country) {
