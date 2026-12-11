@@ -29,6 +29,33 @@ export function historicalProfit(ledger) {
   return { rows, anchor, totals };
 }
 
+export function extendCumulative(history, dailyRows) {
+  if (!history.anchor) return history;
+  const rows = history.rows.map((row) => ({...row}));
+  const totals = {...history.totals};
+  let anchor = history.anchor;
+  for (const day of dailyRows.filter(({d}) => d > history.anchor.date).sort((a, b) => a.d.localeCompare(b.d))) {
+    if (day.d === anchor.date) continue;
+    const datesAreConsecutive = Date.parse(day.d) - Date.parse(anchor.date) === 86400000;
+    const coreCosts = ["포인트 순비용", "Google Ads"].every((name) =>
+      day.costs.some(([label, value]) => label === name && valid(value)));
+    if (!datesAreConsecutive || !coreCosts || !valid(day.totalRevenue?.krw)) break;
+    const revenue = day.totalRevenue.krw;
+    const spend = day.costs.reduce((sum, [, value]) => sum + value, 0);
+    const month = day.d.slice(0, 7);
+    const position = rows.findIndex((row) => row.month === month);
+    const prior = rows[position] ?? {};
+    anchor = { date: day.d, month, revenue: (prior.revenue ?? 0) + revenue,
+      spend: (prior.spend ?? 0) + spend, profit: (prior.profit ?? 0) + revenue - spend,
+      balance: anchor.balance + revenue - spend, status: "잠정 연결" };
+    totals.revenue += revenue;
+    totals.spend += spend;
+    if (position < 0) rows.push(anchor);
+    else rows[position] = anchor;
+  }
+  return { rows, anchor, totals };
+}
+
 export function projectRunRate(period) {
   if (!valid(period?.revenue?.krw) || !valid(period.spend)) return null;
   const days = (Date.parse(period.through) - Date.parse(period.from)) / 86400000 + 1;
@@ -145,14 +172,17 @@ function forecastPanel(anchor, period) {
   return section;
 }
 
-export function renderCumulativeProfit(root, country, ledger, period, japaneseHistory) {
-  const { rows, anchor, totals } = historicalProfit(ledger);
+export function renderCumulativeProfit(root, country, ledger, period, japaneseHistory, dailyRows = []) {
+  const history = historicalProfit(ledger);
+  const { rows, anchor, totals } = extendCumulative(history, dailyRows);
+  const extended = anchor && anchor.date !== history.anchor?.date;
   const region = country === "JP" ? "일본" : "한국";
   const header = element("div", "", "section-heading");
   header.append(element("h2", region + " 누적 손익"));
   const summary = element("div", "", "monthly-key summary-headline");
   summary.append(
-    metric("누적 손익 기준점", anchor?.balance, anchor ? `${dateLabel(anchor.date)}까지 · 기존 원장 확인분` : "일본 운영비 전체 대사 전"),
+    metric(extended ? "누적 잠정 손익" : "누적 손익 기준점", anchor?.balance,
+      anchor ? `${dateLabel(anchor.date)}까지 · ${extended ? "확인된 일별 실적 포함" : "기존 원장 확인분"}` : "일본 전체 손익 미확정"),
     ...(totals ? [
       metric("누적 확인 매출", totals.revenue, `${dateLabel(anchor.date)}까지`),
       metric("누적 확인 지출", totals.spend, `${dateLabel(anchor.date)}까지 · 기초 손익 반영`),
@@ -166,8 +196,14 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
   if (period?.missingCosts?.length) {
     root.append(element("p", "최근 잠정 손익의 미집계 지출 · " + period.missingCosts.join(", "), "summary-note"));
   }
+  if (extended) {
+    root.append(element("p", `${dateLabel(history.anchor.date)}까지의 기존 누적 원장에 이후 확인된 매출·지출을 날짜별로 더했습니다. 추가 비용과 월 마감 조정에 따라 달라질 수 있습니다.`, "summary-note"));
+  }
   if (anchor && period && period.through > anchor.date) {
     root.append(element("p", "기준점 이후의 월 원장 대사가 끝나면 누적 손익에 이어 반영합니다.", "summary-note"));
+  }
+  if (country === "JP" && !anchor) {
+    root.append(element("p", "과거 앱 광고의 일본판 귀속과 일부 제휴 매출·운영비 자료가 없어 전체 기간의 누적 손익을 확정할 수 없습니다. 확인된 기간의 잠정 손익과 과거 추정 매출은 아래에 표시합니다.", "summary-note"));
   }
   if (rows.length) {
     const history = element("section", "", "summary-section cumulative-history");

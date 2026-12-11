@@ -11,7 +11,7 @@ import { renderDashboard } from "./sections.js?v=20261211-historical-ad-data";
 import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-network-tab";
 import { bindMonthlyNetworkMix, mergeNetworkArchive } from "./monthly-network-mix.js?v=20261211-historical-ad-data";
 import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-japan-history";
-import { renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-cumulative-totals";
+import { historicalProfit, renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-cumulative-latest";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
@@ -110,9 +110,13 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
       rows.some((row) => row.date.startsWith(month))
       || Object.entries(supplemental?.history ?? {}).some(([date, source]) =>
         date.startsWith(month) && (source.adjoe?.[country] || source.cpx?.[country])));
-    const recentCoverage = recent && buildFinanceCoverage(rows.filter((row) => row.date.startsWith(recent)), supplemental,
-      ledger?.months?.[recent], { country, month: recent }, dbActuals, googleAds, registrations).provisional;
-    renderCumulativeProfit(document.querySelector("#cumulative-profit"), country, ledger, recentCoverage, japanHistory);
+    const coverageFor = (month) => buildFinanceCoverage(rows.filter((row) => row.date.startsWith(month)), supplemental,
+      ledger?.months?.[month], { country, month }, dbActuals, googleAds, registrations);
+    const recentCoverage = recent && coverageFor(recent);
+    const anchor = historicalProfit(ledger).anchor;
+    const continuation = anchor ? [...months].sort().filter((month) => month >= anchor.month)
+      .flatMap((month) => (month === recent ? recentCoverage : coverageFor(month)).rows) : [];
+    renderCumulativeProfit(document.querySelector("#cumulative-profit"), country, ledger, recentCoverage?.provisional, japanHistory, continuation);
     cumulativeCountry = country;
   };
   const refresh = () => {
