@@ -446,6 +446,6 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
   }
   const comparison = comparisonPanel(period);
   if (comparison) root.append(comparison);
-  root.append(forecastPanel(anchor, period));
   root.append(cumulativeEvidence(rows, anchor, totals, ledger?.openingBalanceKrw));
+  root.append(forecastPanel(anchor, period));
 }
