@@ -11,7 +11,7 @@ import { renderDashboard } from "./sections.js?v=20261211-historical-ad-data";
 import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-network-tab";
 import { bindMonthlyNetworkMix, mergeNetworkArchive } from "./monthly-network-mix.js?v=20261211-historical-ad-data";
 import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-japan-history";
-import { renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-cumulative-profit";
+import { renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-cumulative-totals";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");

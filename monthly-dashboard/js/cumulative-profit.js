@@ -20,7 +20,13 @@ export function historicalProfit(ledger) {
       status: info.sourceStates?.finance_close?.status === "latest" ? "마감 반영" : "확인분",
     }];
   }).sort((a, b) => a.date.localeCompare(b.date));
-  return { rows, anchor: rows.filter((row) => valid(row.balance)).at(-1) ?? null };
+  const anchor = rows.filter((row) => valid(row.balance)).at(-1) ?? null;
+  const throughAnchor = anchor ? rows.filter((row) => row.date <= anchor.date) : [];
+  const totals = anchor ? {
+    revenue: throughAnchor.reduce((total, row) => total + (row.revenue ?? 0), 0),
+    spend: throughAnchor.reduce((total, row) => total + (row.spend ?? 0), -(ledger.openingBalanceKrw ?? 0)),
+  } : null;
+  return { rows, anchor, totals };
 }
 
 export function projectRunRate(period) {
@@ -140,14 +146,17 @@ function forecastPanel(anchor, period) {
 }
 
 export function renderCumulativeProfit(root, country, ledger, period, japaneseHistory) {
-  const { rows, anchor } = historicalProfit(ledger);
+  const { rows, anchor, totals } = historicalProfit(ledger);
   const region = country === "JP" ? "일본" : "한국";
-  const latest = rows.at(-1)?.date;
   const header = element("div", "", "section-heading");
   header.append(element("h2", region + " 누적 손익"));
   const summary = element("div", "", "monthly-key summary-headline");
   summary.append(
     metric("누적 손익 기준점", anchor?.balance, anchor ? `${dateLabel(anchor.date)}까지 · 기존 원장 확인분` : "일본 운영비 전체 대사 전"),
+    ...(totals ? [
+      metric("누적 확인 매출", totals.revenue, `${dateLabel(anchor.date)}까지`),
+      metric("누적 확인 지출", totals.spend, `${dateLabel(anchor.date)}까지 · 기초 손익 반영`),
+    ] : []),
     metric("최근 잠정 손익", period?.profit, period ? `${dateLabel(period.from)}~${dateLabel(period.through)}` : "매출·지출 공통기간 미확인"),
   );
   root.replaceChildren(header, summary);
