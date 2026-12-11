@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>황금거위 월간 운영</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23171815'/%3E%3Ctext x='16' y='20' text-anchor='middle' font-size='10' fill='white'%3EGG%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=20261211-network-tab">
+  <link rel="stylesheet" href="./styles.css?v=20261211-monthly-daily-tables">
   <link rel="stylesheet" href="./report-navigation.css?v=20261211">
   <script type="module" src="./js/report-navigation.js?v=20261211"></script>
 </head>
@@ -107,15 +107,66 @@
     </div>
 
     <div data-monthly-panel="revenue" hidden>
-      <section id="revenue" class="dashboard-section" aria-labelledby="revenue-title"><div class="section-heading"><h2 id="revenue-title">매출</h2></div><div id="source-revenue" class="monthly-source-flow"></div><div data-section-body></div></section>
+      <section id="revenue" class="dashboard-section" aria-labelledby="revenue-title"><div class="section-heading"><h2 id="revenue-title">매출</h2></div><div id="source-revenue" class="monthly-source-flow"></div><div data-section-body></div>
+        <section class="monthly-daily-table" aria-labelledby="monthly-daily-revenue-title">
+          <h3 id="monthly-daily-revenue-title">일별 매출</h3>
+          <p class="monthly-status">전체 광고 형식 기준입니다. 확인된 원천만 합산하며 기존 앱 광고 합계는 직접 AdMob·MAX와 중복 합산하지 않습니다.</p>
+          <div class="finance-schedule-scroll" role="region" aria-labelledby="monthly-daily-revenue-title" tabindex="0">
+            <table class="finance-schedule">
+              <thead><tr><th scope="col">날짜</th><th scope="col">확인 매출</th><th scope="col">MAX</th><th scope="col">직접 AdMob</th><th scope="col">기존 앱 광고</th><th scope="col">애드조</th><th scope="col">CPX</th><th scope="col">TNK</th></tr></thead>
+              <tbody id="daily-revenue-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
     </div>
 
     <div data-monthly-panel="spend" hidden>
-      <section id="spend" class="dashboard-section" aria-labelledby="spend-title"><div class="section-heading"><h2 id="spend-title">지출</h2></div><div id="source-spend" class="monthly-source-flow"></div><div data-section-body></div></section>
+      <section id="spend" class="dashboard-section" aria-labelledby="spend-title"><div class="section-heading"><h2 id="spend-title">지출</h2></div><div id="source-spend" class="monthly-source-flow"></div><div data-section-body></div>
+        <section class="monthly-daily-table" aria-labelledby="monthly-daily-spend-title">
+          <h3 id="monthly-daily-spend-title">일별 지출</h3>
+          <p class="monthly-status">확인된 항목의 합계입니다. 청구일을 확인할 수 없는 월 비용은 위 월 합계에 표시합니다.</p>
+          <div class="finance-schedule-scroll" role="region" aria-labelledby="monthly-daily-spend-title" tabindex="0">
+            <table class="finance-schedule">
+              <thead><tr><th scope="col">날짜</th><th scope="col">확인 지출</th><th scope="col">Google Ads</th><th scope="col">포인트 순비용</th><th scope="col">TNK 유입비</th><th scope="col">기타 광고비</th><th scope="col">서버비</th><th scope="col">경품비</th></tr></thead>
+              <tbody id="daily-spend-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
     </div>
 
     <div data-monthly-panel="ads" hidden>
-      <section id="ad-efficiency" class="dashboard-section" aria-labelledby="ad-title"><div class="section-heading"><h2 id="ad-title">광고 효과</h2></div><div id="monthly-ads"></div><div data-section-body></div></section>
+      <section id="ad-efficiency" class="dashboard-section" aria-labelledby="ad-title"><div class="section-heading"><h2 id="ad-title">광고 효과</h2></div><div id="monthly-ads"></div><div data-section-body></div>
+        <section class="monthly-daily-table" aria-labelledby="monthly-daily-effect-title">
+          <h3 id="monthly-daily-effect-title">일별 광고 효과</h3>
+          <h4 id="monthly-daily-acquisition-title">Google Ads · 회원 유입</h4>
+          <div class="finance-schedule-scroll" role="region" aria-labelledby="monthly-daily-acquisition-title" tabindex="0">
+            <table class="finance-schedule">
+              <thead><tr><th scope="col">날짜</th><th scope="col">광고비</th><th scope="col">광고 노출</th><th scope="col">설치</th><th scope="col">설치당 비용</th></tr></thead>
+              <tbody id="daily-acquisition-rows"></tbody>
+            </table>
+          </div>
+          <div class="monthly-daily-ad-heading">
+            <h4 id="monthly-daily-placement-title">앱 광고 · AdMob과 MAX</h4>
+            <label for="monthly-daily-ad-format">광고 형식</label>
+            <select id="monthly-daily-ad-format">
+              <option value="iv">전면</option><option value="rv">보상형</option><option value="banner">배너</option><option value="all">전면+보상형</option>
+            </select>
+          </div>
+          <p class="monthly-status">노출률은 각 원천의 노출 ÷ 요청이고 eCPM은 노출 1,000회당 US$ 수익입니다. 전면+보상형은 두 형식이 모두 있는 날짜만 합산합니다.</p>
+          <div class="finance-schedule-scroll" role="region" aria-labelledby="monthly-daily-placement-title" tabindex="0">
+            <table class="finance-schedule">
+              <thead>
+                <tr><th scope="col" rowspan="2">날짜</th><th scope="colgroup" colspan="4">직접 AdMob</th><th scope="colgroup" colspan="4">MAX</th></tr>
+                <tr><th scope="col">요청</th><th scope="col">노출</th><th scope="col">요청 대비 노출률</th><th scope="col">eCPM</th>
+                    <th scope="col">요청</th><th scope="col">노출</th><th scope="col">요청 대비 노출률</th><th scope="col">eCPM</th></tr>
+              </thead>
+              <tbody id="monthly-daily-ad-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
     </div>
 
     <div data-monthly-panel="networks" hidden>
@@ -181,6 +232,6 @@
     </div>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script type="module" src="./js/app.js?v=20261211-network-tab"></script>
+  <script type="module" src="./js/app.js?v=20261211-monthly-daily-tables"></script>
 </body>
 </html>

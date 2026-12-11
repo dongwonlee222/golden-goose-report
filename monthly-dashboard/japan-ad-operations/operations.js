@@ -1,4 +1,4 @@
-import { buildDailyOperatingLedger, operatingDates, renderDailyOperatingLedger } from "./daily-ledger.js?v=20261211-korea-campaign";
+import { buildDailyOperatingLedger, operatingDates, renderDailyOperatingLedger } from "./daily-ledger.js?v=20261211-shared-daily-rows";
 import { mergePublicOperations, includeLedgerParticipation } from "../js/monthly-operations.js?v=20261211-participation-ledger";
 import { registeredLedgerRows } from "../js/registered-ledger.js?v=20261211-registered";
 

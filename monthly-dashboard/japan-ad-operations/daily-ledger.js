@@ -67,7 +67,7 @@ export function buildDailyOperatingLedger(dates, country, operations, sources) {
         impressions: historical.google_ads_impressions,
         cpaKrw: historical.google_ads_cpa_krw,
       } : null;
-      byDate.set(row.d, { date: row.d, revenueTotal, spendTotal, revenues, costs, ads: row.ads ?? historicalAds });
+      byDate.set(row.d, { date: row.d, revenueTotal, spendTotal, revenues, costs, ads: historicalAds ?? row.ads });
     }
   }
   return dates.map(date => byDate.get(date) ?? {
@@ -79,7 +79,7 @@ const money = value => numeric(value) ? formatKrw(value) : "미집계";
 const number = value => numeric(value) ? count.format(value) : "미집계";
 const revenueText = value => value ? formatRevenueWithUsd(value.krw, value.usd ?? null, value.hasWonSource) : "미집계";
 
-function replaceRows(id, rows, getCells) {
+export function replaceDailyRows(id, rows, getCells) {
   const body = document.getElementById(id);
   body.replaceChildren(...[...rows].reverse().map(row => {
     const tr = document.createElement("tr");
@@ -103,15 +103,19 @@ export function renderDailyOperatingLedger(rows) {
   document.getElementById("daily-finance-basis").textContent =
     "전체 광고 형식 기준입니다. 확인된 항목만 합산하며 달러 원천은 1달러당 " + money(USD_TO_KRW_REFERENCE)
     + "을 적용합니다. 월 단위로만 확인된 비용은 월간판에서 볼 수 있습니다.";
-  replaceRows("daily-revenue-rows", rows, row => [
+  renderDailyOperatingRows(rows);
+}
+
+export function renderDailyOperatingRows(rows) {
+  replaceDailyRows("daily-revenue-rows", rows, row => [
     money(row.revenueTotal),
     ...revenueColumns.map(([label]) => revenueText(row.revenues.get(label))),
   ]);
-  replaceRows("daily-spend-rows", rows, row => [
+  replaceDailyRows("daily-spend-rows", rows, row => [
     money(row.spendTotal),
     ...costColumns.map(label => money(row.costs.get(label))),
   ]);
-  replaceRows("daily-acquisition-rows", rows, ({ ads }) => [
+  replaceDailyRows("daily-acquisition-rows", rows, ({ ads }) => [
     money(ads?.costKrw), number(ads?.impressions), number(ads?.installs ?? ads?.installations), money(ads?.costPerInstallKrw ?? ads?.cpaKrw),
   ]);
 }

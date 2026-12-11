@@ -472,3 +472,13 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 .monthly-network-mix h3 { margin: 1.5rem 0 .5rem; }
 .monthly-network-mix .finance-schedule th, .monthly-network-mix .finance-schedule td { white-space: nowrap; }
 .monthly-network-mix .monthly-network-daily th:first-child { position: sticky; left: 0; background: #f8f7f4; }
+
+.monthly-daily-table { margin-top: 1.5rem; }
+.monthly-daily-table h3 { margin-bottom: .55rem; }
+.monthly-daily-table h4 { margin: .85rem 0 .45rem; }
+.monthly-daily-table .finance-schedule th, .monthly-daily-table .finance-schedule td { white-space: nowrap; }
+.monthly-daily-table .finance-schedule tbody th { position: sticky; left: 0; background: #f8f7f4; }
+.monthly-daily-table .finance-schedule-scroll { margin: .6rem 0 1rem; }
+.monthly-daily-ad-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; margin-top: 1.1rem; }
+.monthly-daily-ad-heading h4 { margin: 0; flex: 1 1 13rem; }
+.monthly-daily-ad-heading select { padding: .4rem; min-height: 2.4rem; font: inherit; }

@@ -1,3 +1,4 @@
+import { bindMonthlyDailyTables } from "./monthly-daily-tables.js?v=20261211-monthly-daily-tables";
 import { renderSourceCharts } from "./source-charts.js?v=20261211-operations-areas-v2";
 import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-korea-campaign";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
@@ -19,6 +20,7 @@ const monthSelect = document.querySelector("#month-select");
 const countryTabs = [...document.querySelectorAll("[data-country]")];
 const operationsBlock = document.querySelector("#monthly-operations");
 const renderNetworkMix = bindMonthlyNetworkMix(document.querySelector("#network-mix"));
+const renderMonthlyDailyTables = bindMonthlyDailyTables();
 const initial = new URLSearchParams(window.location.search);
 let legacyJapan = initial.get("country") === "JP" && (initial.get("view") === "legacy-jp" || window.location.hash === "#jp-reconciled");
 
@@ -115,6 +117,9 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
           ? [{ date, ...source.admobTrafficReference.JP }] : [])
       : [];
     showFinanceCoverage(coverage, selection.month, trafficReference);
+    renderMonthlyDailyTables(operationalMonthRows, selection, {
+      books: payload, affiliates: supplemental, db: dbActuals, ads: googleAds, registered: registrations,
+    });
     renderSupplementalMetrics(supplemental, selection, selectedLedger?.days?.at(-1)?.date);
     renderWeeklyEcpm(payload, selection.country);
     renderFinanceOverview(payload, selection);
