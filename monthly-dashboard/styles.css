@@ -311,6 +311,20 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
   color: var(--ink);
   font-weight: 800;
 }
+.evidence-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.evidence-option input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.cumulative-evidence tr:has(input:not(:checked)) > * { color: var(--muted); text-decoration: line-through; }
+.evidence-combined {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #faf8f4;
+}
+.evidence-combined p { display: grid; gap: 4px; margin: 0; }
+.evidence-combined span { font-size: 13px; color: var(--muted); }
+.evidence-combined strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.evidence-reset {
+  min-height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: #fff; color: var(--ink); font-size: 13px; cursor: pointer;
+}
 @media(max-width:600px) { .finance-overview { padding: 18px 14px; } .finance-bridge { grid-template-columns: repeat(2,minmax(0,1fr)); } .finance-bridge strong { font-size: 19px; } }
 
 .workspace[data-view="JP-legacy"] :is(.scope .eyebrow, .month-controls, .monthly-tabs, [data-monthly-panel], .page-status, .dashboard-section, #weekly-ecpm, #finance-overview, #monthly-operations) {

@@ -274,6 +274,12 @@ function metric(title, amount, note) {
   return box;
 }
 
+function signedMoney(amount) {
+  if (!valid(amount)) return "미집계";
+  const formatted = money(Math.abs(amount));
+  return formatted === "0원" ? formatted : `${amount > 0 ? "+" : "−"}${formatted}`;
+}
+
 function cumulativeEvidence(rows, anchor, totals, openingBalance) {
   const section = element("section", "", "summary-section");
   section.append(element("h3", "누적 매출·지출 근거"));
@@ -285,17 +291,28 @@ function cumulativeEvidence(rows, anchor, totals, openingBalance) {
   const revenue = mergeAmounts(...included.map((row) => row.revenueItems));
   const costs = mergeAmounts(...included.map((row) => row.costItems),
     openingBalance ? { "기초 손익 반영": -openingBalance } : {});
+  const selections = [];
   const figures = (names, items, total, title, direction) => {
-    const signed = (amount) => {
-      if (!valid(amount)) return "미집계";
-      const impact = amount * direction;
-      return impact === 0 ? "0원" : `${impact > 0 ? "+" : "−"}${money(Math.abs(impact))}`;
-    };
-    const cells = [...new Set([...names, ...Object.keys(items)])].map((name) => [name, signed(items[name])]);
+    const entries = [...new Set([...names, ...Object.keys(items)])].map((name) => [name, items[name]]);
     const remaining = total - sum(Object.values(items));
-    if (Math.abs(remaining) >= 0.5) cells.push(["기타·월 원장 조정", signed(remaining)]);
-    cells.push([title + " 합계", signed(total)]);
-    return table([title,"누적 금액"], cells, title + "별 누적 금액");
+    if (Math.abs(remaining) >= 0.5) entries.push(["기타·월 원장 조정", remaining]);
+    const cells = entries.map(([name, amount]) => [name, signedMoney(amount * direction)]);
+    cells.push([title + " 합계", signedMoney(total * direction)]);
+    const view = table([title, "누적 금액"], cells, title + "별 누적 금액");
+    const body = view.querySelector("tbody");
+    const controls = entries.flatMap(([name, amount], index) => {
+      if (!valid(amount)) return [];
+      const row = body.rows[index];
+      const label = element("label", "", "evidence-option");
+      const input = element("input");
+      input.type = "checkbox";
+      input.checked = true;
+      label.append(input, element("span", name));
+      row.cells[0].replaceChildren(label);
+      return [{ input, amount }];
+    });
+    selections.push({ controls, direction, total, subtotal: body.rows[entries.length].cells[1] });
+    return view;
   };
   const details = element("div", "", "cumulative-evidence");
   details.append(
@@ -303,6 +320,30 @@ function cumulativeEvidence(rows, anchor, totals, openingBalance) {
       .concat("직접 AdMob", "MAX", "애드조", "CPX", "TNK"), revenue, totals.revenue, "매출", 1),
     figures(Object.values(originalCosts), costs, totals.spend, "지출", -1),
   );
+  const combined = element("div", "", "evidence-combined");
+  const result = element("p");
+  result.setAttribute("role", "status");
+  const balance = element("strong");
+  result.append(element("span", "선택 항목 합산 손익"), balance);
+  const reset = element("button", "모두 포함", "evidence-reset");
+  reset.type = "button";
+  combined.append(result, reset);
+  const refresh = () => {
+    const includedTotals = selections.map(({ controls, direction, total, subtotal }) => {
+      const excluded = sum(controls.filter(({ input }) => !input.checked).map(({ amount }) => amount));
+      const selected = (total - excluded) * direction;
+      subtotal.textContent = signedMoney(selected);
+      return selected;
+    });
+    balance.textContent = signedMoney(sum(includedTotals));
+  };
+  const controls = selections.flatMap((selection) => selection.controls);
+  details.addEventListener("change", refresh);
+  reset.addEventListener("click", () => {
+    controls.forEach(({ input }) => { input.checked = true; });
+    refresh();
+  });
+  refresh();
   const sources = element("p", "", "summary-note");
   const daily = element("a", "일별 원장", "monthly-inline-link");
   daily.href = "#daily-ledger";
@@ -310,7 +351,7 @@ function cumulativeEvidence(rows, anchor, totals, openingBalance) {
   operations.href = "./japan-ad-operations/";
   sources.append(daily, document.createTextNode(" · "), operations);
   section.append(element("p", `${dateLabel(anchor.date)}까지 · 상단 누적 손익과 동일 기준`, "summary-note"),
-    element("p", "금액의 부호는 손익에 더해지는 금액(+)과 차감되는 금액(−)을 뜻합니다.", "summary-note"),
+    element("p", "체크를 바꾸면 이 영역의 합계만 다시 계산합니다. 미집계 항목은 계산에서 빠집니다.", "summary-note"),
   );
   if (valid(revenue[historicAppAds])) {
     section.append(element("p", "기존 앱 광고 정산 수익은 11월 17일까지 기존 월 원장에 기록된 앱 광고 매출입니다. 이후 직접 AdMob과 MAX 수익은 각각 표시합니다.", "summary-note"));
@@ -319,7 +360,7 @@ function cumulativeEvidence(rows, anchor, totals, openingBalance) {
     section.append(element("p", "이전 AdMob 수익은 11월 17일까지 일본 노출에서 발생한 광고 수익 추정치입니다.", "summary-note"));
   }
   section.append(element("p", "MAX 수입에는 MAX에서 송출한 Google Bidding 수익이 포함됩니다.", "summary-note"),
-    details, sources);
+    details, combined, sources);
   return section;
 }
 
