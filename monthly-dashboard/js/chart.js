@@ -1,6 +1,7 @@
 import { formatDate } from "./format.js?v=20260907-2";
 
 const FONT_FAMILY = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+const compactWon = new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: 1 });
 
 function finite(value) {
   return value !== null && value !== undefined && Number.isFinite(Number(value));
@@ -22,7 +23,7 @@ function emptyChart(container) {
   container.append(empty);
 }
 
-function chartOptions(valueFormatter, tooltipDetail, rows, zeroLine) {
+function chartOptions(valueFormatter, tooltipDetail, rows, zeroLine, secondaryAxis) {
   return {
     responsive: true,
     maintainAspectRatio: false,
@@ -42,6 +43,7 @@ function chartOptions(valueFormatter, tooltipDetail, rows, zeroLine) {
     },
     scales: {
       x: {
+        ...(secondaryAxis && { offset: true }),
         grid: { display: false },
         ticks: { color: "#685d50", font: { family: FONT_FAMILY, size: 12 }, maxTicksLimit: 8 },
         border: { color: "#ded3c2" },
@@ -54,6 +56,17 @@ function chartOptions(valueFormatter, tooltipDetail, rows, zeroLine) {
         ticks: { color: "#685d50", font: { family: FONT_FAMILY, size: 12 } },
         border: { display: false },
       },
+      ...(secondaryAxis && {
+        ySecondary: {
+          type: "linear",
+          position: "right",
+          beginAtZero: true,
+          grid: { drawOnChartArea: false },
+          ticks: { color: "#455d73", font: { family: FONT_FAMILY, size: 12 },
+            callback: (value) => compactWon.format(value) },
+          border: { display: false },
+        },
+      }),
     },
   };
 }
@@ -79,7 +92,7 @@ function renderAccessiblePoints(container, chart, rows, series, valueFormatter) 
   container.append(controls);
 }
 
-function renderChart(container, { rows, series, valueFormatter, label, type, tooltipDetail, zeroLine }) {
+function renderChart(container, { rows, series, valueFormatter, label, type, tooltipDetail, zeroLine, secondaryAxis }) {
   container.__chart?.destroy();
   container.replaceChildren();
   const hasValues = rows.some((row) => series.some((item) => finite(row[item.key])));
@@ -99,10 +112,13 @@ function renderChart(container, { rows, series, valueFormatter, label, type, too
     data: {
       labels: rows.map((row) => row.date),
       datasets: series.map((item) => ({
+        type: item.type ?? type,
+        yAxisID: item.axis ?? "y",
+        order: item.type === "bar" ? 1 : 0,
         label: item.label,
         data: rows.map((row) => finite(row[item.key]) ? Number(row[item.key]) : null),
         borderColor: item.color,
-        backgroundColor: type === "bar" ? `${item.color}bb` : item.color,
+        backgroundColor: (item.type ?? type) === "bar" ? `${item.color}bb` : item.color,
         pointBackgroundColor: "#fff",
         pointBorderColor: item.color,
         pointRadius: 3,
@@ -113,7 +129,7 @@ function renderChart(container, { rows, series, valueFormatter, label, type, too
         tension: .22,
       })),
     },
-    options: chartOptions(valueFormatter, tooltipDetail, rows, zeroLine),
+    options: chartOptions(valueFormatter, tooltipDetail, rows, zeroLine, secondaryAxis),
   });
   container.__chart = chart;
   renderAccessiblePoints(container, chart, rows, series, valueFormatter);

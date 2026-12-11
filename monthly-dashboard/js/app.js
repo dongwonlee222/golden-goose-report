@@ -12,7 +12,7 @@ import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipat
 import { bindMonthlyNetworkMix, mergeNetworkArchive } from "./monthly-network-mix.js?v=20261211-historical-ad-data";
 import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-japan-history";
 import { adCostComparison, consolidatedHistorical, historicalProfit, mergeCountryDays, parseJapanReconciled,
-  renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-evidence-selection";
+  renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-monthly-profit-bars";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");
