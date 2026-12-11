@@ -225,10 +225,11 @@ export function profitTrend(rows) {
   });
 }
 
-function profitChart(section, title, rows, actualKey, scenarioKey, periodLabel) {
+function cumulativeProfitChart(section, rows) {
+  const title = "월별 누적 손익 추이";
   const series = [
-    { key: actualKey, label: `${periodLabel} 손익`, color: "#8e5420" },
-    { key: scenarioKey, label: `${periodLabel} 손익 · 확인 광고비 제외`, color: "#17685d", borderDash: [6, 4] },
+    { key: "balance", label: "누적 손익", color: "#8e5420" },
+    { key: "balanceWithoutAds", label: "누적 손익 · 확인 광고비 제외", color: "#17685d", borderDash: [6, 4] },
   ];
   const legend = element("ul", "", "source-chart-legend");
   for (const item of series) {
@@ -466,13 +467,10 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
   if (rows.length) {
     const history = element("section", "", "summary-section cumulative-history");
     history.append(element("h3", "월별 손익과 누적 추이"), element("p",
-      "광고비 제외는 매출·기타 비용을 그대로 두고, 확인된 Google Ads·TNK 유입비·기타 광고비를 손익에 더한 가정입니다. 월별 그래프는 광고비 미확인 월을 비워 두고, 누적 그래프는 확인된 광고비를 차례로 더합니다.", "summary-note"));
+      "광고비 제외는 매출·기타 비용을 그대로 두고, 확인된 Google Ads·TNK 유입비·기타 광고비를 손익에 더한 가정입니다. 월별 표에서 광고비가 확인되지 않은 달은 미집계로 표시합니다.", "summary-note"));
     const trend = profitTrend(rows);
     root.append(history);
-    if (anchor) {
-      profitChart(history, "월별 누적 손익 추이", trend, "balance", "balanceWithoutAds", "누적");
-    }
-    profitChart(history, "월 손익 추이", trend, "profit", "profitWithoutAds", "월");
+    if (anchor) cumulativeProfitChart(history, trend);
     history.append(table(["월", "매출", "지출", "월 손익", "확인 광고비 제외 손익", "누적 손익", "기준일"],
       [...trend].reverse().map((row) => [formatMonth(row.month), money(row.revenue), money(row.spend),
         money(row.profit), money(row.profitWithoutAds),
