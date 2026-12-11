@@ -240,42 +240,38 @@ function metric(title, amount, note) {
   return box;
 }
 
-function monthlyEvidence(rows) {
+function cumulativeEvidence(rows, anchor, totals, openingBalance) {
   const section = element("section", "", "summary-section");
-  section.append(element("h3", "월별 매출·지출 근거"));
-  const label = element("label", "근거를 볼 월 ");
-  const select = element("select");
-  for (const row of [...rows].reverse()) {
-    const option = element("option", formatMonth(row.month));
-    option.value = row.month;
-    select.append(option);
+  section.append(element("h3", "누적 매출·지출 근거"));
+  if (!anchor || !totals) {
+    section.append(element("p", "누적 손익 기준이 확인되면 항목별 근거를 표시합니다.", "summary-note"));
+    return section;
   }
-  label.append(select);
+  const included = rows.filter((row) => row.date <= anchor.date);
+  const revenue = mergeAmounts(...included.map((row) => row.revenueItems));
+  const costs = mergeAmounts(...included.map((row) => row.costItems),
+    openingBalance ? { "기초 손익 반영": -openingBalance } : {});
+  const figures = (names, items, total, title) => {
+    const cells = [...new Set([...names, ...Object.keys(items)])].map((name) => [name, money(items[name])]);
+    const remaining = total - sum(Object.values(items));
+    if (Math.abs(remaining) >= 0.5) cells.push(["기타·월 원장 조정", money(remaining)]);
+    cells.push(["합계", money(total)]);
+    return table([title,"누적 금액"], cells, title + "별 누적 금액");
+  };
   const details = element("div", "", "cumulative-evidence");
-  function update() {
-    const entry = rows.find((row) => row.month === select.value);
-    const figures = (names, items, total, title) => {
-      const cells = [...new Set([...names, ...Object.keys(items)])].map((name) => [name, money(items[name])]);
-      const remaining = (total ?? 0) - sum(Object.values(items));
-      if (valid(total) && Math.abs(remaining) >= 0.5) cells.push(["기타·월 원장 조정", money(remaining)]);
-      cells.push(["합계", money(total)]);
-      return table([title,"금액"], cells, title + "별 금액");
-    };
-    details.replaceChildren(
-      figures(["앱 광고 통합 원장","직접 AdMob","MAX","애드조","CPX","TNK"], entry.revenueItems ?? {}, entry.revenue, "매출 원천"),
-      figures(Object.values(originalCosts), entry.costItems ?? {}, entry.spend, "지출 항목"),
-    );
-  }
-  select.addEventListener("change", update);
-  update();
+  details.append(
+    figures(["앱 광고 통합 원장","직접 AdMob","MAX","애드조","CPX","TNK"], revenue, totals.revenue, "매출 원천"),
+    figures(Object.values(originalCosts), costs, totals.spend, "지출 항목"),
+  );
   const sources = element("p", "", "summary-note");
   const daily = element("a", "일별 원장", "monthly-inline-link");
   daily.href = "#daily-ledger";
   const operations = element("a", "광고 운영·매체별 상세", "monthly-inline-link");
   operations.href = "./japan-ad-operations/";
   sources.append(daily, document.createTextNode(" · "), operations);
-  section.append(element("p", "MAX 수입에는 MAX 내부 Google Bidding이 포함됩니다. 항목별 비용은 포인트·광고비 원장과 월 청구액을 사용합니다.", "summary-note"),
-    label, details, sources);
+  section.append(element("p", `${dateLabel(anchor.date)}까지 · 상단 누적 손익과 동일 기준`, "summary-note"),
+    element("p", "MAX 수입에는 MAX 내부 Google Bidding이 포함됩니다. 항목별 비용은 포인트·광고비 원장과 월 청구액을 사용합니다.", "summary-note"),
+    details, sources);
   return section;
 }
 
@@ -451,5 +447,5 @@ export function renderCumulativeProfit(root, country, ledger, period, japaneseHi
   const comparison = comparisonPanel(period);
   if (comparison) root.append(comparison);
   root.append(forecastPanel(anchor, period));
-  if (rows.length) root.append(monthlyEvidence(rows));
+  root.append(cumulativeEvidence(rows, anchor, totals, ledger?.openingBalanceKrw));
 }
