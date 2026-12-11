@@ -156,10 +156,22 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
     : [["월 원장 매출", money(historicalRevenue)]]);
 
   const spending = summarySection("지출 구성", "#spend");
+  const spendingDays = coverage.rows.filter((row) => row.costs.length);
   const costs = new Map();
-  coverage.rows.forEach((row) => row.costs.forEach(([label, amount]) => costs.set(label, (costs.get(label) ?? 0) + amount)));
-  if (costs.size) spending.append(element("p", "선택 월에 확인된 지출 항목의 합계입니다.", "summary-note"));
-  summaryRows(spending, costs.size ? [...costs].sort(([, a], [, b]) => b - a).map(([label, value]) => [label, money(value)])
+  for (const { d: date, costs: dailyCosts } of spendingDays) {
+    for (const [label, amount] of dailyCosts) {
+      const total = costs.get(label)?.total ?? 0;
+      costs.set(label, { total: total + amount, through: date });
+    }
+  }
+  if (spendingDays.length) {
+    const first = shortDate(spendingDays[0].d);
+    const last = shortDate(spendingDays.at(-1).d);
+    const period = first === last ? first : `${first}~${last}`;
+    spending.append(element("p", `지출 집계 기간 ${period} · ${spendingDays.length}일`, "summary-note"));
+  }
+  summaryRows(spending, costs.size ? [...costs].sort(([, a], [, b]) => b.total - a.total)
+    .map(([label, { total, through }]) => [label, money(total), `${shortDate(through)}까지`])
     : [["월 원장 지출", money(historicalSpend)]]);
 
   const networks = summarizeNetworks(rows);
