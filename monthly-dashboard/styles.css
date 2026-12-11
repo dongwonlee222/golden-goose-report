@@ -298,6 +298,13 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
 .finance-schedule { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 12px; text-align: left; }
 .finance-schedule th,.finance-schedule td { padding: 13px 12px; border-bottom: 1px solid var(--line-soft); line-height: 1.6; vertical-align: top; }
 .finance-schedule th { color: var(--muted); background: #faf8f4; }
+.cumulative-evidence .finance-schedule { min-width: 0; }
+.cumulative-evidence .finance-schedule th:first-child { overflow-wrap: anywhere; }
+.cumulative-evidence .finance-schedule :is(th, td):last-child {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 @media(max-width:600px) { .finance-overview { padding: 18px 14px; } .finance-bridge { grid-template-columns: repeat(2,minmax(0,1fr)); } .finance-bridge strong { font-size: 19px; } }
 
 .workspace[data-view="JP-legacy"] :is(.scope .eyebrow, .month-controls, .monthly-tabs, [data-monthly-panel], .page-status, .dashboard-section, #weekly-ecpm, #finance-overview, #monthly-operations) {
