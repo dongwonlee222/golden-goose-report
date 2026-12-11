@@ -1,4 +1,4 @@
-import { renderLineChart } from "./chart.js?v=20261211-monthly-profit-bars";
+import { renderLineChart } from "./chart.js?v=20261211-profit-zero-axis";
 import { formatKrw, formatMonth } from "./format.js?v=20261210-revenue-original";
 
 const valid = Number.isFinite;
@@ -233,19 +233,26 @@ function cumulativeProfitChart(section, rows) {
   const series = [
     { key: "balance", label: "누적 손익", color: "#8e5420" },
     { key: "balanceWithoutAds", label: "누적 손익 · 확인 광고비 제외", color: "#17685d", borderDash: [6, 4] },
-    { key: "profit", label: "월 손익", color: "#527594", type: "bar", axis: "ySecondary" },
+    { key: "profit", label: "월 손익", color: "#527594", type: "bar" },
   ];
   const legend = element("ul", "", "source-chart-legend");
   for (const item of series) {
     const line = element("span");
     line.style.borderTop = `${item.type === "bar" ? 8 : 2}px ${item.borderDash ? "dashed" : "solid"} ${item.color}`;
     const label = element("li");
-    label.append(line, document.createTextNode(`${item.label} (${item.axis ? "오른쪽" : "왼쪽"} 축)`));
+    label.append(line, document.createTextNode(item.label));
     legend.append(label);
+  }
+  const latest = rows.findLast((row) => valid(row.profit));
+  if (latest) {
+    const amount = element("p", "", "summary-note");
+    amount.append(element("strong", `${formatMonth(latest.month)} 월 손익 ${money(latest.profit)}`),
+      document.createTextNode(` · ${dateLabel(latest.date)} 기준`));
+    section.append(amount);
   }
   const graph = element("div", "", "cumulative-profit-chart");
   section.append(legend, graph);
-  renderLineChart(graph, { rows, series, valueFormatter: formatKrw, label: title, zeroLine: true, secondaryAxis: true });
+  renderLineChart(graph, { rows, series, valueFormatter: formatKrw, label: title, zeroLine: true });
 }
 
 function table(headers, rows, title) {

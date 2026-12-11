@@ -23,7 +23,7 @@ function emptyChart(container) {
   container.append(empty);
 }
 
-function chartOptions(valueFormatter, tooltipDetail, rows, zeroLine, secondaryAxis) {
+function chartOptions(valueFormatter, tooltipDetail, rows, zeroLine, mixedBars) {
   return {
     responsive: true,
     maintainAspectRatio: false,
@@ -43,7 +43,7 @@ function chartOptions(valueFormatter, tooltipDetail, rows, zeroLine, secondaryAx
     },
     scales: {
       x: {
-        ...(secondaryAxis && { offset: true }),
+        ...(mixedBars && { offset: true }),
         grid: { display: false },
         ticks: { color: "#685d50", font: { family: FONT_FAMILY, size: 12 }, maxTicksLimit: 8 },
         border: { color: "#ded3c2" },
@@ -53,20 +53,12 @@ function chartOptions(valueFormatter, tooltipDetail, rows, zeroLine, secondaryAx
         grid: { color: zeroLine
           ? (context) => context.tick?.value === 0 ? "#685d50" : "rgba(104, 93, 80, 0.10)"
           : "rgba(104, 93, 80, 0.10)" },
-        ticks: { color: "#685d50", font: { family: FONT_FAMILY, size: 12 } },
+        ticks: {
+          color: "#685d50", font: { family: FONT_FAMILY, size: 12 },
+          ...(mixedBars && { callback: (value) => compactWon.format(value) }),
+        },
         border: { display: false },
       },
-      ...(secondaryAxis && {
-        ySecondary: {
-          type: "linear",
-          position: "right",
-          beginAtZero: true,
-          grid: { drawOnChartArea: false },
-          ticks: { color: "#455d73", font: { family: FONT_FAMILY, size: 12 },
-            callback: (value) => compactWon.format(value) },
-          border: { display: false },
-        },
-      }),
     },
   };
 }
@@ -92,7 +84,7 @@ function renderAccessiblePoints(container, chart, rows, series, valueFormatter) 
   container.append(controls);
 }
 
-function renderChart(container, { rows, series, valueFormatter, label, type, tooltipDetail, zeroLine, secondaryAxis }) {
+function renderChart(container, { rows, series, valueFormatter, label, type, tooltipDetail, zeroLine }) {
   container.__chart?.destroy();
   container.replaceChildren();
   const hasValues = rows.some((row) => series.some((item) => finite(row[item.key])));
@@ -113,7 +105,6 @@ function renderChart(container, { rows, series, valueFormatter, label, type, too
       labels: rows.map((row) => row.date),
       datasets: series.map((item) => ({
         type: item.type ?? type,
-        yAxisID: item.axis ?? "y",
         order: item.type === "bar" ? 1 : 0,
         label: item.label,
         data: rows.map((row) => finite(row[item.key]) ? Number(row[item.key]) : null),
@@ -129,7 +120,8 @@ function renderChart(container, { rows, series, valueFormatter, label, type, too
         tension: .22,
       })),
     },
-    options: chartOptions(valueFormatter, tooltipDetail, rows, zeroLine, secondaryAxis),
+    options: chartOptions(valueFormatter, tooltipDetail, rows, zeroLine,
+      type === "line" && series.some((item) => item.type === "bar")),
   });
   container.__chart = chart;
   renderAccessiblePoints(container, chart, rows, series, valueFormatter);
