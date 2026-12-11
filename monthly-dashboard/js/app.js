@@ -10,7 +10,7 @@ import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-late-led
 import { renderDashboard } from "./sections.js?v=20261211-historical-ad-data";
 import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-network-tab";
 import { bindMonthlyNetworkMix, mergeNetworkArchive } from "./monthly-network-mix.js?v=20261211-historical-ad-data";
-import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-spend-period";
+import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-point-expiry";
 
 const status = document.querySelector("#page-status");
 const workspace = document.querySelector(".workspace");

@@ -55,6 +55,21 @@ function summaryRows(section, rows) {
   section.append(list);
 }
 
+function coveragePeriod(days) {
+  const first = shortDate(days[0].d);
+  const last = shortDate(days.at(-1).d);
+  const period = first === last ? first : `${first}~${last}`;
+  return `${period} · ${days.length}일`;
+}
+
+function pointExpiryRow(rows) {
+  const days = rows.filter(({ db }) => isAmount(db?.pointsEarned) && isAmount(db?.pointsExpired));
+  const earned = days.reduce((sum, { db }) => sum + db.pointsEarned, 0);
+  if (earned <= 0) return ["포인트 소멸률", "미집계"];
+  const expired = days.reduce((sum, { db }) => sum + db.pointsExpired, 0);
+  return ["포인트 소멸률", rate(expired / earned * 100), coveragePeriod(days) + " · 만료 ÷ 지급"];
+}
+
 export function summarizeNetworks(monthRows) {
   const maxRows = monthRows.filter((row) => row.max?.iv);
   const latest = maxRows.at(-1)?.date;
@@ -165,13 +180,13 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
     }
   }
   if (spendingDays.length) {
-    const first = shortDate(spendingDays[0].d);
-    const last = shortDate(spendingDays.at(-1).d);
-    const period = first === last ? first : `${first}~${last}`;
-    spending.append(element("p", `지출 집계 기간 ${period} · ${spendingDays.length}일`, "summary-note"));
+    spending.append(element("p", "지출 집계 기간 " + coveragePeriod(spendingDays), "summary-note"));
   }
   summaryRows(spending, costs.size ? [...costs].sort(([, a], [, b]) => b.total - a.total)
-    .map(([label, { total, through }]) => [label, money(total), `${shortDate(through)}까지`])
+    .flatMap(([label, { total, through }]) => {
+      const cost = [label, money(total), `${shortDate(through)}까지`];
+      return label === "포인트 순비용" ? [pointExpiryRow(coverage.rows), cost] : [cost];
+    })
     : [["월 원장 지출", money(historicalSpend)]]);
 
   const networks = summarizeNetworks(rows);
