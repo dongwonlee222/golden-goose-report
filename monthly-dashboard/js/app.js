@@ -1,5 +1,5 @@
 import { bindMonthlyDailyTables } from "./monthly-daily-tables.js?v=20261211-monthly-daily-tables";
-import { renderSourceCharts } from "./source-charts.js?v=20261211-operations-areas-v2";
+import { renderSourceCharts } from "./source-charts.js?v=20261211-historical-ad-data";
 import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-korea-campaign";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261211-monthly-cost";
@@ -7,9 +7,9 @@ import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
 import { createSelectionState } from "./state.js?v=20260907-3";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
 import { registeredLedgerRows } from "./registered-ledger.js?v=20261211-late-ledger";
-import { renderDashboard } from "./sections.js?v=20261211-late-ledger";
+import { renderDashboard } from "./sections.js?v=20261211-historical-ad-data";
 import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-network-tab";
-import { bindMonthlyNetworkMix } from "./monthly-network-mix.js?v=20261211-network-tab";
+import { bindMonthlyNetworkMix, mergeNetworkArchive } from "./monthly-network-mix.js?v=20261211-historical-ad-data";
 import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-network-tab";
 
 const status = document.querySelector("#page-status");
@@ -86,7 +86,7 @@ function showCountry(country) {
 
 if (initial.get("country") === "JP") showCountry("JP");
 
-function bind(payload, operations, supplemental, dbActuals, registrations, latest, googleAds) {
+function bind(payload, operations, supplemental, dbActuals, registrations, latest, googleAds, networkArchive) {
   for (const country of ["KR","JP"]) {
     const entry = payload.countries?.[country];
     if (entry) entry.availableMonths = [...new Set([...entry.availableMonths, ...operations[country].map(row=>row.date.slice(0,7))])].sort();
@@ -110,7 +110,9 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
     const coverage = buildFinanceCoverage(operationalMonthRows, supplemental, selectedLedger, selection, dbActuals, googleAds, registrations);
     renderMonthlySummary(operationsBlock, operationalMonthRows, selection, selectedLedger, coverage, registeredRows);
     renderMonthlyOperations(operationalMonthRows, selection);
-    renderNetworkMix(operationalMonthRows, selection);
+    const archive = networkArchive?.version === 1 ? networkArchive.countries?.[selection.country] : null;
+    const rowsWithArchive = mergeNetworkArchive(operationalMonthRows, archive, selection.month);
+    renderNetworkMix(rowsWithArchive, selection);
     const trafficReference = selection.country === "JP"
       ? Object.entries(latest?.history ?? {}).flatMap(([date, source]) =>
         date.startsWith(selection.month + "-") && source.admobTrafficReference?.JP
@@ -140,7 +142,7 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
         refresh();
       },
     });
-    renderSourceCharts(coverage, operationalMonthRows, selection);
+    renderSourceCharts(coverage, operationalMonthRows, selection, rowsWithArchive);
   };
 
   countryTabs.forEach((tab) => tab.addEventListener("click", () => {
@@ -168,15 +170,16 @@ fetch("./data.json", { cache: "no-store" })
   })
   .then(async payload => {
     const get = async file => { try { const r = await fetch(file, {cache:"no-store"}); return r.ok ? await r.json() : null; } catch { return null; } };
-    const [base, latest, supplemental, dbActuals, registrations, googleAds] = await Promise.all([
+    const [base, latest, supplemental, dbActuals, registrations, googleAds, networkArchive] = await Promise.all([
       get("./japan-ad-operations/data.json"),
       get("./japan-ad-operations/latest-sources.json"),
       get("./japan-ad-operations/monthly-sources.json"),
       get("./db-actuals.json"),
       get("./registered-operations.json"),
       get("./google-ads-actuals.json"),
+      get("./historical-network-mix.json"),
     ]);
-    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest, googleAds);
+    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest, googleAds, networkArchive);
   })
   .catch((error) => {
     status.textContent = `데이터를 불러오지 못했습니다: ${error.message}`;

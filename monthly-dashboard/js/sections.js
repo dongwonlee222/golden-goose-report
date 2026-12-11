@@ -2,7 +2,6 @@ import { renderBarChart, renderLineChart } from "./chart.js?v=20260929-1";
 import { formatCount, formatKrw, formatUsd, formatPercent, formatDate, formatMonth } from "./format.js?v=20260929-2";
 import { renderDailyTable } from "./table.js?v=20261211-operations-areas-v2";
 import { renderRetention } from "./retention.js?v=20261211-late-ledger";
-import { renderNetworks } from "./networks.js?v=20261210-revenue-krw";
 import { buildCumulativeTimeline, summarizeBreakEven, renderCumulativeHistoryTable, renderForecastControls, renderForecastTable, selectForecastChartRows } from "./forecast.js?v=20261014-admob";
 import { createSeriesSelection } from "./series-state.js?v=20260908-2";
 import { renderMonthlyBreakdown, renderMonthlyKpiCards } from "./kpis.js?v=20261119-coverage";
@@ -456,9 +455,12 @@ function renderMembers(container, { rows, month, refreshedMembers }) {
 }
 
 function renderAdEfficiency(container, context) {
-  const { rows, month } = context;
+  const { rows, month, selection } = context;
+  container.append(element("h3", null, "기존 앱 광고 원장 추이"));
+  if (selection.country === "KR" && selection.month === "2026-10") {
+    container.append(element("p", "forecast-note", "10월 11일까지는 위탁 집계이며 12일부터는 직접 AdMob 집계입니다."));
+  }
   const summary = renderSectionSummary(container, "adEfficiency", month);
-  renderNetworks(container, context);
   renderTrend(container, {
     rows, summary, showTable: false,
     series: [{ key: "app_ad_revenue_krw", label: "앱 광고 수익" }],
@@ -525,7 +527,20 @@ function renderAdEfficiency(container, context) {
       ? ` · 요청 ${formatCount(row.adpopcorn_request_count, "건")} · 노출 ${formatCount(row.adpopcorn_impression_count, "회")}`
       : "",
   });
-
+  const history = element("div", "trend-table");
+  container.append(history);
+  renderDailyTable(history, {
+    rows: fillRows,
+    caption: "기존 앱 광고 일별 원장",
+    columns: [
+      { key: "adpopcorn_request_count", label: "요청", format: (value) => formatCount(value) },
+      { key: "adpopcorn_impression_count", label: "노출", format: (value) => formatCount(value) },
+      { key: "adpopcorn_fill_rate", label: "요청 대비 노출률", format: formatFillRate },
+      { key: "app_ad_gross_ecpm_iv_usd", label: "전면 eCPM", format: formatUsd },
+      { key: "app_ad_revenue_krw", label: "수익", format: formatKrw },
+    ],
+  });
+  history.querySelector("details").open = true;
 }
 
 const PARTNER_SERIES = {
@@ -682,7 +697,7 @@ export function renderDashboard({ payload, selection, registeredRows = [], onPar
   Object.entries(SECTION_RENDERERS).forEach(([sectionId, renderer]) => {
     const container = document.querySelector(`#${sectionId} [data-section-body]`);
     if (!container) return;
-    if ((sectionId === "ad-efficiency" && document.querySelector("#monthly-ads .monthly-key"))
+    if ((sectionId === "ad-efficiency" && !rows.some(row => Number.isFinite(row.adpopcorn_impression_count)))
       || (verifiedRevenue && sectionId === "revenue")
       || (verifiedSpend && sectionId === "spend")
       || (provisionalProfit && sectionId === "profit")) return;

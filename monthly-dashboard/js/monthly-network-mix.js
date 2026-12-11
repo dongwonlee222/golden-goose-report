@@ -1,7 +1,28 @@
 const quantity = new Intl.NumberFormat("ko-KR");
 const percentage = new Intl.NumberFormat("ko-KR", { style: "percent", maximumFractionDigits: 2 });
 const formatNames = { all: "전면+보상형", iv: "전면", rv: "보상형", banner: "배너" };
-const platformNames = { max: "MAX", admob: "직접 AdMob" };
+const platformNames = {
+  max: "MAX", admob: "직접 AdMob", admobArchive: "직접 AdMob 상세", adpopcornArchive: "애드팝콘 위탁",
+};
+const platformBasis = {
+  max: "매체별 노출 수를 MAX의 전체 실제 노출 수로 나눴습니다. 매체별 매출·eCPM 원천은 이 표에 연결되어 있지 않습니다.",
+  admob: "직접 AdMob은 확인된 AdMob Network와 기타 매체의 노출 비율을 표시합니다. 10~11월 개별 네트워크는 직접 AdMob 상세에서 확인할 수 있습니다.",
+  admobArchive: "기존 일반 광고 단위의 노출 국가 기준 상세 내역입니다. 앱 서비스 국가별 매출 귀속과는 별개입니다.",
+  adpopcornArchive: "국가가 분리되지 않은 황금거위 Android·iOS 위탁 운영 계정의 매체 내역입니다. 한국 탭의 기존 앱 광고 원장 범위에 맞췄습니다.",
+};
+
+export function mergeNetworkArchive(rows, archive, month) {
+  const byDate = new Map(rows.map(row => [row.date, row]));
+  for (const [date, sources] of Object.entries(archive ?? {})) {
+    if (date.startsWith(month + "-")) byDate.set(date, { date, ...byDate.get(date), ...sources });
+  }
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function preferredNetworkPlatform(rows) {
+  return Object.keys(platformNames).find(platform => rows.some(row =>
+    Object.values(row[platform] ?? {}).some(entry => readMix(entry, platform) !== null))) ?? "max";
+}
 const countIsValid = value => Number.isSafeInteger(value) && value >= 0;
 const shortDate = date => date.slice(5).replace("-", "/");
 
@@ -81,7 +102,7 @@ export function bindMonthlyNetworkMix(container) {
   const link = container.querySelector("#monthly-network-operations-link");
   let activeRows = [];
   let selection;
-  let controlsMonth;
+  let controlsScope;
 
   function render() {
     if (!selection) return;
@@ -98,12 +119,11 @@ export function bindMonthlyNetworkMix(container) {
     const platformLabel = platformNames[platform.value];
     const formatLabel = formatNames[format.value];
     coverage.textContent = visibleDates.length
-      ? `${platformLabel} · ${formatLabel} · ${shortDate(visibleDates[0])}~${shortDate(visibleDates.at(-1))} · 집계 ${data.coverage}/${visibleDates.length}일 · ${quantity.format(data.impressions)}회`
+      ? `${platformLabel} · ${formatLabel} · ${shortDate(visibleDates[0])}~${shortDate(visibleDates.at(-1))} · 집계 ${data.coverage}/${visibleDates.length}일 · ${data.coverage ? quantity.format(data.impressions) + "회" : "노출 미집계"}`
       : "이 달에 마감된 날짜가 없습니다.";
-    basis.textContent = platform.value === "max"
-      ? "매체별 노출 수를 MAX의 전체 실제 노출 수로 나눴습니다. 매체별 매출·eCPM 원천은 이 표에 연결되어 있지 않습니다."
-      : "직접 AdMob은 확인된 AdMob Network와 기타 매체의 노출 비율을 표시합니다. 기타 매체의 개별 네트워크는 현재 자료로 구분할 수 없습니다.";
-    const primary = platform.value === "max" ? "Google Bidding" : "AdMob Network";
+    basis.textContent = platformBasis[platform.value];
+    const primary = platform.value === "max" ? "Google Bidding"
+      : platform.value.startsWith("admob") ? "AdMob Network" : "Adpopcorn SSP";
     const primaryCount = data.ranking.find(([name]) => name === primary)?.[1] ?? 0;
     if (data.impressions) {
       basis.textContent += ` ${primary} ${share(primaryCount, data.impressions)} · 그 외 ${share(data.impressions - primaryCount, data.impressions)}.`;
@@ -111,7 +131,7 @@ export function bindMonthlyNetworkMix(container) {
 
     ranking.replaceChildren(...data.ranking.map(([name, count, observedDays]) =>
       row([name, quantity.format(count) + "회", share(count, data.impressions), quantity.format(observedDays) + "일"])));
-    if (!data.ranking.length) ranking.append(row(["노출 매체 없음", "—", "—", "—"]));
+    if (!data.ranking.length) ranking.append(row([data.coverage ? "노출 매체 없음" : "집계 데이터 없음", "—", "—", "—"]));
     const names = network.value ? [network.value] : data.ranking.map(([name]) => name);
     dailyHead.replaceChildren(row(["날짜", "전체 노출", ...names], true));
     daily.replaceChildren(...[...data.days].reverse().filter(day => !date.value || date.value === day.date).map(day => row([
@@ -128,8 +148,10 @@ export function bindMonthlyNetworkMix(container) {
   return (rows, nextSelection) => {
     activeRows = rows;
     selection = nextSelection;
-    if (controlsMonth !== nextSelection.month) {
-      controlsMonth = nextSelection.month;
+    const scope = nextSelection.country + "-" + nextSelection.month;
+    if (controlsScope !== scope) {
+      controlsScope = scope;
+      platform.value = preferredNetworkPlatform(activeRows);
       date.value = "";
     }
     render();

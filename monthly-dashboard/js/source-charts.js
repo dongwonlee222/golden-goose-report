@@ -51,7 +51,7 @@ function mount(target, title, rows, specs, formatter, note) {
   activePlots.add(plot);
   return true;
 }
-export function renderSourceCharts(coverage, operations, selection) {
+export function renderSourceCharts(coverage, operations, selection, networkRows = []) {
   for(const plot of activePlots) plot.__chart?.destroy();
   activePlots.clear();
   document.querySelectorAll(".source-chart").forEach(node=>node.remove());
@@ -98,6 +98,18 @@ export function renderSourceCharts(coverage, operations, selection) {
     mount(adTrends,"전면 요청 대비 노출률",rows,series([["max","MAX"]],r=>{
       const m=ad(r,"max");return m?.requests>0&&isNumber(m.impressions)?Math.round(1000*m.impressions/m.requests)/10:null;
     }),pct,"실제 노출 수 ÷ 요청 수");
+    if (selection.country === "JP" && selection.month === "2026-10") {
+      const archiveRows = networkRows.filter(row => row.admobArchive).map(row => ({ d: row.date, formats: row.admobArchive }));
+      const labels = [["iv","전면"],["rv","보상형"],["banner","배너"]];
+      const note = "일본에서 발생한 노출의 참고 자료입니다. 일본 서비스의 매출에는 합산하지 않습니다.";
+      mount(adTrends,"10월 일본 노출 참고 · 직접 AdMob 노출",archiveRows,
+        series(labels,(row,key)=>row.formats[key]?.impressions),count,note);
+      mount(adTrends,"10월 일본 노출 참고 · 직접 AdMob eCPM",archiveRows,
+        series(labels,(row,key)=>{
+          const item = row.formats[key];
+          return item?.impressions > 0 && isNumber(item.revenueUsd) ? 1000 * item.revenueUsd / item.impressions : null;
+        }),formatUsd,note);
+    }
     if (adTrends.childElementCount) slot.append(adTrends);
   });
   if (selection.partnerView==="revenue") {
