@@ -1,5 +1,5 @@
 import { renderSourceCharts } from "./source-charts.js?v=20261211-operations-areas-v2";
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-monthly-cost";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-google-spend";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261211-monthly-cost";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";

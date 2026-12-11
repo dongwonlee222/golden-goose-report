@@ -50,3 +50,16 @@
   .operation-platform + .operation-platform { border-left: 0; border-top: 1px solid var(--line); }
   .operation-links { gap: 5px 10px; }
 }
+
+.operations .daily-finance .comparison-table { min-width: 40rem; }
+.operations .daily-finance #performance-table { min-width: 72rem; }
+.operations .daily-finance h3 { margin: 1.25rem 0 .45rem; }
+.operations .daily-finance .comparison-table tr > :nth-child(2) { font-weight: 650; }
+.operations .network-jump {
+  padding: .5rem .75rem;
+  border: 1px solid #b1ccd7;
+  border-radius: .4rem;
+  background: white;
+  color: #175b78;
+  cursor: pointer;
+}

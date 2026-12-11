@@ -1,5 +1,5 @@
 import { formatKrw } from './format.js?v=20260929-2';
-import { unallocatedMonthlyCosts } from './finance-source-flow.js?v=20261211-monthly-cost';
+import { unallocatedMonthlyCosts } from './finance-source-flow.js?v=20261211-google-spend';
 
 const REVENUE = [['app_ad_revenue_krw','앱 광고'],['tnk_revenue_krw','TNK 매출'],['cpx_revenue_krw','CPX'],['adjoe_revenue_krw','애드조'],['giftcard_margin_krw','기프티콘 차액']];
 const COSTS = [['net_reward_points_krw','포인트 순비용'],['google_ads_cost_krw','회원 유입 광고비'],['paid_offerwall_cost_krw','TNK 광고비'],['other_ad_cost_krw','기타 광고비'],['infra_cost_krw','서버·호스팅비'],['gold_prize_cost_krw','실제 금 경품비']];

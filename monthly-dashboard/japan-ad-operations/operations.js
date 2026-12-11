@@ -1,3 +1,7 @@
+import { buildDailyOperatingLedger, operatingDates, renderDailyOperatingLedger } from "./daily-ledger.js?v=20261211-daily-ledger";
+import { mergePublicOperations, includeLedgerParticipation } from "../js/monthly-operations.js?v=20261211-participation-ledger";
+import { registeredLedgerRows } from "../js/registered-ledger.js?v=20261211-registered";
+
 const integer = new Intl.NumberFormat("ko-KR");
 const fixed = new Intl.NumberFormat("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const won = (value) => `${integer.format(Math.round(value))}원`;
@@ -29,8 +33,8 @@ const metricControls = document.querySelector("#metric-controls");
 const status = document.querySelector("#status");
 const viewTabs = [...document.querySelectorAll("[data-view]")];
 const query = new URLSearchParams(window.location.search);
-if (query.get("range") === "month") range.value = "month";
-let format = "iv";
+if ([...range.options].some(option => option.value === query.get("range"))) range.value = query.get("range");
+let format = ["all", "iv", "rv", "banner"].includes(query.get("format")) ? query.get("format") : "iv";
 let country = query.get("country") === "KR" ? "KR" : "JP";
 let view = query.get("view") === "networks" ? "networks" : "performance";
 let metric = metrics.find((item) => item.key === "ecpm");
@@ -211,12 +215,32 @@ function renderNetworks(rows) {
   container.replaceChildren(list);
 }
 
-function monthRows(rows, selectedMonth) {
-  return rows.filter(({ date }) => date.slice(0, 7) === selectedMonth);
+function supplementedFormat(formats, key) {
+  const selected = (format === "all" ? ["iv", "rv"] : [format]).map(type => formats?.[type]);
+  if (selected.some(entry => !entry)) return null;
+  const total = read => selected.reduce((sum, entry) => sum + read(entry), 0);
+  const impressions = total(entry => entry.impressions);
+  const validRevenue = selected.every(entry => entry.revenueUsd !== null && entry.revenueUsd !== undefined && Number.isFinite(Number(entry.revenueUsd)));
+  const revenueUsd = validRevenue ? total(entry => Number(entry.revenueUsd)) : null;
+  const field = key === "max" ? "apiRequests" : "requests";
+  const requests = selected.every(entry => Number.isSafeInteger(entry[field]) && entry[field] >= entry.impressions)
+    ? total(entry => entry[field]) : null;
+  const completeNetworks = selected.every(entry => entry.networks || entry.impressions === 0);
+  return {
+    impressions, revenueUsd,
+    ecpm: impressions && revenueUsd !== null ? revenueUsd * 1000 / impressions : null,
+    [field]: requests,
+    delivery: key === "admob" && requests ? 100 * impressions / requests : null,
+    primaryNetworkImpressions: key === "max"
+      ? (completeNetworks ? total(entry => entry.networks?.["Google Bidding"] ?? 0) : null)
+      : (selected.every(entry => Number.isSafeInteger(entry.primaryNetworkImpressions) || !entry.impressions)
+        ? total(entry => entry.primaryNetworkImpressions ?? 0) : null),
+    networkDetails: completeNetworks ? selected.map(entry => entry.networks ?? {}) : null,
+  };
 }
 
 function summarizeSupplement(rows, key) {
-  const observed = rows.filter((row) => row.partialInterstitial && row[key]);
+  const observed = rows.filter(row => row[key]?.revenueUsd != null);
   if (!observed.length) return null;
   let impressions = 0;
   let requests = 0;
@@ -247,11 +271,11 @@ function renderOverview(rows) {
       : "이달 참여자 미집계";
   }
   document.querySelector("#platforms").innerHTML = platforms.map(({ key, label, primaryNetwork }) => {
-    const observed = rows.filter((row) => row[key] && !row.partialInterstitial);
+    const observed = rows.filter(row => row[key]?.revenueKrw != null);
     const totals = combine(observed.map((row) => row[key]));
     const coverage = observed.length ? `실제 집계 ${dateRange(observed)} · ${observed.length}일` : "이 기간의 집계 없음";
     const split = networkShares(totals).map((item) => item.percent).join(" / ") || "—";
-    const latest = [...rows].reverse().find((row) => row.partialInterstitial && row[key]);
+    const latest = [...rows].reverse().find(row => row[key]?.revenueUsd != null);
     const supplement = monthly ? summarizeSupplement(rows, key) : null;
     const daily = supplement
       ? `<p class="operation-days">추가 확인분 ${dateRange(supplement.observed)} · ${supplement.observed.length}일 · 추정 수익 ${usd(supplement.revenue)} · eCPM ${formatValue(supplement.ecpm, usd)} · 노출 ${integer.format(supplement.impressions)}회</p>`
@@ -454,7 +478,8 @@ const latestSourcesReady = fetch("./latest-sources.json", { cache: "no-cache" })
   .then((data) => { latestSources = data; })
   .catch(() => {});
 
-function wireDashboard({ countries }) {
+function wireDashboard(data, sources) {
+  const { countries } = data;
   document.querySelector("#table-head").innerHTML = ["전체 참여자", "첫 참여자",
     ...platforms.flatMap(({ primaryNetwork }) => [...metrics.map((item) => item.label), primaryNetwork, "기타 매체"]),
     "최다 노출 매체"]
@@ -476,48 +501,47 @@ function wireDashboard({ countries }) {
 
   function render() {
     const { days: completeDays, completeThrough } = countries[country];
-    const latestDate = latestSources?.date;
-    const supplement = Object.entries(latestSources?.history ?? {})
-      .filter(([day, snapshot]) => /^\d{4}-\d{2}-\d{2}$/.test(day)
-        && day > completeThrough && !completeDays.some((row) => row.date === day)
-        && snapshot.maxDaily?.[country]?.[format])
-      .map(([day, snapshot]) => ({
-        date: day, partialInterstitial: true,
-        participation: snapshot.participationDaily?.[country] ?? { participants: null, first: null },
-        reported: snapshot.maxDaily[country][format],
-        direct: snapshot.directAdmobDaily?.[country]?.[format] ?? null,
-      }));
-    const days = [...completeDays, ...supplement].sort((a, b) => a.date.localeCompare(b.date));
+    const completeByDate = new Map(completeDays.map(row => [row.date, row]));
+    const normalized = mergePublicOperations(data, latestSources, country);
+    const books = sources.books?.countries?.[country]?.months ?? {};
+    const months = new Set([
+      ...Object.keys(books),
+      ...Object.keys(sources.registered?.countries?.[country] ?? {}).map(date => date.slice(0, 7)),
+    ]);
+    const ledgerRows = [...months].flatMap(month => registeredLedgerRows(books[month], sources.registered, { country, month }));
+    const withParticipation = includeLedgerParticipation(normalized, ledgerRows);
+    const byDate = new Map(withParticipation.map(row => [row.date, row]));
     const { name, timezone } = countryLabels[country];
     renderLatestSources();
-    const maxStart = days.find((row) => row.max)?.date;
+    const maxStart = normalized.find(row => Object.values(row.max).some(Boolean))?.date;
     range.querySelector('option[value="max"]').disabled = !maxStart;
     if (range.value === "max" && !maxStart) range.value = "7";
     const expected = new Date(Date.now() + 9 * 3600000 - 86400000).toISOString().slice(0, 10);
-    const latest = supplement.at(-1);
-    document.querySelector("#freshness").textContent = `${name} · 전체 집계 ${completeThrough}까지${latest ? ` · ${latest.date} 부분 갱신 (MAX·참여자, 직접 AdMob 별도)` : ""}${(latest?.date ?? completeThrough) < expected ? ` · ${expected} 미갱신` : ""}`;
+    const lastAdDate = normalized.filter(row => [...Object.values(row.max), ...Object.values(row.admob)].some(Boolean)).at(-1)?.date;
+    document.querySelector("#freshness").textContent = `${name} · 전체 집계 ${completeThrough}까지${lastAdDate > completeThrough ? ` · 광고 추가 확인 ${lastAdDate}까지` : ""}`;
     document.querySelector("#participation-heading").textContent = `보상 광고 참여 (${timezone})`;
-    for (const button of countryButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset.operationCountry === country));
-    }
-    const selected = range.value;
-    const filtered = selected === "all" ? days
-      : selected === "max" ? days.filter((row) => row.date >= maxStart)
-        : selected === "month" ? monthRows(days, expected.slice(0, 7))
-          : days.slice(-Number(selected));
-    visible = filtered.map((day) => {
-      const { direct, reported } = day;
-      return ({
-      ...day,
-      admob: day.partialInterstitial ? (direct ? {...direct, delivery: direct.requests ? direct.impressions / direct.requests * 100 : null} : null) : selectFormat(day, "admob"),
-      max: day.partialInterstitial ? {
-        impressions: reported.impressions, revenueUsd: Number(reported.revenueUsd), ecpm: reported.ecpmUsd == null ? null : Number(reported.ecpmUsd),
-        apiRequests: Number.isSafeInteger(reported.apiRequests) && reported.apiRequests >= reported.impressions ? reported.apiRequests : null,
-        primaryNetworkImpressions: reported.networks ? (reported.networks["Google Bidding"] ?? 0) : null,
-      } : selectFormat(day, "max"),
-      networkDetails: day.partialInterstitial ? (reported.networks ? [reported.networks] : null) : dailyNetworkDetails(day),
-      });
+    for (const button of countryButtons) button.setAttribute("aria-pressed", String(button.dataset.operationCountry === country));
+    for (const button of formatButtons) button.setAttribute("aria-pressed", String(button.dataset.format === format));
+
+    const earliest = [withParticipation[0]?.date, Object.keys(sources.ads?.countries?.[country] ?? {}).sort()[0]]
+      .filter(Boolean).sort()[0];
+    const dates = operatingDates(range.value, expected, earliest, maxStart);
+    visible = dates.map(date => {
+      const original = completeByDate.get(date);
+      const snapshot = latestSources?.history?.[date];
+      const extraMax = supplementedFormat(snapshot?.maxDaily?.[country], "max");
+      const extraAdmob = supplementedFormat(snapshot?.directAdmobDaily?.[country], "admob");
+      const originalMax = original ? selectFormat(original, "max") : null;
+      const originalAdmob = original ? selectFormat(original, "admob") : null;
+      return {
+        date, participation: byDate.get(date)?.participation ?? { participants: null, first: null },
+        partialInterstitial: (!originalMax && !!extraMax) || (!originalAdmob && !!extraAdmob),
+        max: originalMax ?? extraMax,
+        admob: originalAdmob ?? extraAdmob,
+        networkDetails: originalMax ? dailyNetworkDetails(original) : extraMax?.networkDetails ?? null,
+      };
     });
+    if (view !== "networks") renderDailyOperatingLedger(buildDailyOperatingLedger(dates, country, normalized, sources));
     if (view === "networks") {
       renderNetworks(visible);
       renderDailyNetworks(visible);
@@ -557,6 +581,12 @@ function wireDashboard({ countries }) {
     });
   }
 
+  document.getElementById("open-daily-networks").addEventListener("click", () => {
+    document.getElementById("daily-networks-tab").click();
+    const panel = document.getElementById("daily-networks-panel");
+    panel.focus();
+    panel.scrollIntoView({ block: "start" });
+  });
   for (const button of countryButtons) {
     button.addEventListener("click", () => {
       country = button.dataset.operationCountry;
@@ -569,14 +599,16 @@ function wireDashboard({ countries }) {
   for (const button of formatButtons) {
     button.addEventListener("click", () => {
       format = button.dataset.format;
-      for (const sibling of formatButtons) sibling.setAttribute("aria-pressed", String(sibling === button));
+      const url = new URL(window.location.href);
+      url.searchParams.set("format", format);
+      window.history.replaceState(null, "", url);
       render();
     });
   }
   range.addEventListener("change", () => {
     const url = new URL(window.location.href);
-    if (range.value === "month") url.searchParams.set("range", "month");
-    else url.searchParams.delete("range");
+    if (range.value === "7") url.searchParams.delete("range");
+    else url.searchParams.set("range", range.value);
     window.history.replaceState(null, "", url);
     render();
   });
@@ -590,7 +622,21 @@ fetch("./data.json", { cache: "no-cache" })
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   })
-  .then(async (data) => { await latestSourcesReady; wireDashboard(data); })
+  .then(async data => {
+    const files = {
+      books: "../data.json", db: "../db-actuals.json", registered: "../registered-operations.json",
+      ads: "../google-ads-actuals.json", affiliates: "./monthly-sources.json",
+    };
+    const [, sources] = await Promise.all([latestSourcesReady, Promise.all(Object.entries(files).map(async ([key, path]) => {
+      try {
+        const response = await fetch(path, { cache: "no-cache" });
+        return [key, response.ok ? await response.json() : null];
+      } catch {
+        return [key, null];
+      }
+    }))]);
+    wireDashboard(data, Object.fromEntries(sources));
+  })
   .catch((error) => {
     document.querySelector("#dashboard").hidden = true;
     status.hidden = false;

@@ -6,9 +6,9 @@
   <title>광고 운영 대시보드 | 황금거위</title>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../japan-ad-comparison/comparison.css?v=max-decision">
-  <link rel="stylesheet" href="./operations.css?v=network-summary">
+  <link rel="stylesheet" href="./operations.css?v=20261211-daily-ledger">
   <script defer src="../../chart.umd.js"></script>
-  <script type="module" src="./operations.js?v=20261211-report-navigation"></script>
+  <script type="module" src="./operations.js?v=20261211-daily-ledger"></script>
   <link rel="stylesheet" href="../report-navigation.css?v=20261211">
   <script type="module" src="../js/report-navigation.js?v=20261211"></script>
 </head>
@@ -29,7 +29,7 @@
     <section class="comparison-heading" aria-labelledby="title">
       <p class="coverage" id="freshness">한국·일본 · Android 및 iOS</p>
       <h1 id="title">광고 운영</h1>
-      <p>직접 AdMob과 MAX의 전면·보상형 실적을 날짜별로 비교합니다.</p>
+      <p>일별 매출·지출, 광고 효과와 실제 노출 매체를 확인합니다.</p>
     </section>
 
     <p class="chart-note" id="status" role="status">일별 실적을 불러오는 중입니다.</p>
@@ -71,7 +71,7 @@
           </div>
         </details>
         <p class="chart-note" id="latest-unsplit"></p>
-        <p class="chart-note">별도 미확인: Google Ads 비용·설치·노출, Supabase 활성·가입·포인트·환불, 직접 AdMob 미집계 지면과 원천 간 중복 여부. 교차 원천 합계와 네트워크 매출 비중은 보류합니다.</p>
+        <p class="chart-note">일별 Google Ads 비용·설치·노출과 포인트 순비용은 아래 표에서 확인할 수 있습니다.</p>
         <p class="chart-note">이 아래 운영 실적과는 별도입니다. 시간대와 집계 범위가 서로 달라 합산하지 않았습니다. AdMob Network는 MAX와 중복 여부가 확인되지 않았습니다. 환산 기준 확인 전에는 원천 통화(US$)로 표시합니다. TNK는 국가 합계에 포함하지 않았습니다.</p>
       </section>
 
@@ -98,8 +98,41 @@
         <div class="comparison-chart" id="chart-wrap"><canvas id="daily-chart" role="img" aria-describedby="chart-note"></canvas></div>
       </section>
 
-      <section class="comparison-section" aria-labelledby="daily-title">
-        <h2 id="daily-title">일별 운영 실적</h2>
+      <section class="comparison-section daily-finance" aria-labelledby="daily-finance-title">
+        <div class="comparison-toolbar">
+          <h2 id="daily-finance-title">일별 매출·지출</h2>
+          <p id="daily-finance-period" class="chart-note"></p>
+        </div>
+        <p id="daily-finance-basis" class="chart-note"></p>
+        <p class="chart-note">Google Ads는 기존 원장을 우선하고, 빈 날짜는 이번에 확인한 캠페인 기준입니다.</p>
+        <h3 id="daily-sales-title">매출</h3>
+        <div class="comparison-scroll" role="region" aria-labelledby="daily-sales-title" tabindex="0">
+          <table class="comparison-table">
+            <thead><tr><th scope="col">날짜</th><th scope="col">확인 매출</th><th scope="col">MAX</th><th scope="col">직접 AdMob</th><th scope="col">기존 앱 광고</th><th scope="col">애드조</th><th scope="col">CPX</th><th scope="col">TNK</th></tr></thead>
+            <tbody id="daily-revenue-rows"></tbody>
+          </table>
+        </div>
+        <h3 id="daily-spend-title">지출</h3>
+        <div class="comparison-scroll" role="region" aria-labelledby="daily-spend-title" tabindex="0">
+          <table class="comparison-table">
+            <thead><tr><th scope="col">날짜</th><th scope="col">확인 지출</th><th scope="col">Google Ads</th><th scope="col">포인트 순비용</th><th scope="col">TNK 유입비</th><th scope="col">기타 광고비</th><th scope="col">서버비</th><th scope="col">경품비</th></tr></thead>
+            <tbody id="daily-spend-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="comparison-section daily-finance" aria-labelledby="daily-title">
+        <div class="comparison-toolbar">
+          <h2 id="daily-title">일별 광고 효과</h2>
+          <button class="network-jump" id="open-daily-networks" type="button">일별 매체 비율 보기</button>
+        </div>
+        <h3 id="daily-acquisition-title">Google Ads · 회원 유입</h3>
+        <div class="comparison-scroll" role="region" aria-labelledby="daily-acquisition-title" tabindex="0">
+          <table class="comparison-table">
+            <thead><tr><th scope="col">날짜</th><th scope="col">광고비</th><th scope="col">광고 노출</th><th scope="col">설치</th><th scope="col">설치당 비용</th></tr></thead>
+            <tbody id="daily-acquisition-rows"></tbody>
+          </table>
+        </div>
+        <h3>앱 광고 · 선택한 광고 형식</h3>
         <p class="chart-note scroll-hint">표를 좌우로 움직이면 모든 지표를 볼 수 있습니다.</p>
         <div class="comparison-scroll" role="region" aria-label="일별 광고 실적과 보상 광고 참여자" tabindex="0">
           <table class="comparison-table" id="performance-table">
