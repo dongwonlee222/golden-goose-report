@@ -305,6 +305,12 @@ button.monthly-kpi-card { border: 0; border-right: 1px solid var(--line); border
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.cumulative-evidence .finance-schedule tbody > tr:last-child > * {
+  border-top: 2px solid var(--line);
+  background: #faf8f4;
+  color: var(--ink);
+  font-weight: 800;
+}
 @media(max-width:600px) { .finance-overview { padding: 18px 14px; } .finance-bridge { grid-template-columns: repeat(2,minmax(0,1fr)); } .finance-bridge strong { font-size: 19px; } }
 
 .workspace[data-view="JP-legacy"] :is(.scope .eyebrow, .month-controls, .monthly-tabs, [data-monthly-panel], .page-status, .dashboard-section, #weekly-ecpm, #finance-overview, #monthly-operations) {

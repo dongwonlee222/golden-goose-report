@@ -5,8 +5,10 @@ const valid = Number.isFinite;
 const money = (value) => valid(value) ? formatKrw(value) : "미집계";
 const dateLabel = (date) => date.replaceAll("-", ".");
 const revenueNames = { max: "MAX", admob: "직접 AdMob", adjoe: "애드조", cpx: "CPX" };
+const historicAppAds = "기존 앱 광고 정산 수익";
+const historicJapanAds = "이전 AdMob 수익(추정)";
 const originalRevenue = {
-  app_ad_revenue_krw: "앱 광고 통합 원장", adjoe_revenue_krw: "애드조",
+  app_ad_revenue_krw: historicAppAds, adjoe_revenue_krw: "애드조",
   cpx_revenue_krw: "CPX", tnk_revenue_krw: "TNK",
 };
 const originalCosts = {
@@ -91,7 +93,7 @@ export function parseJapanReconciled(source) {
     const date = month === "2026-11" ? "2026-11-17"
       : new Date(Date.UTC(2026, Number(month.slice(5)), 0)).toISOString().slice(0,10);
     return { date, month, revenue, spend, profit, balance: totals.revenue - totals.spend, status: "과거 대사 추정",
-      revenueItems: { "기존 앱 광고": admob, "애드조": adjoe, CPX: cpx },
+      revenueItems: { [historicJapanAds]: admob, "애드조": adjoe, CPX: cpx },
       costItems: { "포인트 순비용": spend } };
   });
   if (rows.length !== 6) throw new Error("일본 대사 원장이 6월~11월을 포함하지 않습니다.");
@@ -282,17 +284,23 @@ function cumulativeEvidence(rows, anchor, totals, openingBalance) {
   const revenue = mergeAmounts(...included.map((row) => row.revenueItems));
   const costs = mergeAmounts(...included.map((row) => row.costItems),
     openingBalance ? { "기초 손익 반영": -openingBalance } : {});
-  const figures = (names, items, total, title) => {
-    const cells = [...new Set([...names, ...Object.keys(items)])].map((name) => [name, money(items[name])]);
+  const figures = (names, items, total, title, direction) => {
+    const signed = (amount) => {
+      if (!valid(amount)) return "미집계";
+      const impact = amount * direction;
+      return impact === 0 ? "0원" : `${impact > 0 ? "+" : "−"}${money(Math.abs(impact))}`;
+    };
+    const cells = [...new Set([...names, ...Object.keys(items)])].map((name) => [name, signed(items[name])]);
     const remaining = total - sum(Object.values(items));
-    if (Math.abs(remaining) >= 0.5) cells.push(["기타·월 원장 조정", money(remaining)]);
-    cells.push(["합계", money(total)]);
+    if (Math.abs(remaining) >= 0.5) cells.push(["기타·월 원장 조정", signed(remaining)]);
+    cells.push([title + " 합계", signed(total)]);
     return table([title,"누적 금액"], cells, title + "별 누적 금액");
   };
   const details = element("div", "", "cumulative-evidence");
   details.append(
-    figures(["앱 광고 통합 원장","직접 AdMob","MAX","애드조","CPX","TNK"], revenue, totals.revenue, "매출 원천"),
-    figures(Object.values(originalCosts), costs, totals.spend, "지출 항목"),
+    figures([historicAppAds, historicJapanAds].filter((name) => valid(revenue[name]))
+      .concat("직접 AdMob", "MAX", "애드조", "CPX", "TNK"), revenue, totals.revenue, "매출", 1),
+    figures(Object.values(originalCosts), costs, totals.spend, "지출", -1),
   );
   const sources = element("p", "", "summary-note");
   const daily = element("a", "일별 원장", "monthly-inline-link");
@@ -301,7 +309,15 @@ function cumulativeEvidence(rows, anchor, totals, openingBalance) {
   operations.href = "./japan-ad-operations/";
   sources.append(daily, document.createTextNode(" · "), operations);
   section.append(element("p", `${dateLabel(anchor.date)}까지 · 상단 누적 손익과 동일 기준`, "summary-note"),
-    element("p", "MAX 수입에는 MAX 내부 Google Bidding이 포함됩니다. 항목별 비용은 포인트·광고비 원장과 월 청구액을 사용합니다.", "summary-note"),
+    element("p", "금액의 부호는 손익에 더해지는 금액(+)과 차감되는 금액(−)을 뜻합니다.", "summary-note"),
+  );
+  if (valid(revenue[historicAppAds])) {
+    section.append(element("p", "기존 앱 광고 정산 수익은 11월 17일까지 기존 월 원장에 기록된 앱 광고 매출입니다. 이후 직접 AdMob과 MAX 수익은 각각 표시합니다.", "summary-note"));
+  }
+  if (valid(revenue[historicJapanAds])) {
+    section.append(element("p", "이전 AdMob 수익은 11월 17일까지 일본 노출에서 발생한 광고 수익 추정치입니다.", "summary-note"));
+  }
+  section.append(element("p", "MAX 수입에는 MAX에서 송출한 Google Bidding 수익이 포함됩니다.", "summary-note"),
     details, sources);
   return section;
 }
