@@ -62,7 +62,7 @@ export function renderSourceCharts(coverage, operations, selection, networkRows 
     if(!target) return;
     // Place the chart before expandable detail tables, after any introductory copy.
     const slot=element("div");
-    const anchor=target.querySelector("h3,.finance-schedule-scroll");
+    const anchor=target.querySelector(":scope > .source-chart, :scope > h3, :scope > .finance-schedule-scroll");
     target.insertBefore(slot,anchor);
     callback(slot);
     while(slot.firstChild) target.insertBefore(slot.firstChild,slot);
