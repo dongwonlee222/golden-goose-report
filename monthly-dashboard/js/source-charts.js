@@ -95,7 +95,7 @@ export function renderSourceCharts(coverage, operations, selection, networkRows 
     const adTrends = element("div");
     adTrends.className = "ad-trends";
     if(selection.month<"2026-12" || !document.querySelector("#bid-compare tbody tr")) mount(adTrends,"전면 eCPM",rows,series(twoAds,(r,k)=>ad(r,k)?.ecpm),formatUsd,"실제 노출 1,000회당 수익");
-    mount(adTrends,"전면 광고 수익",rows,series(twoAds,(r,k)=>{
+    if(selection.month<"2026-12" || !document.querySelector("#bid-compare tbody tr")) mount(adTrends,"전면 광고 수익",rows,series(twoAds,(r,k)=>{
       const v=ad(r,k);return isNumber(v?.amount)?roundRevenueKrw(revenueKrw(v.amount,v.currency)):null;
     }),formatKrw,"직접 AdMob과 MAX는 각각 표시합니다.");
     mount(adTrends,"전면 요청 대비 노출률",rows,series([["max","MAX"]],r=>{

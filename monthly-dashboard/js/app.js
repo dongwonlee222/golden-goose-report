@@ -1,6 +1,6 @@
-import {renderComparison} from "./bidding-comparison.js?v=1";
+import {renderComparison} from "./bidding-comparison.js?v=2";
 import { bindMonthlyDailyTables } from "./monthly-daily-tables.js?v=20261214-pb5";
-import { renderSourceCharts } from "./source-charts.js?v=20261214-ecpm";
+import { renderSourceCharts } from "./source-charts.js?v=20261214-ecpm2";
 import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261214-gift";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261211-monthly-cost";

@@ -1,5 +1,5 @@
 import { renderLineChart } from "./chart.js?v=20260929-1";
-import { formatUsd } from "./format.js?v=20261210-revenue-original";
+import { formatUsd,formatKrw,roundRevenueKrw,USD_TO_KRW_REFERENCE } from "./format.js?v=20261210-revenue-original";
 
 const lines = [
   ["max","MAX 전체","#15647b"], ["google","Google Bidding","#245dd1"],
@@ -15,7 +15,9 @@ export function metrics(items) {
     ? items.reduce((a,x)=>a+x[key],0) : null;
   const n=sum("impressions"), g=sum("googleImpressions"), total=sum("usd"), bid=sum("googleUsd");
   const attempts=sum("attempts"), responses=sum("responses");
-  return {max:ratio(total,n,1000),google:ratio(bid,g,1000),
+  const won=x=>x==null?null:roundRevenueKrw(x*USD_TO_KRW_REFERENCE);
+  const revenue={max:won(total),google:won(bid),other:total!=null && bid!=null?won(total-bid):null,direct:won(sum("directUsd"))};
+  return {revenue,max:ratio(total,n,1000),google:ratio(bid,g,1000),
     other:total!=null && bid!=null && g!=null ? ratio(total-bid,n-g,1000):null,
     direct:ratio(sum("directUsd"),sum("directImpressions"),1000),
     share:ratio(g,n,100),response:ratio(responses,attempts,100),n,g,attempts,responses};
@@ -24,6 +26,8 @@ export function metrics(items) {
 export function renderComparison(selection,data) {
   const box=document.getElementById("bid-compare");
   const plot=box.querySelector(".bid-plot");
+  const sales=box.querySelector(".bid-sales");
+  sales.__chart?.destroy();sales.__chart=null;sales.replaceChildren();
   plot.__chart?.destroy();plot.__chart=null;
   box.hidden=selection.month<"2026-12";
   if(box.hidden)return;
@@ -43,6 +47,8 @@ export function renderComparison(selection,data) {
     box.querySelector(".bid-period").textContent=rows.length?rows[0].date+" ~ "+rows.at(-1).date+" · "+rows.length+"일 · 노출 1,000회당 US$":"선택한 기간의 비교 자료가 없습니다.";
     plot.__chart?.destroy();plot.__chart=null;plot.replaceChildren();
     if(rows.length)renderLineChart(plot,{rows,series:lines,valueFormatter:usd,label:"일별 eCPM 비교"});
+    sales.__chart?.destroy();sales.__chart=null;sales.replaceChildren();
+    if(rows.length)renderLineChart(sales,{rows:rows.map(r=>({date:r.date,...r.revenue})),series:lines,valueFormatter:formatKrw,label:"일별 광고 수익 비교 · 원"});
     box.querySelector("tbody").replaceChildren(...rows.reverse().map(r=>{
       const tr=document.createElement("tr");
       [r.date.slice(5).replace("-","/"),usd(r.max),usd(r.google),usd(r.other),usd(r.direct),pct(r.share),pct(r.response),count(r.g),count(r.n),count(r.responses),count(r.attempts)].forEach((v,i)=>{
