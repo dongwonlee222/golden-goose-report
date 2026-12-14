@@ -1,5 +1,6 @@
+import {renderComparison} from "./bidding-comparison.js?v=1";
 import { bindMonthlyDailyTables } from "./monthly-daily-tables.js?v=20261214-pb5";
-import { renderSourceCharts } from "./source-charts.js?v=20261214-pb3";
+import { renderSourceCharts } from "./source-charts.js?v=20261214-ecpm";
 import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261214-gift";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261211-monthly-cost";
@@ -91,7 +92,7 @@ function showCountry(country) {
 
 if (initial.get("country") === "JP") showCountry("JP");
 
-function bind(payload, operations, supplemental, dbActuals, registrations, latest, googleAds, networkArchive, japanHistory, jpReconciled) {
+function bind(payload, operations, supplemental, dbActuals, registrations, latest, googleAds, networkArchive, japanHistory, jpReconciled, ecpmDaily) {
   for (const country of ["KR","JP"]) {
     const entry = payload.countries?.[country];
     if (entry) entry.availableMonths = [...new Set([...entry.availableMonths, ...operations[country].map(row=>row.date.slice(0,7))])].sort();
@@ -218,6 +219,7 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
         refresh();
       },
     });
+    renderComparison(selection,ecpmDaily);
     renderSourceCharts(coverage, operationalMonthRows, selection, rowsWithArchive);
     if (workspace.dataset.activeMonthlyPanel === "cumulative-profit") paintCumulative();
   };
@@ -247,7 +249,7 @@ fetch("./data.json", { cache: "no-store" })
   })
   .then(async payload => {
     const get = async file => { try { const r = await fetch(file, {cache:"no-store"}); return r.ok ? await r.json() : null; } catch { return null; } };
-    const [base, latest, supplemental, dbActuals, registrations, googleAds, networkArchive, japanHistory, jpReconciled] = await Promise.all([
+    const [base, latest, supplemental, dbActuals, registrations, googleAds, networkArchive, japanHistory, jpReconciled, ecpmDaily] = await Promise.all([
       get("./japan-ad-operations/data.json"),
       get("./japan-ad-operations/latest-sources.json"),
       get("./japan-ad-operations/monthly-sources.json"),
@@ -259,8 +261,9 @@ fetch("./data.json", { cache: "no-store" })
       fetch("../datasets/japan_monthly_profit.csv", {cache:"no-store"})
         .then((response) => response.ok ? response.text() : "")
         .then(parseJapanReconciled).catch(() => null),
+      get("./ecpm-daily.json"),
     ]);
-    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest, googleAds, networkArchive, japanHistory, jpReconciled);
+    bind(payload, { KR:mergePublicOperations(base,latest,"KR"), JP:mergePublicOperations(base,latest,"JP") }, supplemental, dbActuals, registrations, latest, googleAds, networkArchive, japanHistory, jpReconciled, ecpmDaily);
   })
   .catch((error) => {
     status.textContent = `데이터를 불러오지 못했습니다: ${error.message}`;
