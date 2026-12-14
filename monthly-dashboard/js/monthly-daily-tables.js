@@ -47,6 +47,19 @@ export function bindMonthlyDailyTables() {
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
     dates = calendarLedgerRows([], selection.month, today).map(row => row.d).reverse();
     byDate = new Map(operations.map(row => [row.date, row]));
+    const showBidding = selection.month >= "2026-12";
+    document.getElementById("google-bid-note").hidden = !showBidding;
+    const header = document.getElementById("daily-revenue-rows").closest("table").tHead.rows[0];
+    const bidColumn = header.querySelector("#google-bid-daily");
+    if (showBidding && !bidColumn) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.id = "google-bid-daily";
+      th.textContent = "Google Bidding";
+      header.cells[2].before(th);
+    } else if (!showBidding) {
+      bidColumn?.remove();
+    }
     renderDailyOperatingRows(buildDailyOperatingLedger(dates, selection.country, operations, sources));
     renderAdRows();
   };

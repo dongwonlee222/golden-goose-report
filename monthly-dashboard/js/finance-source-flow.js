@@ -93,7 +93,7 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection,dbAc
       max:sourceRevenue(take(row,"max")), admob:sourceRevenue(take(row,"admob")),
       adjoe:sourceRevenue(partner(p?.adjoe?.[c])), cpx:sourceRevenue(partner(p?.cpx?.[c])),
     };
-    const units = p?.googleBidding?.[c];
+    const units = d >= "2026-12-01" ? p?.googleBidding?.[c] : null;
     const byPlatform = platform => types.flatMap(type => partner(units?.[platform+"_"+type]));
     const android = byPlatform("android"), ios = byPlatform("ios");
     const bidding = android.length===3 && ios.length===3 ? {
