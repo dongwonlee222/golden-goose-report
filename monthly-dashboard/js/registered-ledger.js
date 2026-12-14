@@ -1,5 +1,5 @@
 const registeredFields = [
-  "actual_new_member_count", "active_users", "new_participants_first_ad",
+  "actual_new_member_count", "drive_signup_count", "active_users", "new_participants_first_ad",
   "withdrawal_count_total", "giftcard_order_count_total", "giftcard_purchase_krw", "net_reward_points_krw",
 ];
 
