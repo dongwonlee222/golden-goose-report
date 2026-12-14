@@ -50,6 +50,7 @@ export function bindMonthlyDailyTables() {
     const showBidding = selection.month >= "2026-12";
     document.getElementById("google-bid-note").hidden = !showBidding;
     const header = document.getElementById("daily-revenue-rows").closest("table").tHead.rows[0];
+    document.getElementById("max-daily-total").textContent = showBidding ? "MAX 전체 (Google Bidding 포함)" : "MAX 전체";
     const bidColumn = header.querySelector("#google-bid-daily");
     if (showBidding && !bidColumn) {
       const th = document.createElement("th");
