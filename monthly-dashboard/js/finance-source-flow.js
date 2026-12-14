@@ -215,10 +215,14 @@ export function showFinanceCoverage(data, month, trafficReference = []) {
     if (totals.has("포인트 순비용")) bins.spend.append(p("포인트 순비용은 포인트 원장 기준이며 실제 현금 지출과 다를 수 있습니다."));
     bins.spend.append(buildTable(["지출 항목","확인된 누계"],spendList.map(([,title])=>[title,totals.has(title)?formatKrw(totals.get(title)):"미집계"]), "compact-finance-table"));
     if (data.lastDbDate) {
-      const [orders, purchase] = data.rows.reduce(([count, cost], {db}) => [
-        count + (db?.giftcardOrders ?? 0), cost + (db?.giftcardPurchaseKrw ?? 0),
-      ], [0, 0]);
-      bins.spend.append(p(`기프티콘 완료 ${orders.toLocaleString("ko-KR")}건 · 구매비 ${formatKrw(purchase)} · 참고 실적`));
+      const complete = data.rows.filter(r=>valid(r.db?.giftcardOrders) && valid(r.db?.giftcardPurchaseKrw));
+      if (complete.length) {
+        const orders=complete.reduce((sum,r)=>sum+r.db.giftcardOrders,0);
+        const purchase=complete.reduce((sum,r)=>sum+r.db.giftcardPurchaseKrw,0);
+        const gaps=data.rows.filter(r=>valid(r.db?.giftcardOrders) && !valid(r.db?.giftcardPurchaseKrw));
+        const note=gaps.length ? " · 구매비 미집계 "+gaps.map(r=>short(r.d)).join(", ") : "";
+        bins.spend.append(p(`기프티콘 완료 ${orders.toLocaleString("ko-KR")}건 · 구매비 ${formatKrw(purchase)} · ${short(complete[0].d)}~${short(complete.at(-1).d)} (${complete.length}일) · 참고 실적${note}`));
+      } else bins.spend.append(p("기프티콘 구매비 미집계"));
     }
   } else bins.spend.append(p("선택 월의 Google Ads·포인트·기타 지출이 원장에 반영되지 않았습니다."));
   const today = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Seoul", year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
