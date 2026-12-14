@@ -122,10 +122,10 @@
       <section id="revenue" class="dashboard-section" aria-labelledby="revenue-title"><div class="section-heading"><h2 id="revenue-title">매출</h2></div><div id="source-revenue" class="monthly-source-flow"></div><div data-section-body></div>
         <section class="monthly-daily-table" aria-labelledby="monthly-daily-revenue-title">
           <h3 id="monthly-daily-revenue-title">일별 매출</h3>
-          <p class="monthly-status">전체 광고 형식 기준입니다. 확인된 원천만 합산하며 기존 앱 광고 합계는 직접 AdMob·MAX와 중복 합산하지 않습니다.</p>
+          <p class="monthly-status">Google Bidding은 MAX 내 구글 광고의 AdMob 예상 수익입니다. 확인 매출에는 MAX 전체를 한 번만 반영합니다. 직접 AdMob은 별도 일반 지면입니다.</p>
           <div class="finance-schedule-scroll" role="region" aria-labelledby="monthly-daily-revenue-title" tabindex="0">
             <table class="finance-schedule">
-              <thead><tr><th scope="col">날짜</th><th scope="col">확인 매출</th><th scope="col">MAX</th><th scope="col">직접 AdMob</th><th scope="col">기존 앱 광고</th><th scope="col">애드조</th><th scope="col">CPX</th><th scope="col">TNK</th></tr></thead>
+              <thead><tr><th scope="col">날짜</th><th scope="col">확인 매출</th><th scope="col" id="google-bid-daily">Google Bidding</th><th scope="col">MAX 전체</th><th scope="col">직접 AdMob</th><th scope="col">기존 앱 광고</th><th scope="col">애드조</th><th scope="col">CPX</th><th scope="col">TNK</th></tr></thead>
               <tbody id="daily-revenue-rows"></tbody>
             </table>
           </div>
@@ -244,6 +244,6 @@
     </div>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script type="module" src="./js/app.js?v=20261214-members-v2"></script>
+  <script type="module" src="./js/app.js?v=20261214-pb"></script>
 </body>
 </html>

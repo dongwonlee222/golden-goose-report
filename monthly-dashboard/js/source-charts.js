@@ -70,6 +70,9 @@ export function renderSourceCharts(coverage, operations, selection, networkRows 
   };
   const revenueSpecs=series(revenue,(r,k)=>r.revenues?.[k]?.krw);
   beforeTable(document.querySelector("#source-revenue"), slot=>mount(slot,"일별 광고·제휴 매출 · 원천별",rows,revenueSpecs,formatKrw,"MAX와 직접 AdMob은 별도 선입니다. 값이 없는 날짜는 연결하지 않습니다."));
+  if(coverage.googleBid) beforeTable(document.querySelector("#source-revenue"),slot=>mount(slot,
+    "Google Bidding 일별 예상 수익",rows,series([["total","전체"],["android","Android"],["ios","iOS"]],(r,k)=>r.bidding?.[k]?.krw),
+    formatKrw,"AdMob 파트너 입찰 6개 지면 · 한국 시간 기준"));
   const profitRoot=document.querySelector("#source-profit");
   if (coverage.provisional) {
     const {from,through}=coverage.provisional;

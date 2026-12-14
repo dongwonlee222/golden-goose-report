@@ -1,6 +1,6 @@
-import { bindMonthlyDailyTables } from "./monthly-daily-tables.js?v=20261211-monthly-daily-tables";
-import { renderSourceCharts } from "./source-charts.js?v=20261211-historical-ad-data";
-import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261211-korea-campaign";
+import { bindMonthlyDailyTables } from "./monthly-daily-tables.js?v=20261214-pb";
+import { renderSourceCharts } from "./source-charts.js?v=20261214-pb";
+import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261214-pb";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261211-monthly-cost";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
@@ -10,7 +10,7 @@ import { registeredLedgerRows } from "./registered-ledger.js?v=20261214-members-
 import { renderDashboard } from "./sections.js?v=20261214-members-v2";
 import { mergePublicOperations, renderMonthlyOperations, includeLedgerParticipation } from "./monthly-operations.js?v=20261211-network-tab";
 import { bindMonthlyNetworkMix, mergeNetworkArchive } from "./monthly-network-mix.js?v=20261211-historical-ad-data";
-import { renderMonthlySummary } from "./monthly-summary.js?v=20261211-japan-history";
+import { renderMonthlySummary } from "./monthly-summary.js?v=20261214-pb";
 import { adCostComparison, consolidatedHistorical, historicalProfit, mergeCountryDays, parseJapanReconciled,
   renderCumulativeProfit } from "./cumulative-profit.js?v=20261211-profit-zero-axis";
 

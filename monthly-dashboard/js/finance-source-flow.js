@@ -93,7 +93,13 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection,dbAc
       max:sourceRevenue(take(row,"max")), admob:sourceRevenue(take(row,"admob")),
       adjoe:sourceRevenue(partner(p?.adjoe?.[c])), cpx:sourceRevenue(partner(p?.cpx?.[c])),
     };
-    return {d,revenues,totalRevenue:revenueTotal(Object.values(revenues).filter(Boolean)),
+    const units = p?.googleBidding?.[c];
+    const byPlatform = platform => types.flatMap(type => partner(units?.[platform+"_"+type]));
+    const android = byPlatform("android"), ios = byPlatform("ios");
+    const bidding = android.length===3 && ios.length===3 ? {
+      total:sourceRevenue([...android,...ios]), android:sourceRevenue(android), ios:sourceRevenue(ios)
+    } : null;
+    return {d,bidding,revenues,totalRevenue:revenueTotal(Object.values(revenues).filter(Boolean)),
       maxFormats:take(row,"max").length,participation:row?.participation,costs,db,ads};
   });
   const observed=rows.filter(r=>r.totalRevenue);
@@ -108,7 +114,9 @@ export function buildFinanceCoverage(operations,supplement,ledger,selection,dbAc
   const recordedSpend = ledger?.summary?.operatingSpendKrw ?? ledger?.summary?.knownOperatingSpendKrw;
   const actualSpend = (valid(recordedSpend) || monthlyCosts.length) ? (recordedSpend ?? 0) + monthCostTotal : null;
   const finalProfit=ledger?.sourceStates?.finance_close?.status==="latest" && valid(ledger?.summary?.operatingProfitKrw) ? ledger.summary.operatingProfitKrw:null;
-  return {rows,observed,totalRevenue,sourceTotals,provisional:finalProfit===null?provisionalProfit(rows, adsRescope):null,lastRevenue:observed.at(-1)?.d,lastLedger:Object.keys(books).sort().at(-1),monthlyCosts,actualSpend:valid(actualSpend)?actualSpend:null,finalProfit,adsRange:selectedAdsDates.length,lastDbDate:selectedDbDates.sort().at(-1)};
+  const bidDays=rows.filter(r=>r.bidding);
+  const googleBid=bidDays.length ? {total:revenueTotal(bidDays.map(r=>r.bidding.total)), from:bidDays[0].d, to:bidDays.at(-1).d} : null;
+  return {rows,googleBid,observed,totalRevenue,sourceTotals,provisional:finalProfit===null?provisionalProfit(rows, adsRescope):null,lastRevenue:observed.at(-1)?.d,lastLedger:Object.keys(books).sort().at(-1),monthlyCosts,actualSpend:valid(actualSpend)?actualSpend:null,finalProfit,adsRange:selectedAdsDates.length,lastDbDate:selectedDbDates.sort().at(-1)};
 }
 const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
 const p=txt=>{const e=el("p",txt);e.className="monthly-status";return e;};
@@ -169,6 +177,13 @@ export function showFinanceCoverage(data, month, trafficReference = []) {
     total.className = "area-total";
     total.append(ledgerRevenue(data.totalRevenue));
     bins.revenue.append(total);
+    if(data.googleBid){
+      const b=data.googleBid;
+      const bid=el("p","Google Bidding · "+short(b.from)+"~"+short(b.to)+" ");
+      bid.className="area-total";
+      bid.append(ledgerRevenue(b.total));
+      bins.revenue.append(bid,p("AdMob 파트너 입찰 예상 수익입니다. MAX에 포함된 구글 광고이므로 매출에 다시 더하지 않습니다. AdMob은 한국 시간, MAX는 UTC 기준입니다."));
+    }
     bins.revenue.append(p(`달러 수익은 1달러당 ${formatKrw(USD_TO_KRW_REFERENCE)}으로 환산했습니다. 직접 AdMob은 일반 지면 기준입니다.`));
     bins.revenue.append(buildTable(["매출 원천","확인 기간","확인 합계"],data.sourceTotals.map(({label,dates,total})=>[
       label, dates.length ? `${short(dates[0].d)}~${short(dates.at(-1).d)} · ${dates.length}일` : "미집계",

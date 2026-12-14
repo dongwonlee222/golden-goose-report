@@ -1,5 +1,5 @@
-import { buildDailyOperatingLedger, renderDailyOperatingRows, replaceDailyRows } from "../japan-ad-operations/daily-ledger.js?v=20261211-shared-daily-rows";
-import { calendarLedgerRows } from "./finance-source-flow.js?v=20261211-korea-campaign";
+import { buildDailyOperatingLedger, renderDailyOperatingRows, replaceDailyRows } from "../japan-ad-operations/daily-ledger.js?v=20261214-pb";
+import { calendarLedgerRows } from "./finance-source-flow.js?v=20261214-pb";
 import { formatUsd } from "./format.js?v=20261210-revenue-original";
 
 const count = new Intl.NumberFormat("ko-KR");

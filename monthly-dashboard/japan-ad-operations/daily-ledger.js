@@ -1,4 +1,4 @@
-import { buildFinanceCoverage } from "../js/finance-source-flow.js?v=20261211-korea-campaign";
+import { buildFinanceCoverage } from "../js/finance-source-flow.js?v=20261214-pb";
 import { formatKrw, formatRevenueWithUsd, USD_TO_KRW_REFERENCE } from "../js/format.js?v=20261210-revenue-original";
 
 const revenueColumns = [
@@ -67,7 +67,7 @@ export function buildDailyOperatingLedger(dates, country, operations, sources) {
         impressions: historical.google_ads_impressions,
         cpaKrw: historical.google_ads_cpa_krw,
       } : null;
-      byDate.set(row.d, { date: row.d, revenueTotal, spendTotal, revenues, costs, ads: historicalAds ?? row.ads });
+      byDate.set(row.d, { date: row.d, bidding:row.bidding?.total, revenueTotal, spendTotal, revenues, costs, ads: historicalAds ?? row.ads });
     }
   }
   return dates.map(date => byDate.get(date) ?? {
@@ -109,6 +109,7 @@ export function renderDailyOperatingLedger(rows) {
 export function renderDailyOperatingRows(rows) {
   replaceDailyRows("daily-revenue-rows", rows, row => [
     money(row.revenueTotal),
+    ...(document.getElementById("google-bid-daily") ? [row.bidding ? revenueText(row.bidding) : "—"] : []),
     ...revenueColumns.map(([label]) => revenueText(row.revenues.get(label))),
   ]);
   replaceDailyRows("daily-spend-rows", rows, row => [

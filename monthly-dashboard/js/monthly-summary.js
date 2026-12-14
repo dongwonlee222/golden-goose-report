@@ -168,6 +168,10 @@ export function renderMonthlySummary(container, rows, selection, historical, cov
   if (coverage.totalRevenue) {
     sales.append(element("p", `광고·제휴 확인 매출 ${money(coverage.totalRevenue.krw)} · ${shortDate(coverage.lastRevenue)}까지`, "summary-note"));
   }
+  if (coverage.googleBid) {
+    const b=coverage.googleBid;
+    summaryRows(sales,[["Google Bidding",money(b.total.krw),sourceUsd(b.total)+" · "+shortDate(b.from)+"~"+shortDate(b.to)+" · MAX 내 구글 광고"]]);
+  }
   if (estimate) {
     sales.append(element("p", "과거 추정 매출 " + money(estimate.revenue) + " · 이전 AdMob 일본 노출 포함", "summary-note"));
     summaryRows(sales, [["AdMob 일본 노출", estimate.admob], ["애드조 일본", estimate.adjoe], ["CPX 일본", estimate.cpx]]
