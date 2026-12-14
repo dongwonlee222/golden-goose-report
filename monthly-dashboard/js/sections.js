@@ -423,8 +423,9 @@ function renderMembers(container, { rows, month, refreshedMembers }) {
   let summary = [];
   if (refreshedMembers) {
     const metrics = [
-      ["actual_new_member_count", "신규 가입", false],
-      ["new_participants_first_ad", "첫 광고 참여", false],
+      ["guest_created_count", "게스트 생성", false],
+      ["actual_new_member_count", "실제 신규 회원", false],
+      ["new_participants_first_ad", "신규 참여자", false],
       ["active_users", "평균 일간 활성", true],
     ];
     const facts = metrics.map(([key, label, average]) => {
@@ -449,7 +450,7 @@ function renderMembers(container, { rows, month, refreshedMembers }) {
       { key: "guest_created_count", label: "게스트 생성" },
     ],
     format: (value) => formatCount(value, "명"),
-    caption: "회원·참여 일별 추이",
+    caption: "실제 신규 회원은 직접 가입과 게스트 승계를 합산합니다. 신규 참여자는 처음 리워드 광고에 참여한 회원입니다. 세 지표는 중복될 수 있습니다.",
     showTable: false,
   });
 }
@@ -637,6 +638,7 @@ function renderLedger(container, { rows }) {
       { key: "tnk_revenue_krw", label: "TNK", format: formatLedgerKrw },
       { key: "google_ads_cost_krw", label: "Google Ads 지출", format: formatLedgerKrw },
       { key: "net_reward_points_krw", label: "포인트 순비용", format: formatLedgerKrw },
+      { key: "guest_created_count", label: "게스트 생성", format: formatLedgerCount },
       { key: "actual_new_member_count", label: "실제 신규 회원", format: formatLedgerCount },
       { key: "drive_signup_count", label: "Drive 가입 수", format: formatLedgerCount },
       { key: "new_participants_first_ad", label: "첫 참여", format: formatLedgerCount },
