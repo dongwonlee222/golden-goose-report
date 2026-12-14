@@ -109,8 +109,9 @@ export function renderDailyOperatingLedger(rows) {
 export function renderDailyOperatingRows(rows) {
   replaceDailyRows("daily-revenue-rows", rows, row => [
     money(row.revenueTotal),
+    revenueText(row.revenues.get("MAX")),
     ...(document.getElementById("google-bid-daily") ? [row.bidding ? revenueText(row.bidding) : "—"] : []),
-    ...revenueColumns.map(([label]) => revenueText(row.revenues.get(label))),
+    ...revenueColumns.slice(1).map(([label]) => revenueText(row.revenues.get(label))),
   ]);
   replaceDailyRows("daily-spend-rows", rows, row => [
     money(row.spendTotal),

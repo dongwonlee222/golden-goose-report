@@ -1,4 +1,4 @@
-import { bindMonthlyDailyTables } from "./monthly-daily-tables.js?v=20261214-pb4";
+import { bindMonthlyDailyTables } from "./monthly-daily-tables.js?v=20261214-pb5";
 import { renderSourceCharts } from "./source-charts.js?v=20261214-pb3";
 import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow.js?v=20261214-pb3";
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";

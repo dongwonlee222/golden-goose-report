@@ -1,4 +1,4 @@
-import { buildDailyOperatingLedger, renderDailyOperatingRows, replaceDailyRows } from "../japan-ad-operations/daily-ledger.js?v=20261214-pb";
+import { buildDailyOperatingLedger, renderDailyOperatingRows, replaceDailyRows } from "../japan-ad-operations/daily-ledger.js?v=20261214-pb5";
 import { calendarLedgerRows } from "./finance-source-flow.js?v=20261214-pb";
 import { formatUsd } from "./format.js?v=20261210-revenue-original";
 
@@ -57,7 +57,7 @@ export function bindMonthlyDailyTables() {
       th.scope = "col";
       th.id = "google-bid-daily";
       th.textContent = "Google Bidding";
-      header.cells[2].before(th);
+      document.getElementById("max-daily-total").after(th);
     } else if (!showBidding) {
       bidColumn?.remove();
     }
