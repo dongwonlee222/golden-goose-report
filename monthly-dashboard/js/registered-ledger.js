@@ -13,7 +13,10 @@ export function registeredLedgerRows(historical, dataset, { country, month }) {
     if (!date.startsWith(month + "-")) continue;
     const current = rows.get(date);
     const metrics = { ...current?.metrics };
-    const add = registeredFields.filter((field) => (!Number.isFinite(metrics[field]) || (fields.member_ledger_verified === true && memberFields.includes(field)))
+    const confirmedCount = field => date >= "2026-12-01" &&
+      (field === "active_users" || field === "drive_signup_count");
+    const add = registeredFields.filter((field) => (!Number.isFinite(metrics[field]) ||
+      confirmedCount(field) || (fields.member_ledger_verified === true && memberFields.includes(field)))
       && Number.isFinite(fields[field]) && (fields[field] >= 0 || field === "net_reward_points_krw"));
     if (!add.length) continue;
     for (const field of add) metrics[field] = fields[field];
