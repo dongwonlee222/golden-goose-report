@@ -5,7 +5,7 @@ import { buildFinanceCoverage, showFinanceCoverage } from "./finance-source-flow
 import { renderSupplementalMetrics } from "./monthly-source-metrics.js?v=20261210-revenue-original";
 import { renderFinanceOverview } from "./finance-overview.js?v=20261211-monthly-cost";
 import { renderWeeklyEcpm } from "./weekly.js?v=20261211-operations-areas-v2";
-import { createSelectionState } from "./state.js?v=20260907-3";
+import { createSelectionState } from "./state.js?v=20261221-current-month";
 import { showJapanRevenue } from "./japan-revenue.js?v=20261208-months";
 import { registeredLedgerRows } from "./registered-ledger.js?v=20261216-counts";
 import { renderDashboard } from "./sections.js?v=20261214-members-v2";
@@ -226,9 +226,7 @@ function bind(payload, operations, supplemental, dbActuals, registrations, lates
 
   countryTabs.forEach((tab) => tab.addEventListener("click", () => {
     legacyJapan = false;
-    const month = selectionState.value.month;
     selectionState.setCountry(tab.dataset.country);
-    if (selectionState.value.months.includes(month)) selectionState.setMonth(month);
     refresh();
   }));
   monthSelect.addEventListener("change", () => { selectionState.setMonth(monthSelect.value); refresh(); });
